@@ -18,3 +18,6 @@ Thumbs.db
 *.log
 
 video/renders/
+
+next-env.d.ts
+*.tsbuildinfo

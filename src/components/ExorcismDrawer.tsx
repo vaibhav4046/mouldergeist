@@ -11,6 +11,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { DropHalfBottom, HouseLine, ThermometerCold } from "@phosphor-icons/react";
 import { DeweyStage } from "@/components/DeweyStage";
 import { ExorcismWaveBanner, ThermalWallCrossSection } from "@/components/SpookyAssets";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
@@ -422,8 +423,27 @@ export function ExorcismDrawer({
                 transition={{ duration: motionTokens.duration.fast }}
                 className="space-y-4"
               >
+                {/* Kid-Simple 3-Step Visual Chain */}
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#D8C8B0]/20 bg-[#0F0B16]/75 p-2 text-center text-[10px]">
+                  <div className="flex flex-col items-center gap-1">
+                    <ThermometerCold size={16} weight="duotone" className="text-[#9E7BFF]" />
+                    <span className="font-bold text-[#F4EBDC]">1. Cold Wall</span>
+                    <span className="font-mono-num text-[#C9BEA8]">{vtt.surfaceTempC.toFixed(1)}°C inside</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <DropHalfBottom size={16} weight="duotone" className="text-[#E86F1F]" />
+                    <span className="font-bold text-[#F4EBDC]">2. Warm Air</span>
+                    <span className="font-mono-num text-[#C9BEA8]">{Math.round(assumptions.indoorRhPct)}% moisture</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-1">
+                    <HouseLine size={16} weight="duotone" className="text-[#7EB66A]" />
+                    <span className="font-bold text-[#F4EBDC]">3. Wet Corner</span>
+                    <span className="font-mono-num text-[#C9BEA8]">{Math.round(vtt.surfaceRhPct)}% on brick</span>
+                  </div>
+                </div>
+
                 {/* Plain-English Role Verdict */}
-                <div className="rounded-xl border border-[#7B4DFF]/45 bg-[#7B4DFF]/12 p-3 text-xs leading-relaxed text-[#F4EFE6]">
+                <div className="rounded-xl border border-[#D8C8B0]/25 bg-[#7E5BEF]/12 p-3 text-xs leading-relaxed text-[#F4EBDC]">
                   {summarySentence}
                 </div>
 

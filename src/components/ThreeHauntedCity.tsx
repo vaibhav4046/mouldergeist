@@ -3,7 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { ChevronDown, ChevronUp, Compass, Globe2, RotateCcw, Sparkles } from "lucide-react";
+import {
+  ArrowCounterClockwise,
+  BookOpenText,
+  CaretDown,
+  CaretUp,
+  Compass,
+  GlobeHemisphereWest,
+} from "@phosphor-icons/react";
+import { CompassRoseSvg } from "@/components/FrankensteinArt";
 import type { PostcodeInfo, RadarProperty } from "@/lib/types";
 
 interface ThreeHauntedCityProps {
@@ -227,13 +235,33 @@ function buildVictorianHouse(
     group.add(win);
   }
 
-  // Doorway + warm porch sconce
+  // Doorway + warm porch sconce + carved Halloween doorstep pumpkin
   const door = new THREE.Mesh(
     new THREE.BoxGeometry(1.05, 1.95, 0.1),
     new THREE.MeshStandardMaterial({ color: 0x120a1f, roughness: 0.6 }),
   );
   door.position.set(0, 1.65, depth / 2 + 0.05);
   group.add(door);
+
+  const pumpkinGourd = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 10, 8),
+    new THREE.MeshStandardMaterial({
+      color: 0xe86f1f,
+      emissive: 0x7a2d08,
+      emissiveIntensity: 0.65,
+      roughness: 0.55,
+    }),
+  );
+  pumpkinGourd.scale.set(1.15, 0.85, 1.1);
+  pumpkinGourd.position.set(1.25, 0.42, depth / 2 + 0.55);
+  group.add(pumpkinGourd);
+
+  const pumpkinStem = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.04, 0.07, 0.22, 6),
+    new THREE.MeshStandardMaterial({ color: 0x5c8c4d, roughness: 0.8 }),
+  );
+  pumpkinStem.position.set(1.25, 0.82, depth / 2 + 0.55);
+  group.add(pumpkinStem);
 
   // Volumetric damp/condensation mist plume rising cleanly above chimney & eaves
   const auraMat = new THREE.SpriteMaterial({
@@ -428,6 +456,103 @@ export function ThreeHauntedCity({
     const grid = new THREE.GridHelper(240, 32, 0x5b36ad, 0x22153f);
     grid.position.y = 0.03;
     scene.add(grid);
+
+    // GPU-Instanced Outer Victorian Street District (320 houses + 80 doorstep pumpkins + 50 autumn trees in 5 draw calls)
+    const dummy = new THREE.Object3D();
+    const bgHouseCount = 320;
+    const bgWallGeo = new THREE.BoxGeometry(5.6, 5.2, 4.6);
+    const bgWallMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1328,
+      roughness: 0.9,
+      metalness: 0.08,
+    });
+    const bgWalls = new THREE.InstancedMesh(bgWallGeo, bgWallMat, bgHouseCount);
+
+    const bgRoofGeo = new THREE.ConeGeometry(4.3, 2.4, 4);
+    bgRoofGeo.rotateY(Math.PI / 4);
+    const bgRoofMat = new THREE.MeshStandardMaterial({
+      color: 0x110c1c,
+      roughness: 0.72,
+    });
+    const bgRoofs = new THREE.InstancedMesh(bgRoofGeo, bgRoofMat, bgHouseCount);
+
+    for (let i = 0; i < bgHouseCount; i++) {
+      const ring = 44 + ((i * 19) % 120);
+      const theta = ((i * 137.5) % 360) * (Math.PI / 180);
+      const bx = Math.cos(theta) * ring;
+      const bz = Math.sin(theta) * ring;
+      const scaleH = 0.8 + ((i * 7) % 5) * 0.14;
+      const yaw = Math.round((theta * 2) / Math.PI) * (Math.PI / 2);
+
+      dummy.position.set(bx, 2.6 * scaleH, bz);
+      dummy.rotation.set(0, yaw, 0);
+      dummy.scale.set(1, scaleH, 1);
+      dummy.updateMatrix();
+      bgWalls.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(bx, 5.2 * scaleH + 1.15, bz);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      bgRoofs.setMatrixAt(i, dummy.matrix);
+    }
+    bgWalls.instanceMatrix.needsUpdate = true;
+    bgRoofs.instanceMatrix.needsUpdate = true;
+    scene.add(bgWalls);
+    scene.add(bgRoofs);
+
+    // 80 Instanced Glowing Halloween Doorstep Pumpkins across the outer streets
+    const pumpkinCount = 80;
+    const instPumpkinGeo = new THREE.SphereGeometry(0.45, 8, 8);
+    instPumpkinGeo.scale(1.15, 0.82, 1.1);
+    const instPumpkinMat = new THREE.MeshStandardMaterial({
+      color: 0xe86f1f,
+      emissive: 0x8a3408,
+      emissiveIntensity: 0.75,
+      roughness: 0.5,
+    });
+    const instPumpkins = new THREE.InstancedMesh(instPumpkinGeo, instPumpkinMat, pumpkinCount);
+    for (let i = 0; i < pumpkinCount; i++) {
+      const ring = 26 + ((i * 13) % 92);
+      const theta = ((i * 97.3) % 360) * (Math.PI / 180);
+      dummy.position.set(Math.cos(theta) * ring, 0.38, Math.sin(theta) * ring);
+      dummy.rotation.set(0, theta, 0);
+      dummy.scale.set(0.9 + (i % 3) * 0.2, 0.9 + (i % 3) * 0.2, 0.9 + (i % 3) * 0.2);
+      dummy.updateMatrix();
+      instPumpkins.setMatrixAt(i, dummy.matrix);
+    }
+    instPumpkins.instanceMatrix.needsUpdate = true;
+    scene.add(instPumpkins);
+
+    // 50 Instanced Gnarled Autumn Silhouettes & Frankenstein Hilltop Spire
+    const treeCount = 50;
+    const treeGeo = new THREE.ConeGeometry(1.1, 4.6, 5);
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x161224, roughness: 0.95 });
+    const instTrees = new THREE.InstancedMesh(treeGeo, treeMat, treeCount);
+    for (let i = 0; i < treeCount; i++) {
+      const ring = 34 + ((i * 23) % 110);
+      const theta = ((i * 71.1) % 360) * (Math.PI / 180);
+      dummy.position.set(Math.cos(theta) * ring, 2.3, Math.sin(theta) * ring);
+      dummy.rotation.set(0, i * 0.5, 0);
+      dummy.scale.set(1, 0.85 + (i % 4) * 0.18, 1);
+      dummy.updateMatrix();
+      instTrees.setMatrixAt(i, dummy.matrix);
+    }
+    instTrees.instanceMatrix.needsUpdate = true;
+    scene.add(instTrees);
+
+    // Distant Frankenstein Condenser Tower silhouette on northern hill
+    const labTower = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 1.3, 18, 6),
+      new THREE.MeshStandardMaterial({ color: 0x221736, roughness: 0.65 }),
+    );
+    labTower.position.set(28, 9, -82);
+    scene.add(labTower);
+    const labOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(1.4, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xa78bfa }),
+    );
+    labOrb.position.set(28, 18.8, -82);
+    scene.add(labOrb);
 
     // Victorian Streetlamps casting warm amber pools along the road
     const postMat = new THREE.MeshStandardMaterial({ color: 0x1f1733, metalness: 0.5, roughness: 0.4 });
@@ -728,6 +853,9 @@ export function ThreeHauntedCity({
         </div>
       )}
 
+      {/* Subtle Antique Compass Rose Watermark */}
+      <CompassRoseSvg className="pointer-events-none absolute right-4 bottom-4 z-10 hidden h-14 w-14 opacity-50 sm:block" />
+
       {/* Clean Top-Right Scene Controls */}
       <div className="no-print absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
         <button
@@ -735,18 +863,18 @@ export function ThreeHauntedCity({
           onClick={handleExploreNextStreet}
           disabled={streaming}
           data-testid="roam-move-north"
-          className="kiro-glass inline-flex items-center gap-1.5 rounded-lg border-[#7B4DFF]/55 px-3 py-1.5 text-[11px] font-bold text-[#F4EFE6] transition hover:border-[#FF7A1A] disabled:opacity-50"
+          className="kiro-glass inline-flex items-center gap-1.5 rounded-lg border-[#E86F1F]/55 px-3 py-1.5 text-[11px] font-bold text-[#F4EBDC] transition hover:border-[#E86F1F] disabled:opacity-50"
         >
-          <Compass className="h-3.5 w-3.5 text-[#FF7A1A]" aria-hidden="true" />
+          <Compass size={14} weight="duotone" className="text-[#E86F1F]" aria-hidden="true" />
           {streaming ? "Loading street..." : "Explore Next Street"}
         </button>
 
         <button
           type="button"
           onClick={handleResetCamera}
-          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9B8FF] hover:border-[#7B4DFF] hover:text-[#F4EFE6]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#E86F1F]/65 hover:text-[#F4EBDC]"
         >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
           Reset Camera
         </button>
 
@@ -754,14 +882,14 @@ export function ThreeHauntedCity({
           type="button"
           onClick={onSwitchToGeoMap}
           data-testid="switch-to-geo-btn"
-          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9B8FF] hover:border-[#7B4DFF] hover:text-[#F4EFE6]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#7E5BEF] hover:text-[#F4EBDC]"
         >
-          <Globe2 className="h-3.5 w-3.5 text-[#7B4DFF]" aria-hidden="true" />
-          Geo 3D Map
+          <GlobeHemisphereWest size={14} weight="duotone" className="text-[#9E7BFF]" aria-hidden="true" />
+          Compare Geo 3D Map
         </button>
       </div>
 
-      {/* Collapsible Frictionless Homes Picker (never crowds the 3D street by default) */}
+      {/* Collapsible Bookish Homes Ledger */}
       {properties.length > 0 && (
         <aside
           aria-label="Scanned homes"
@@ -773,14 +901,14 @@ export function ThreeHauntedCity({
             className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
           >
             <div className="flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 text-[#C9B8FF]" aria-hidden="true" />
-              <span className="text-xs font-bold text-[#F4EFE6]">
+              <BookOpenText size={15} weight="duotone" className="text-[#E86F1F]" aria-hidden="true" />
+              <span className="text-xs font-bold text-[#F4EBDC]">
                 {properties.length} Homes · {postcode.normalized}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1 font-mono-num text-[10px] text-[#C9B8FF]">
+            <span className="inline-flex items-center gap-1 font-mono-num text-[10px] text-[#C9BEA8]">
               {discoveredPostcodesCount} {discoveredPostcodesCount === 1 ? "street" : "streets"}
-              {listExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+              {listExpanded ? <CaretUp size={13} weight="bold" /> : <CaretDown size={13} weight="bold" />}
             </span>
           </button>
 

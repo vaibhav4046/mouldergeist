@@ -1,25 +1,36 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
-  Landmark,
-  Mic,
-  ShieldCheck,
-  Sparkles,
-  ThermometerSnowflake,
-  Volume2,
-  VolumeX,
-  Wrench,
-  Layers,
-  Cpu,
-} from "lucide-react";
+  BookOpenText,
+  Buildings,
+  Compass,
+  DropHalfBottom,
+  GraduationCap,
+  HouseLine,
+  Lightning,
+  SpeakerHigh,
+  StopCircle,
+  ThermometerCold,
+  UsersThree,
+  Waves,
+} from "@phosphor-icons/react";
 import { HeroThreeScene } from "./HeroThreeScene";
+import { MoulderGeistLogo } from "./MoulderGeistLogo";
+import {
+  CompassRoseSvg,
+  FrankieWoodcut,
+  StorybookPumpkin,
+} from "./FrankensteinArt";
 import { DeweyDoodle } from "./DeweyDoodle";
-import { speakWithLipSync, type SpeechController } from "@/lib/speech-sync";
+import {
+  type SpeechController,
+  speakWithLipSync,
+  stopAllSpeech,
+} from "@/lib/speech-sync";
 
 const QUICK_POSTCODES = [
   { code: "L15 3JA", city: "Liverpool" },
@@ -30,7 +41,7 @@ const QUICK_POSTCODES = [
 ];
 
 const INTRO_SCRIPT =
-  "Hi! I'm Dewey. Tell me any UK postcode, or drop the heating in 3D, and I'll show you why cold walls trap condensation and which home fixes stop black mould fastest.";
+  "Hey! Think of a cold wall like a fridge-cold bottle in a warm kitchen — water droplets stick to it first. Type any postcode and we'll walk your 3D street together.";
 
 export function LandingPage() {
   const router = useRouter();
@@ -39,20 +50,46 @@ export function LandingPage() {
   const [speechLevel, setSpeechLevel] = useState(0);
   const [miniTemp, setMiniTemp] = useState(19);
   const speechCtrlRef = useRef<SpeechController | null>(null);
+  const speakAbortRef = useRef<AbortController | null>(null);
 
-  const launchRadar = (targetPostcode?: string) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleStopDewey();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      speakAbortRef.current?.abort();
+      stopAllSpeech();
+    };
+  }, []);
+
+  function launchRadar(targetPostcode?: string) {
+    handleStopDewey();
     const clean = (targetPostcode ?? postcode).trim() || "L15 3JA";
     router.push(`/radar?postcode=${encodeURIComponent(clean)}`);
-  };
+  }
 
-  const handleHearDewey = async () => {
-    if (speaking && speechCtrlRef.current) {
-      speechCtrlRef.current.stop();
-      speechCtrlRef.current = null;
-      setSpeaking(false);
-      setSpeechLevel(0);
+  function handleStopDewey() {
+    speakAbortRef.current?.abort();
+    speakAbortRef.current = null;
+    speechCtrlRef.current?.stop();
+    speechCtrlRef.current = null;
+    stopAllSpeech();
+    setSpeaking(false);
+    setSpeechLevel(0);
+  }
+
+  async function handleHearDewey() {
+    if (speaking) {
+      handleStopDewey();
       return;
     }
+
+    const ac = new AbortController();
+    speakAbortRef.current = ac;
 
     speechCtrlRef.current = await speakWithLipSync(
       INTRO_SCRIPT,
@@ -64,78 +101,73 @@ export function LandingPage() {
           setSpeechLevel(0);
         },
       },
-      { role: "tenant" }
+      { role: "tenant", signal: ac.signal },
     );
-  };
+  }
 
-  // Simple psychrometric preview for Card 3 cold-snap slider
   const previewSurfaceRh = Math.min(
     99,
-    Math.round(74 + Math.max(0, 20 - miniTemp) * 3.8)
+    Math.round(72 + Math.max(0, 20 - miniTemp) * 3.8),
   );
   const previewHighRisk = previewSurfaceRh >= 80;
 
   return (
-    <div className="min-h-screen bg-[#07040F] text-[#F5F2FF] selection:bg-[#9E63FF]/40">
-      {/* Top Compact Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[#9E63FF]/20 bg-[#07040F]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#9E63FF]/40 bg-[#9E63FF]/15 text-sm font-bold text-[#C7A6FF]">
-              MG
-            </span>
+    <div className="relative min-h-screen bg-[#0F0B16] text-[#F4EBDC] selection:bg-[#E86F1F]/35">
+      <div className="grain-overlay fixed inset-0 z-50" aria-hidden="true" />
+
+      {/* Restrained Folio Navigation */}
+      <header className="sticky top-0 z-40 border-b border-[#D8C8B0]/20 bg-[#0F0B16]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Link href="/" className="flex items-center gap-3">
+            <MoulderGeistLogo size={36} />
             <div>
-              <span className="text-sm font-bold tracking-tight text-white">
+              <span className="font-display text-lg font-bold tracking-tight text-[#F4EBDC]">
                 MoulderGeist
               </span>
-              <span className="ml-2 hidden rounded-full border border-[#2DE2A0]/35 bg-[#2DE2A0]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2DE2A0] sm:inline-block">
-                Kiroween 2026
+              <span className="block text-[11px] text-[#C9BEA8]">
+                A Living Street Atlas of Home Damp
               </span>
             </div>
           </Link>
 
-          <nav className="flex items-center gap-2.5">
+          <nav className="flex items-center gap-3">
             <Link
               href="/radar?skipTour=1"
-              className="hidden rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/80 transition hover:border-[#9E63FF]/50 hover:text-white sm:inline-flex"
+              className="hidden text-xs font-medium text-[#C9BEA8] underline-offset-4 transition hover:text-[#F4EBDC] hover:underline sm:inline-flex"
             >
-              Skip Tour
+              Skip Story
             </Link>
             <Link
               href="/radar"
               data-testid="nav-open-radar"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8E4DFF] to-[#6B21FF] px-3.5 py-2 text-xs font-semibold text-white shadow-[0_0_24px_rgba(142,77,255,0.45)] transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E86F1F]/70 bg-[#E86F1F] px-4 py-2 text-xs font-bold text-[#0F0B16] transition hover:brightness-110"
             >
-              Open 3D Street Map
-              <ArrowRight className="h-3.5 w-3.5" />
+              <Compass size={16} weight="duotone" />
+              Open 3D Street Atlas
             </Link>
           </nav>
         </div>
       </header>
 
-      {/* Atmospheric Three.js Hero */}
-      <section className="relative overflow-hidden border-b border-[#9E63FF]/20">
+      {/* Bookish Gothic 3D Hero */}
+      <section className="relative overflow-hidden border-b border-[#D8C8B0]/20">
         <HeroThreeScene />
 
-        <div className="relative z-10 mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.25fr_0.9fr] lg:items-center lg:py-20">
+        <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.2fr_0.85fr] lg:items-center lg:py-20">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#9E63FF]/40 bg-[#140B29]/80 px-3.5 py-1.5 text-xs font-medium text-[#D6C2FF] backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-[#2DE2A0]" />
-              UK Building Physics + Awaab&apos;s Law Rights + Voice AI in 3D
-            </div>
+            <p className="font-display text-xs uppercase tracking-[0.22em] text-[#E86F1F]">
+              Chapter I · The Cold Wall Mystery
+            </p>
 
-            <h1 className="max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]">
-              Black mould isn&apos;t your lifestyle.{" "}
-              <span className="bg-gradient-to-r from-[#C7A6FF] via-[#9E63FF] to-[#2DE2A0] bg-clip-text text-transparent">
-                See why damp forms in 3D.
-              </span>
+            <h1 className="font-display max-w-xl text-4xl font-bold tracking-tight text-[#F4EBDC] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.06]">
+              Cold walls wake the mould.{" "}
+              <span className="text-[#D3C6EE]">Walk your street in 3D.</span>
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-[#CFC6E8] sm:text-lg">
-              Enter any UK postcode to explore a live 3D street built from real
-              government home-energy records and weather forecasts. Watch cold
-              walls trigger condensation mist, test £10k fixes, or ask Dewey by
-              voice.
+            <p className="max-w-lg text-base leading-relaxed text-[#D8CEBE] sm:text-lg">
+              Type any UK postcode to explore a stitched Victorian neighbourhood built from real
+              home-energy certificates, weather, flood gauges, and clean-power records — plain
+              enough for a child, detailed enough for engineers.
             </p>
 
             {/* Instant Postcode Launcher */}
@@ -144,7 +176,7 @@ export function LandingPage() {
                 e.preventDefault();
                 launchRadar();
               }}
-              className="flex flex-col gap-2.5 rounded-2xl border border-[#9E63FF]/35 bg-[#120A24]/85 p-2.5 shadow-[0_12px_45px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:flex-row sm:items-center"
+              className="folio-card flex flex-col gap-2.5 rounded-2xl p-2 sm:flex-row sm:items-center"
             >
               <label htmlFor="landing-postcode-input" className="sr-only">
                 UK Postcode
@@ -155,24 +187,22 @@ export function LandingPage() {
                 type="text"
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value.toUpperCase())}
-                placeholder="Enter UK postcode (e.g. L15 3JA)"
-                className="w-full rounded-xl border border-transparent bg-[#1B1035] px-4 py-3 text-sm font-semibold tracking-wide text-white placeholder:text-[#8E7DB5] focus:border-[#9E63FF] focus:outline-none"
+                placeholder="Enter a UK postcode (e.g. L15 3JA)"
+                className="font-mono-num w-full rounded-xl bg-[#0F0B16] px-4 py-3 text-sm font-semibold tracking-wider text-[#F4EBDC] placeholder:text-[#C9BEA8]/50 focus:outline-none"
               />
               <button
                 type="submit"
                 data-testid="landing-launch-btn"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#9E63FF] to-[#2DE2A0] px-5 py-3 text-sm font-bold text-[#07040F] shadow-lg transition hover:brightness-110"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E86F1F] px-5 py-3 text-sm font-bold text-[#0F0B16] transition hover:brightness-110"
               >
-                Explore 3D Street
-                <ArrowRight className="h-4 w-4" />
+                Open 3D Street
+                <ArrowRight size={16} weight="bold" />
               </button>
             </form>
 
-            {/* Quick Postcode Chips */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-[#9A8AC2]">
-                Quick launch:
-              </span>
+            {/* Simple text place links — no boxed pill soup */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#C9BEA8]">
+              <span>Jump straight to:</span>
               {QUICK_POSTCODES.map((item) => (
                 <button
                   key={item.code}
@@ -181,37 +211,35 @@ export function LandingPage() {
                     setPostcode(item.code);
                     launchRadar(item.code);
                   }}
-                  className="rounded-lg border border-[#9E63FF]/30 bg-[#150C2B]/80 px-2.5 py-1 text-xs font-medium text-[#DED4FA] transition hover:border-[#2DE2A0]/60 hover:bg-[#1E123B] hover:text-white"
+                  className="border-b border-[#D8C8B0]/35 pb-0.5 font-medium text-[#F4EBDC] transition hover:border-[#E86F1F] hover:text-[#FFB35C]"
                 >
-                  {item.code}{" "}
-                  <span className="text-[#9A8AC2]">{item.city}</span>
+                  {item.city} ({item.code})
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Interactive Dewey Lip-Syncing Companion Card */}
-          <div className="rounded-3xl border border-[#9E63FF]/35 bg-[#120926]/80 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+          {/* Storybook Companion Folio (Frankie Woodcut + Lip-Syncing Dewey) */}
+          <aside className="folio-card relative rounded-2xl p-6">
+            <CompassRoseSvg className="pointer-events-none absolute top-3 right-3 h-12 w-12 opacity-60" />
+
+            <div className="flex items-center gap-3 border-b border-[#D8C8B0]/18 pb-4">
+              <FrankieWoodcut className="h-16 w-16 shrink-0" />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#2DE2A0]">
-                  Voice Guide Ready
-                </p>
-                <h2 className="text-lg font-bold text-white">
-                  Meet Dewey, your 3D Damp Guide
+                <h2 className="font-display text-lg font-bold text-[#F4EBDC]">
+                  Dewey &amp; Frankie&apos;s Field Guide
                 </h2>
+                <p className="text-xs text-[#C9BEA8]">
+                  Tap play to hear how damp forms — press Stop or Esc anytime.
+                </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#9E63FF]/35 bg-[#9E63FF]/15 px-2.5 py-1 text-[11px] font-medium text-[#D6C2FF]">
-                <Mic className="h-3 w-3 text-[#2DE2A0]" />
-                Whisper + TTS
-              </span>
             </div>
 
             <div className="my-5 flex flex-col items-center gap-4 sm:flex-row">
-              <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-[#9E63FF]/30 bg-gradient-to-b from-[#1D1038] to-[#0E071D]">
+              <div className="flex h-32 w-32 shrink-0 items-center justify-center rounded-2xl border border-[#D8C8B0]/25 bg-[#0F0B16]">
                 <DeweyDoodle
                   state={speaking ? "warn" : "calm"}
-                  hauntScore={speaking ? 62 : 28}
+                  hauntScore={speaking ? 62 : 24}
                   surfaceRhPct={speaking ? 81 : 64}
                   speaking={speaking}
                   speechLevel={speechLevel}
@@ -219,28 +247,25 @@ export function LandingPage() {
               </div>
 
               <div className="space-y-3">
-                <p className="rounded-xl border border-white/10 bg-[#0B0518]/80 p-3 text-xs leading-relaxed text-[#DDD5F5]">
+                <p className="rounded-xl border border-[#D8C8B0]/18 bg-[#0F0B16]/85 p-3 text-xs leading-relaxed text-[#E9DFCE]">
                   &ldquo;{INTRO_SCRIPT}&rdquo;
                 </p>
 
-                {/* Live Audio Waveform Indicator */}
                 <div className="flex items-center gap-1.5">
                   {[0.35, 0.7, 1, 0.8, 0.45, 0.9, 0.6].map((mult, idx) => (
                     <span
                       key={idx}
-                      className="w-1.5 rounded-full bg-gradient-to-t from-[#9E63FF] to-[#2DE2A0] transition-all duration-75"
+                      className="w-1.5 rounded-full bg-gradient-to-t from-[#7E5BEF] to-[#E86F1F] transition-all duration-75"
                       style={{
                         height: speaking
-                          ? `${Math.max(8, Math.round(10 + speechLevel * 24 * mult))}px`
-                          : "8px",
+                          ? `${Math.max(8, Math.round(10 + speechLevel * 22 * mult))}px`
+                          : "7px",
                         opacity: speaking ? 0.95 : 0.35,
                       }}
                     />
                   ))}
-                  <span className="ml-2 text-[11px] font-medium text-[#A998D1]">
-                    {speaking
-                      ? "Dewey speaking with live lip-sync..."
-                      : "Click to hear Dewey introduce the map"}
+                  <span className="ml-2 text-[11px] text-[#C9BEA8]">
+                    {speaking ? "Speaking aloud..." : "Ready when you are"}
                   </span>
                 </div>
               </div>
@@ -251,314 +276,250 @@ export function LandingPage() {
                 type="button"
                 data-testid="landing-hear-dewey-btn"
                 onClick={handleHearDewey}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#2DE2A0]/50 bg-[#2DE2A0]/15 px-4 py-2.5 text-sm font-semibold text-[#8CFFDA] transition hover:bg-[#2DE2A0]/25"
+                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                  speaking
+                    ? "border border-[#E05275]/60 bg-[#E05275]/20 text-[#FFD5DF] hover:bg-[#E05275]/35"
+                    : "border border-[#7E5BEF]/55 bg-[#7E5BEF]/25 text-[#F4EBDC] hover:bg-[#7E5BEF]/40"
+                }`}
               >
                 {speaking ? (
                   <>
-                    <VolumeX className="h-4 w-4" />
-                    Stop Dewey
+                    <StopCircle size={18} weight="fill" />
+                    Stop Voice
                   </>
                 ) : (
                   <>
-                    <Volume2 className="h-4 w-4" />
+                    <SpeakerHigh size={18} weight="duotone" />
                     Hear Dewey Explain
                   </>
                 )}
               </button>
               <Link
                 href="/radar"
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-[#9E63FF]/60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#D8C8B0]/30 bg-[#0F0B16]/75 px-4 py-2.5 text-sm font-semibold text-[#F4EBDC] transition hover:border-[#E86F1F]"
               >
-                Start Guided Tour
+                Guided Walk
               </Link>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
 
-      {/* Who It's For: 3 Clear Plain-English Entry Cards */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      {/* 5-Year-Old-Simple Illustrated Storyboard: How Damp & Mould Happen */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#D8C8B0]/18 pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#2DE2A0]">
-              Built for Everyone in the Home
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-[#E86F1F]">
+              Chapter II · The Kitchen-Bottle Rule
             </p>
-            <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-              Pick your view — zero building-science jargon
+            <h2 className="font-display mt-1 text-2xl font-bold text-[#F4EBDC] sm:text-3xl">
+              How damp forms — explained so anyone aged 5 to 95 gets it
             </h2>
           </div>
-          <p className="max-w-md text-sm text-[#B7A8DB]">
-            Same transparent UK home-energy physics, translated into plain
-            actions for renters, landlords, and council officers.
-          </p>
+          <div className="flex items-center gap-2 text-xs text-[#C9BEA8]">
+            <StorybookPumpkin className="h-9 w-9 shrink-0" />
+            <span>Slide the room warmth below to watch a cold wall react.</span>
+          </div>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {/* Renters */}
-          <Link
-            href="/radar?role=tenant"
-            data-testid="persona-card-tenant"
-            className="group flex flex-col justify-between rounded-2xl border border-[#9E63FF]/30 bg-[#120A24]/90 p-6 transition hover:-translate-y-0.5 hover:border-[#2DE2A0]/60 hover:bg-[#170D2E]"
-          >
-            <div>
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#2DE2A0]/35 bg-[#2DE2A0]/15 text-[#2DE2A0]">
-                <ShieldCheck className="h-5 w-5" />
+        <div className="grid gap-6 lg:grid-cols-[1.45fr_0.95fr] lg:items-stretch">
+          {/* 3 Storybook Steps */}
+          <div className="folio-card grid gap-6 rounded-2xl p-6 sm:grid-cols-3">
+            <div className="space-y-2.5">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#7E5BEF]/45 bg-[#7E5BEF]/15 text-[#D3C6EE]">
+                <ThermometerCold size={24} weight="duotone" />
               </div>
-              <h3 className="text-xl font-bold text-white">For Renters</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#CFC6E8]">
-                Show clearly that cold uninsulated walls — not drying clothes —
-                cause bedroom condensation. Generate an Awaab&apos;s Law repair
-                letter in one click.
+              <h3 className="font-display text-base font-bold text-[#F4EBDC]">
+                1. Cold Brick Wall
+              </h3>
+              <p className="text-xs leading-relaxed text-[#C9BEA8]">
+                Older uninsulated brick walls lose heat fast in winter — just like taking a cold
+                bottle out of the fridge.
               </p>
             </div>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#2DE2A0]">
-              Check my home &amp; rights
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </div>
-          </Link>
 
-          {/* Landlords */}
-          <Link
-            href="/radar?role=landlord"
-            data-testid="persona-card-landlord"
-            className="group flex flex-col justify-between rounded-2xl border border-[#9E63FF]/30 bg-[#120A24]/90 p-6 transition hover:-translate-y-0.5 hover:border-[#FFB454]/60 hover:bg-[#170D2E]"
-          >
-            <div>
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#FFB454]/35 bg-[#FFB454]/15 text-[#FFB454]">
-                <Wrench className="h-5 w-5" />
+            <div className="space-y-2.5">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E86F1F]/45 bg-[#E86F1F]/15 text-[#FFB35C]">
+                <DropHalfBottom size={24} weight="duotone" />
               </div>
-              <h3 className="text-xl font-bold text-white">For Landlords</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#CFC6E8]">
-                Compare retrofit upgrades inside a £10k budget — cavity walls,
-                loft top-ups, extractor fans, and trickle vents — ranked by risk
-                reduction per £1k.
+              <h3 className="font-display text-base font-bold text-[#F4EBDC]">
+                2. Hidden Air Drops
+              </h3>
+              <p className="text-xs leading-relaxed text-[#C9BEA8]">
+                Breathing, kettles, and warm air hold invisible water. When that air touches cold
+                brick, water turns into liquid droplets.
               </p>
             </div>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#FFB454]">
-              Plan £10k fixes
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </div>
-          </Link>
 
-          {/* Councils */}
-          <Link
-            href="/radar?role=council"
-            data-testid="persona-card-council"
-            className="group flex flex-col justify-between rounded-2xl border border-[#9E63FF]/30 bg-[#120A24]/90 p-6 transition hover:-translate-y-0.5 hover:border-[#9E63FF]/80 hover:bg-[#170D2E]"
-          >
-            <div>
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#9E63FF]/40 bg-[#9E63FF]/20 text-[#C7A6FF]">
-                <Landmark className="h-5 w-5" />
+            <div className="space-y-2.5">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#7EB66A]/45 bg-[#7EB66A]/15 text-[#B8E6A6]">
+                <HouseLine size={24} weight="duotone" />
               </div>
-              <h3 className="text-xl font-bold text-white">For Councils</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#CFC6E8]">
-                Triage high-risk pre-1930 terraced streets in real time, review
-                72-hour condensation spikes, and export HHSRS-aligned casework
-                notes.
+              <h3 className="font-display text-base font-bold text-[#F4EBDC]">
+                3. Fix the Wall &amp; Air
+              </h3>
+              <p className="text-xs leading-relaxed text-[#C9BEA8]">
+                Keeping rooms gently warm, insulating cold walls, or venting damp steam dries the
+                corner before spores wake up.
               </p>
             </div>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C7A6FF]">
-              Open street triage
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* 4 Animated Motion Showcase Cards */}
-      <section className="border-y border-[#9E63FF]/15 bg-[#0C0619]/75 py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-8">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#C7A6FF]">
-              Live Motion Capabilities
-            </p>
-            <h2 className="mt-1 text-2xl font-bold text-white sm:text-3xl">
-              Interactive simulations built right into the product
-            </h2>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* Card 1: Interactive 3D UK Streets */}
-            <div className="rounded-2xl border border-[#9E63FF]/30 bg-[#130B26] p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold text-[#2DE2A0]">
-                    01 · Three.js Haunted Street World
-                  </span>
-                  <h3 className="mt-1 text-lg font-bold text-white">
-                    Walk real UK terraces in 3D
-                  </h3>
-                </div>
-                <Building2 className="h-5 w-5 text-[#C7A6FF]" />
+          {/* Interactive Live Thermometer Experiment */}
+          <div className="folio-card flex flex-col justify-between rounded-2xl p-6">
+            <div>
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-[#C9BEA8]">Try changing indoor warmth:</span>
+                <span className="font-mono-num text-sm font-bold text-[#F4EBDC]">
+                  {miniTemp}°C
+                </span>
               </div>
-              <p className="mt-2 text-sm text-[#CFC6E8]">
-                Orbit smoothly around textured brick homes, pitched slate roofs,
-                risk-glowing sash windows, and live condensation mist plumes.
-                Click &ldquo;Explore Next Street&rdquo; to stream neighbouring
-                roads live.
-              </p>
-              <div className="mt-4 flex items-end gap-2 rounded-xl border border-white/10 bg-[#0A0515] p-3">
-                {[38, 62, 84, 52, 74].map((h, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center gap-1">
-                    <div
-                      className="w-full rounded-t-md bg-gradient-to-t from-[#6B21FF] via-[#9E63FF] to-[#2DE2A0]/80 animate-pulse"
-                      style={{ height: `${h * 0.55}px`, animationDelay: `${i * 180}ms` }}
-                    />
-                    <span className="text-[10px] text-[#9A8AC2]">#{i + 1}</span>
-                  </div>
-                ))}
+              <input
+                type="range"
+                min={12}
+                max={22}
+                value={miniTemp}
+                onChange={(e) => setMiniTemp(Number(e.target.value))}
+                aria-label="Try room warmth slider"
+                className="mt-3 w-full accent-[#E86F1F]"
+              />
+              <div className="mt-2 flex justify-between text-[11px] text-[#C9BEA8]">
+                <span>12°C (Heating off)</span>
+                <span>20°C (Cozy room)</span>
               </div>
             </div>
 
-            {/* Card 2: Lip-Syncing Voice Guide */}
-            <div className="rounded-2xl border border-[#9E63FF]/30 bg-[#130B26] p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold text-[#C7A6FF]">
-                    02 · Conversational Voice Copilot
-                  </span>
-                  <h3 className="mt-1 text-lg font-bold text-white">
-                    Talk to navigate any postcode or fix
-                  </h3>
-                </div>
-                <Mic className="h-5 w-5 text-[#2DE2A0]" />
-              </div>
-              <p className="mt-2 text-sm text-[#CFC6E8]">
-                Say &ldquo;Check Manchester M14 6PR&rdquo;, &ldquo;Lower heating
-                to 14°C&rdquo;, or &ldquo;Run Fix-It Plan&rdquo;. Whisper
-                transcribes audio, Groq parses actions, and Dewey speaks back
-                with live Web Audio lip-sync.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2 rounded-xl border border-white/10 bg-[#0A0515] p-3 text-xs text-[#D6C2FF]">
-                <span className="rounded-md bg-[#9E63FF]/20 px-2.5 py-1">
-                  &ldquo;Check M14 6PR&rdquo;
+            <div
+              className={`mt-5 rounded-xl border p-4 transition ${
+                previewHighRisk
+                  ? "border-[#E05275]/55 bg-[#E05275]/12"
+                  : "border-[#7EB66A]/45 bg-[#7EB66A]/10"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#F4EBDC]">
+                  Wall Corner Humidity
                 </span>
-                <span className="rounded-md bg-[#2DE2A0]/15 px-2.5 py-1 text-[#8CFFDA]">
-                  &ldquo;Drop heat to 14°C&rdquo;
-                </span>
-                <span className="rounded-md bg-[#FFB454]/15 px-2.5 py-1 text-[#FFD494]">
-                  &ldquo;Show Awaab rights&rdquo;
+                <span
+                  className={`font-mono-num text-base font-bold ${
+                    previewHighRisk ? "text-[#FF98B0]" : "text-[#B8E6A6]"
+                  }`}
+                >
+                  {previewSurfaceRh}%
                 </span>
               </div>
-            </div>
-
-            {/* Card 3: Interactive Live Cold-Snap Preview Slider */}
-            <div className="rounded-2xl border border-[#9E63FF]/30 bg-[#130B26] p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold text-[#FFB454]">
-                    03 · Instant Psychrometric Math
-                  </span>
-                  <h3 className="mt-1 text-lg font-bold text-white">
-                    Live 19°C → 14°C Cold-Snap Simulator
-                  </h3>
-                </div>
-                <ThermometerSnowflake className="h-5 w-5 text-[#FFB454]" />
-              </div>
-              <p className="mt-2 text-sm text-[#CFC6E8]">
-                Slide the room warmth below to watch cold interior wall humidity
-                surge in real time. The full 3D street updates condensation mist
-                on every home in under 5 ms.
+              <p className="mt-1.5 text-xs leading-relaxed text-[#D8CEBE]">
+                {previewHighRisk
+                  ? "Droplets pool on uninsulated corners above 80% — warm walls or insulation break the damp cycle."
+                  : "Dry enough for a sleepy wall! Dropping below 18°C spikes moisture without anyone changing habits."}
               </p>
-              <div className="mt-4 rounded-xl border border-white/10 bg-[#0A0515] p-3.5">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#CFC6E8]">
-                    Home warmth: <strong className="text-white">{miniTemp}°C</strong>
-                  </span>
-                  <span
-                    className={
-                      previewHighRisk ? "text-[#FF6B8B]" : "text-[#2DE2A0]"
-                    }
-                  >
-                    Wall surface RH: {previewSurfaceRh}%
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={12}
-                  max={23}
-                  value={miniTemp}
-                  onChange={(e) => setMiniTemp(Number(e.target.value))}
-                  aria-label="Preview home warmth slider"
-                  className="mt-2.5 w-full accent-[#9E63FF]"
-                />
-              </div>
-            </div>
-
-            {/* Card 4: £10k Fix-It Planner & Awaab Deadlines */}
-            <div className="rounded-2xl border border-[#9E63FF]/30 bg-[#130B26] p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold text-[#FF6B8B]">
-                    04 · Greedy Fix-It Optimizer + Awaab&apos;s Law
-                  </span>
-                  <h3 className="mt-1 text-lg font-bold text-white">
-                    £10k Fix-It Plan &amp; Statutory Deadlines
-                  </h3>
-                </div>
-                <Layers className="h-5 w-5 text-[#FF6B8B]" />
-              </div>
-              <p className="mt-2 text-sm text-[#CFC6E8]">
-                Every intervention is priced in GBP and stacked until wall
-                condensation drops below the critical threshold, alongside clear
-                24-hour emergency and 10-day investigation milestones.
-              </p>
-              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                <div className="rounded-lg border border-[#FF6B8B]/30 bg-[#FF6B8B]/10 p-2">
-                  <div className="font-bold text-[#FF9AB0]">24 Hours</div>
-                  <div className="text-[11px] text-[#CFC6E8]">Emergency damp</div>
-                </div>
-                <div className="rounded-lg border border-[#FFB454]/30 bg-[#FFB454]/10 p-2">
-                  <div className="font-bold text-[#FFD494]">10 Days</div>
-                  <div className="text-[11px] text-[#CFC6E8]">Inspection</div>
-                </div>
-                <div className="rounded-lg border border-[#2DE2A0]/30 bg-[#2DE2A0]/10 p-2">
-                  <div className="font-bold text-[#8CFFDA]">5 Days</div>
-                  <div className="text-[11px] text-[#CFC6E8]">Work start</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Verified Production Infrastructure Strip */}
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-[#9E63FF]/25 bg-[#100820] p-6">
-          <div className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#C7A6FF]">
-            <Cpu className="h-4 w-4 text-[#2DE2A0]" />
-            Verified Data &amp; Production Stack
+      {/* Universal Book Chapters: Built for Everyone (Homeowners, Renters, Councils, Schools) */}
+      <section className="border-t border-[#D8C8B0]/18 bg-[#120D1B]/80 py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-8 max-w-2xl">
+            <p className="font-display text-xs uppercase tracking-[0.2em] text-[#D3C6EE]">
+              Chapter III · One Living Atlas for Every Reader
+            </p>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[#F4EBDC] sm:text-3xl">
+              Not just for renters — built for every home, street, and classroom
+            </h2>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs text-[#DED4FA]">
-            {[
-              "GOV.UK MHCLG EPC API",
-              "Open-Meteo 72h Forecast",
-              "Postcodes.io Geospatial",
-              "Three.js 3D Street Engine",
-              "MapLibre GL 3D Geo",
-              "Groq Qwen 3.8 + Whisper STT",
-              "ElevenLabs Voice Sync",
-              "Redis + Docker + Kubernetes HPA",
-              "Kiro Crew Specs & Hooks",
-            ].map((badge) => (
-              <span
-                key={badge}
-                className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 font-medium"
-              >
-                {badge}
+
+          <div className="divide-y divide-[#D8C8B0]/18 border-y border-[#D8C8B0]/18">
+            <Link
+              href="/radar?role=tenant"
+              data-testid="persona-card-tenant"
+              className="group grid gap-4 py-6 transition hover:bg-[#1A1328]/60 sm:grid-cols-[220px_1fr_auto] sm:items-center sm:px-4"
+            >
+              <div className="flex items-center gap-3">
+                <UsersThree size={22} weight="duotone" className="text-[#7EB66A]" />
+                <span className="font-display text-lg font-bold text-[#F4EBDC]">
+                  Families &amp; Tenants
+                </span>
+              </div>
+              <p className="text-sm text-[#C9BEA8]">
+                Understand why bedrooms go damp when walls stay icy — and print plain repair
+                letters with working-day legal deadlines if renting.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E86F1F] group-hover:translate-x-1 transition">
+                Check home
+                <ArrowRight size={14} weight="bold" />
               </span>
-            ))}
+            </Link>
+
+            <Link
+              href="/radar?role=landlord"
+              data-testid="persona-card-landlord"
+              className="group grid gap-4 py-6 transition hover:bg-[#1A1328]/60 sm:grid-cols-[220px_1fr_auto] sm:items-center sm:px-4"
+            >
+              <div className="flex items-center gap-3">
+                <Buildings size={22} weight="duotone" className="text-[#E86F1F]" />
+                <span className="font-display text-lg font-bold text-[#F4EBDC]">
+                  Homeowners &amp; Landlords
+                </span>
+              </div>
+              <p className="text-sm text-[#C9BEA8]">
+                Test real upgrades before spending a penny — loft wool, cavity fill, or extractor
+                fans — ordered by damp drop per £1,000.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E86F1F] group-hover:translate-x-1 transition">
+                Plan fixes
+                <ArrowRight size={14} weight="bold" />
+              </span>
+            </Link>
+
+            <Link
+              href="/radar?role=council"
+              data-testid="persona-card-council"
+              className="group grid gap-4 py-6 transition hover:bg-[#1A1328]/60 sm:grid-cols-[220px_1fr_auto] sm:items-center sm:px-4"
+            >
+              <div className="flex items-center gap-3">
+                <GraduationCap size={22} weight="duotone" className="text-[#D3C6EE]" />
+                <span className="font-display text-lg font-bold text-[#F4EBDC]">
+                  Councils &amp; Students
+                </span>
+              </div>
+              <p className="text-sm text-[#C9BEA8]">
+                Study live weather, England &amp; Wales street building ages, river flood stations,
+                and National Grid electricity across 3D streets and Geo Maps.
+              </p>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E86F1F] group-hover:translate-x-1 transition">
+                Open atlas
+                <ArrowRight size={14} weight="bold" />
+              </span>
+            </Link>
+          </div>
+
+          {/* Open Data Transparency Note */}
+          <div className="mt-8 flex flex-wrap items-center gap-6 text-xs text-[#C9BEA8]">
+            <span className="inline-flex items-center gap-2">
+              <BookOpenText size={16} weight="duotone" className="text-[#E86F1F]" />
+              27M+ England &amp; Wales EPC records (streamed on demand)
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Waves size={16} weight="duotone" className="text-[#7EB66A]" />
+              3,000+ Environment Agency river &amp; flood stations
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Lightning size={16} weight="duotone" className="text-[#D3C6EE]" />
+              Open-Meteo soil &amp; National Grid clean power live
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Non-Diagnostic Footer Disclaimer */}
-      <footer className="border-t border-white/10 bg-[#05020B] px-4 py-8 text-center text-xs text-[#9A8AC2] sm:px-6">
+      {/* Bookish Non-Diagnostic Disclaimer Footer */}
+      <footer className="border-t border-[#D8C8B0]/18 bg-[#0B0811] px-4 py-8 text-center text-xs text-[#C9BEA8] sm:px-6">
         <p className="mx-auto max-w-3xl leading-relaxed">
-          This is a model, not an inspection. MoulderGeist estimates
-          condensation and mould risk from public UK Energy Performance
-          Certificate (EPC) data and weather forecasts. Always verify physical
-          damp conditions on site with a qualified surveyor.
+          This is a model, not an inspection. MoulderGeist estimates condensation and mould risk from
+          public England and Wales EPC data, Environment Agency gauges, and live weather forecasts.
+          Always verify physical damp on site with a qualified surveyor. For help, contact Shelter,
+          Citizens Advice, or your local council&apos;s environmental health team.
         </p>
       </footer>
     </div>

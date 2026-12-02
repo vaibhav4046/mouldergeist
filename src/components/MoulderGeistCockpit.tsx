@@ -15,6 +15,7 @@ import { GuidedTour } from "@/components/GuidedTour";
 import { assessVttRisk, saturationVapourPressurePa } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
 import type { VoiceAction } from "@/lib/voice-intent";
+import type { UkOpenContext } from "@/lib/uk-open-data";
 import type {
   EpcProperty,
   IndoorAssumptions,
@@ -56,6 +57,7 @@ export function MoulderGeistCockpit({
   const [forcedTab, setForcedTab] = useState<DrawerTab | undefined>(undefined);
   const [runPlanSignal, setRunPlanSignal] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
+  const [ukContext, setUkContext] = useState<UkOpenContext | null>(null);
 
   const [assumptions, setAssumptions] = useState<IndoorAssumptions>({
     indoorTempC: 19,
@@ -176,6 +178,24 @@ export function MoulderGeistCockpit({
   useEffect(() => {
     void scanPostcode(initialPostcode);
   }, [scanPostcode, initialPostcode]);
+
+  useEffect(() => {
+    if (!radar?.postcode) return;
+    const ac = new AbortController();
+    const { latitude, longitude, normalized, isEnglandOrWales } = radar.postcode;
+    fetch(
+      `/api/uk-context?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}&postcode=${encodeURIComponent(normalized)}&england=${isEnglandOrWales ? "true" : "false"}`,
+      { signal: ac.signal },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { context?: UkOpenContext } | null) => {
+        if (json?.context) setUkContext(json.context);
+      })
+      .catch(() => {
+        // Non-blocking surrounding context
+      });
+    return () => ac.abort();
+  }, [radar?.postcode]);
 
   const liveProperties: RadarProperty[] = useMemo(() => {
     if (!radar) return [];
@@ -427,11 +447,12 @@ export function MoulderGeistCockpit({
             </button>
           )}
 
-          {/* Home Heating Simulator & Outdoor Weather */}
+          {/* Home Heating Simulator, Flood Gauges & Outdoor Weather */}
           <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
               assumptions={assumptions}
+              ukContext={ukContext}
               onIndoorTempChange={handleIndoorTempChange}
               onIndoorRhChange={handleIndoorRhChange}
             />

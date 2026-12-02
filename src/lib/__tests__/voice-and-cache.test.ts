@@ -270,4 +270,11 @@ describe("DuplexTurnTracker & conversational route", () => {
     expect(json.reply.toLowerCase()).toContain("got it");
     vi.unstubAllEnvs();
   });
+
+  it("isLikelySelfEcho filters speaker feedback but lets real barge-in speech pass", async () => {
+    const { isLikelySelfEcho } = await import("../duplex-voice");
+    const active = "Cold brick walls cool down quickly overnight causing condensation droplets";
+    expect(isLikelySelfEcho("brick walls cool down quickly", active)).toBe(true);
+    expect(isLikelySelfEcho("Wait take me to Manchester instead", active)).toBe(false);
+  });
 });

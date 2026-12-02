@@ -2,61 +2,83 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
-  --night: #0d0a14;
-  --crypt: #181028;
-  --inset: #130d20;
-  --kiro-purple: #7b4dff;
-  --lilac: #c9b8ff;
-  --pumpkin: #ff7a1a;
-  --moss: #7fa65a;
-  --bone: #f4efe6;
-  --crimson: #ff4d84;
-  --rule: rgba(123, 77, 255, 0.32);
+  --night: #0f0b16;
+  --folio: #171122;
+  --inset: #120d1b;
+  --kiro-purple: #7e5bef;
+  --lilac: #d3c6ee;
+  --pumpkin: #e86f1f;
+  --sage: #7eb66a;
+  --parchment: #f4ebdc;
+  --sepia: #c9bea8;
+  --crimson: #e05275;
+  --copper-rule: rgba(218, 198, 168, 0.22);
+  --font-sans: "Satoshi", var(--font-sans-fallback), system-ui, sans-serif;
 }
 
 body {
   background-color: var(--night);
-  color: var(--bone);
+  color: var(--parchment);
+  font-family: var(--font-sans);
   font-feature-settings: "tnum" on;
 }
 
-.kiro-glass {
-  background: rgba(20, 14, 34, 0.72);
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  border: 1px solid rgba(123, 77, 255, 0.34);
+/* Tactile antique folio card with restrained double hairline and warm brass rule */
+.folio-card {
+  background: linear-gradient(180deg, rgba(25, 18, 37, 0.94) 0%, rgba(17, 12, 26, 0.96) 100%);
+  border: 1px solid rgba(218, 198, 168, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(201, 184, 255, 0.14),
-    0 14px 34px rgba(5, 3, 12, 0.62);
+    inset 0 0 0 1px rgba(126, 91, 239, 0.14),
+    inset 0 1px 0 rgba(244, 235, 220, 0.08),
+    0 14px 32px rgba(6, 4, 12, 0.65);
+}
+
+/* Restrained floating HUD pane on 3D canvas */
+.kiro-glass {
+  background: rgba(20, 14, 31, 0.86);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(218, 198, 168, 0.26);
+  box-shadow:
+    inset 0 0 0 1px rgba(126, 91, 239, 0.16),
+    inset 0 1px 0 rgba(244, 235, 220, 0.08),
+    0 14px 34px rgba(5, 3, 12, 0.68);
+}
+
+/* Grainient-style subtle tactile parchment film grain */
+.grain-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
 }
 
 .maplibregl-ctrl-group {
-  background: rgba(20, 14, 34, 0.82) !important;
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(123, 77, 255, 0.4) !important;
+  background: rgba(20, 14, 31, 0.88) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(218, 198, 168, 0.28) !important;
   box-shadow: 0 8px 24px rgba(5, 3, 12, 0.55) !important;
 }
 
 .maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgba(123, 77, 255, 0.28) !important;
+  border-top: 1px solid rgba(218, 198, 168, 0.2) !important;
 }
 
 .maplibregl-ctrl-icon {
-  filter: invert(0.88) sepia(0.22) hue-rotate(215deg) saturate(1.8);
+  filter: invert(0.88) sepia(0.26) hue-rotate(15deg) saturate(1.2);
 }
 
 .maplibregl-ctrl.maplibregl-ctrl-attrib,
 .maplibregl-ctrl-attrib.maplibregl-compact,
 .maplibregl-ctrl-attrib {
-  background-color: rgba(13, 10, 20, 0.86) !important;
-  color: #c9b8ff !important;
-  border: 1px solid rgba(123, 77, 255, 0.35) !important;
+  background-color: rgba(15, 11, 22, 0.9) !important;
+  color: #c9bea8 !important;
+  border: 1px solid rgba(218, 198, 168, 0.25) !important;
   border-radius: 999px !important;
 }
 
 .maplibregl-ctrl-attrib-inner,
 .maplibregl-ctrl-attrib a {
-  color: #c9b8ff !important;
+  color: #c9bea8 !important;
 }
 
 .font-mono-num {
@@ -65,7 +87,7 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-display), "Fraunces", Georgia, serif;
 }
 
 a:focus-visible,
@@ -148,8 +170,10 @@ select:focus-visible {
     position: static !important;
     width: 100% !important;
     max-width: none !important;
-    border: 1px solid #d1d5db !important;
+    overflow: visible !important;
     background: #ffffff !important;
     color: #111827 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 }

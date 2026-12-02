@@ -232,3 +232,26 @@ export async function createMicMonitor(
     },
   };
 }
+
+/**
+ * Prevents laptop speaker leakage from re-triggering the voice loop by comparing
+ * incoming words against the assistant's active or just-finished spoken sentence.
+ */
+export function isLikelySelfEcho(candidate: string, activeSpoken: string): boolean {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 3);
+
+  const candWords = norm(candidate);
+  const spokenSet = new Set(norm(activeSpoken));
+  if (candWords.length < 2 || spokenSet.size === 0) return false;
+
+  let hits = 0;
+  for (const w of candWords) {
+    if (spokenSet.has(w)) hits++;
+  }
+  return hits / candWords.length >= 0.55;
+}

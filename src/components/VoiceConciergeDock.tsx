@@ -2,19 +2,28 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import {
-  ChevronDown,
-  ChevronUp,
-  Mic,
-  MicOff,
-  Phone,
-  PhoneOff,
-  Send,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+  CaretDown,
+  CaretUp,
+  Microphone,
+  MicrophoneSlash,
+  PaperPlaneTilt,
+  PhoneCall,
+  PhoneDisconnect,
+  SpeakerHigh,
+  SpeakerSlash,
+  StopCircle,
+} from "@phosphor-icons/react";
 import { DeweyDoodle } from "@/components/DeweyDoodle";
-import { createMicMonitor, type MicMonitorController } from "@/lib/duplex-voice";
-import { type SpeechController, speakWithLipSync } from "@/lib/speech-sync";
+import {
+  createMicMonitor,
+  isLikelySelfEcho,
+  type MicMonitorController,
+} from "@/lib/duplex-voice";
+import {
+  type SpeechController,
+  speakWithLipSync,
+  stopAllSpeech,
+} from "@/lib/speech-sync";
 import type { MascotState, PersonaRole, RadarProperty } from "@/lib/types";
 import type { VoiceAction } from "@/lib/voice-intent";
 
@@ -36,7 +45,7 @@ interface ChatTurn {
 }
 
 const QUICK_PROMPTS = [
-  "Drop temp to 14°C",
+  "Drop heat to 14°C",
   "Build fix plan",
   "Take me to Manchester",
   "Start tour",
@@ -89,7 +98,7 @@ export function VoiceConciergeDock({
   const [muted, setMuted] = useState(false);
   const [interimText, setInterimText] = useState("");
   const [replyText, setReplyText] = useState(
-    "Ask me to fly to any UK city, change heating temperature, or start a live call.",
+    "Ask Dewey about cold walls, jump cities, or tap Live Call.",
   );
   const [messages, setMessages] = useState<ChatTurn[]>([]);
 
@@ -110,6 +119,8 @@ export function VoiceConciergeDock({
   const thinkingRef = useRef(false);
   const mutedRef = useRef(false);
   const interruptedRef = useRef(false);
+  const activeSpokenRef = useRef("");
+  const lastSpokenEndedAtRef = useRef(0);
   const messagesRef = useRef<ChatTurn[]>([]);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -121,19 +132,41 @@ export function VoiceConciergeDock({
   }, [messages, interimText]);
 
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && (speakingRef.current || thinkingRef.current)) {
+        hardStopAudio("Stopped speaking.");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.removeEventListener("keydown", onKeyDown);
       stopDuplexCall();
       activeAbortRef.current?.abort();
-      speechCtrlRef.current?.stop();
+      stopAllSpeech();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function syncSpeakingState(next: boolean) {
+    if (speakingRef.current && !next) {
+      lastSpokenEndedAtRef.current = Date.now();
+    }
     speakingRef.current = next;
     setSpeaking(next);
     micMonitorRef.current?.setAgentSpeaking(next);
     if (!next) setSpeechLevel(0);
+  }
+
+  function hardStopAudio(statusMessage = "Paused speech. Ready whenever you are.") {
+    activeAbortRef.current?.abort();
+    activeAbortRef.current = null;
+    speechCtrlRef.current?.stop();
+    speechCtrlRef.current = null;
+    stopAllSpeech();
+    thinkingRef.current = false;
+    setThinking(false);
+    syncSpeakingState(false);
+    setReplyText(statusMessage);
   }
 
   function appendTurn(turnRole: "user" | "assistant", text: string) {
@@ -149,15 +182,8 @@ export function VoiceConciergeDock({
 
   function interruptForBargeIn() {
     if (!speakingRef.current && !thinkingRef.current) return;
-    activeAbortRef.current?.abort();
-    activeAbortRef.current = null;
-    speechCtrlRef.current?.stop();
-    speechCtrlRef.current = null;
-    thinkingRef.current = false;
-    setThinking(false);
-    syncSpeakingState(false);
     interruptedRef.current = true;
-    setReplyText("Listening — go ahead...");
+    hardStopAudio("Listening — go ahead...");
   }
 
   async function askDewey(message: string) {
@@ -171,7 +197,7 @@ export function VoiceConciergeDock({
     const turnAbort = new AbortController();
     activeAbortRef.current = turnAbort;
 
-    speechCtrlRef.current?.stop();
+    stopAllSpeech();
     speechCtrlRef.current = null;
     syncSpeakingState(false);
 
@@ -218,7 +244,8 @@ export function VoiceConciergeDock({
         action?: VoiceAction | null;
       };
 
-      const nextReply = json.reply ?? "Done! Tell me what you'd like to look at next.";
+      const nextReply = json.reply ?? "Done! Tell me what street or check you'd like next.";
+      activeSpokenRef.current = nextReply;
       setReplyText(nextReply);
       appendTurn("assistant", nextReply);
 
@@ -244,7 +271,7 @@ export function VoiceConciergeDock({
       if ((err as { name?: string })?.name === "AbortError") {
         return;
       }
-      const errMsg = "I missed the voice server just then — try saying that again or tap a prompt.";
+      const errMsg = "Voice connection blinked — try typing below or tapping a prompt.";
       setReplyText(errMsg);
       appendTurn("assistant", errMsg);
     } finally {
@@ -265,6 +292,11 @@ export function VoiceConciergeDock({
     pendingUtteranceRef.current = "";
     setInterimText("");
     if (text && duplexActiveRef.current) {
+      const recentEchoWindow =
+        speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 350;
+      if (recentEchoWindow && isLikelySelfEcho(text, activeSpokenRef.current)) {
+        return;
+      }
       void askDewey(text);
     }
   }
@@ -303,6 +335,17 @@ export function VoiceConciergeDock({
           }
         }
 
+        const combinedCheck = [finalizedDelta, interim].filter(Boolean).join(" ").trim();
+        if (!combinedCheck) return;
+
+        // Suppress laptop speaker self-echo while still letting genuine user interruption through
+        if (
+          (speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 350) &&
+          isLikelySelfEcho(combinedCheck, activeSpokenRef.current)
+        ) {
+          return;
+        }
+
         if ((interim.length >= 2 || finalizedDelta.length >= 2) && (speakingRef.current || thinkingRef.current)) {
           interruptForBargeIn();
         }
@@ -321,7 +364,7 @@ export function VoiceConciergeDock({
       };
 
       rec.onerror = () => {
-        // Auto-restart handled cleanly by onend when duplex remains active
+        // Restart handled cleanly by onend when duplex remains active
       };
 
       rec.onend = () => {
@@ -367,7 +410,11 @@ export function VoiceConciergeDock({
         try {
           const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
           const json = (await res.json()) as { text?: string };
-          if (json.text?.trim() && duplexActiveRef.current) {
+          if (
+            json.text?.trim() &&
+            duplexActiveRef.current &&
+            !isLikelySelfEcho(json.text, activeSpokenRef.current)
+          ) {
             await askDewey(json.text);
           }
         } catch {
@@ -420,14 +467,10 @@ export function VoiceConciergeDock({
   async function toggleDuplexCall() {
     if (duplexActiveRef.current) {
       stopDuplexCall();
-      activeAbortRef.current?.abort();
-      speechCtrlRef.current?.stop();
-      syncSpeakingState(false);
-      setReplyText("Live call ended — click Live Call anytime to talk hands-free again.");
+      hardStopAudio("Live call ended — tap Live Call anytime to chat again.");
       return;
     }
 
-    // Stop any single-shot recorder before opening live duplex call
     if (listening) {
       mediaRecRef.current?.stop();
       setListening(false);
@@ -472,17 +515,18 @@ export function VoiceConciergeDock({
       } catch {
         if (!hasContinuousSr) {
           stopDuplexCall();
-          setReplyText("Microphone access was blocked — you can still chat cleanly below.");
+          setReplyText("Microphone permission was blocked — type a message below to chat.");
           return;
         }
       }
     } else if (!hasContinuousSr) {
       stopDuplexCall();
-      setReplyText("Live microphone isn't available here — type a message below to chat.");
+      setReplyText("Live microphone isn't available here — type a message below.");
       return;
     }
 
-    const greeting = `Hey! I've got ${currentPostcode} loaded in 3D. Ask me anything or jump in whenever you want to fly somewhere else.`;
+    const greeting = `Hey! I've got ${currentPostcode} open in 3D. Ask me why damp forms on a house, or tell me another postcode to visit.`;
+    activeSpokenRef.current = greeting;
     setReplyText(greeting);
     appendTurn("assistant", greeting);
 
@@ -564,7 +608,7 @@ export function VoiceConciergeDock({
             if (json.text?.trim()) {
               await askDewey(json.text);
             } else {
-              setReplyText("I did not catch that clearly — type your request or tap a quick command.");
+              setReplyText("I didn't catch that clearly — type your request or tap a quick prompt.");
             }
           } catch {
             setReplyText("Microphone transcription unavailable right now — try typing below.");
@@ -596,16 +640,16 @@ export function VoiceConciergeDock({
   return (
     <div
       data-testid="voice-concierge-dock"
-      className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-2xl border-[#7B4DFF]/55 shadow-[0_12px_38px_rgba(12,6,28,0.85)] sm:fixed sm:bottom-11 sm:left-1/2 sm:right-auto sm:mx-0 sm:mb-0 sm:w-[24rem] sm:-translate-x-1/2"
+      className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-2xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:fixed sm:bottom-11 sm:left-1/2 sm:right-auto sm:mx-0 sm:mb-0 sm:w-[25rem] sm:-translate-x-1/2"
     >
-      {/* Always-visible compact Dewey header with live lip-syncing avatar + Duplex Call */}
+      {/* Bookish compact header bar with lip-syncing Dewey, Stop trigger, Live Call, and Mic */}
       <div className="flex items-center justify-between gap-2 p-2.5">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
-          <div className="h-11 w-11 shrink-0 rounded-xl border border-[#7B4DFF]/55 bg-[#0D0A14]/85 p-0.5">
+          <div className="h-11 w-11 shrink-0 rounded-xl border border-[#D8C8B0]/30 bg-[#0F0B16]/90 p-0.5">
             <DeweyDoodle
               state={mascotState}
               hauntScore={hauntScore}
@@ -615,35 +659,48 @@ export function VoiceConciergeDock({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F4EFE6]">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F4EBDC]">
               <span>Ask Dewey</span>
               {duplexActive && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#2DE2A0]/20 px-1.5 py-0.5 text-[9px] text-[#2DE2A0]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2DE2A0]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#7EB66A]/20 px-1.5 py-0.5 text-[9px] text-[#B8E6A6]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#7EB66A]" />
                   Live Call
                 </span>
               )}
               {speaking && (
-                <span className="rounded-full bg-[#7B4DFF]/30 px-1.5 py-0.5 text-[9px] text-[#C9B8FF]">
+                <span className="rounded-full bg-[#E86F1F]/25 px-1.5 py-0.5 text-[9px] text-[#FFB35C]">
                   Speaking
                 </span>
               )}
               {listening && !speaking && (
-                <span className="rounded-full bg-[#FF4D84]/25 px-1.5 py-0.5 text-[9px] text-[#FF8CB4]">
+                <span className="rounded-full bg-[#7E5BEF]/25 px-1.5 py-0.5 text-[9px] text-[#D3C6EE]">
                   Listening
                 </span>
               )}
             </div>
-            <p className="truncate text-[11px] text-[#C9B8FF]">
+            <p className="truncate text-[11px] text-[#C9BEA8]">
               {interimText ? `Hearing: ${interimText}` : replyText}
             </p>
           </div>
           {expanded ? (
-            <ChevronDown className="h-4 w-4 shrink-0 text-[#C9B8FF]" />
+            <CaretDown size={15} weight="bold" className="shrink-0 text-[#C9BEA8]" />
           ) : (
-            <ChevronUp className="h-4 w-4 shrink-0 text-[#C9B8FF]" />
+            <CaretUp size={15} weight="bold" className="shrink-0 text-[#C9BEA8]" />
           )}
         </button>
+
+        {(speaking || thinking) && (
+          <button
+            type="button"
+            onClick={() => hardStopAudio("Stopped speaking.")}
+            data-testid="voice-stop-btn"
+            aria-label="Stop Dewey speaking immediately"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#E05275]/60 bg-[#E05275]/20 px-2.5 py-2 text-[11px] font-bold text-[#FFD5DF] hover:bg-[#E05275]/35"
+          >
+            <StopCircle size={15} weight="fill" />
+            <span>Stop</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -652,12 +709,16 @@ export function VoiceConciergeDock({
           aria-label={duplexActive ? "End live voice call" : "Start live full-duplex call with Dewey"}
           className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
             duplexActive
-              ? "bg-[#FF4D84] text-[#F4EFE6] shadow-[0_0_16px_rgba(255,77,132,0.5)]"
-              : "border border-[#2DE2A0]/45 bg-[#2DE2A0]/15 text-[#8CFFDA] hover:bg-[#2DE2A0]/25"
+              ? "bg-[#E05275] text-[#F4EBDC]"
+              : "border border-[#E86F1F]/55 bg-[#E86F1F]/18 text-[#FFD8B0] hover:bg-[#E86F1F]/30"
           }`}
         >
-          {duplexActive ? <PhoneOff className="h-3.5 w-3.5" /> : <Phone className="h-3.5 w-3.5" />}
-          <span className="hidden sm:inline">{duplexActive ? "End Call" : "Live Call"}</span>
+          {duplexActive ? (
+            <PhoneDisconnect size={15} weight="duotone" />
+          ) : (
+            <PhoneCall size={15} weight="duotone" />
+          )}
+          <span className="hidden sm:inline">{duplexActive ? "End" : "Live Call"}</span>
         </button>
 
         <button
@@ -667,20 +728,24 @@ export function VoiceConciergeDock({
           aria-label={listening ? "Stop listening" : "Talk to Dewey by voice"}
           className={`rounded-xl p-2 transition ${
             listening && !duplexActive
-              ? "bg-[#FF4D84] text-[#F4EFE6]"
-              : "bg-[#7B4DFF] text-[#F4EFE6] hover:bg-[#8E66FF]"
+              ? "bg-[#E05275] text-[#F4EBDC]"
+              : "bg-[#7E5BEF] text-[#F4EBDC] hover:bg-[#8E6EF5]"
           }`}
         >
-          {listening && !duplexActive ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          {listening && !duplexActive ? (
+            <MicrophoneSlash size={16} weight="duotone" />
+          ) : (
+            <Microphone size={16} weight="duotone" />
+          )}
         </button>
       </div>
 
       {expanded && (
-        <div className="space-y-2.5 border-t border-[#7B4DFF]/25 p-3">
-          {/* Live Duplex Equalizer & Mute Control */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/75 px-2.5 py-2 text-xs text-[#F4EFE6]">
+        <div className="space-y-2.5 border-t border-[#D8C8B0]/18 p-3">
+          {/* Status bar + hard mute/stop control */}
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#D8C8B0]/20 bg-[#0F0B16]/80 px-2.5 py-2 text-xs text-[#F4EBDC]">
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              {duplexActive ? (
+              {duplexActive && (
                 <div className="flex items-end gap-0.5" aria-hidden="true">
                   {[0.4, 0.8, 1, 0.7, 0.5].map((m, idx) => {
                     const activeLvl = speaking ? speechLevel : micLevel;
@@ -688,7 +753,7 @@ export function VoiceConciergeDock({
                       <span
                         key={idx}
                         className={`w-1 rounded-full transition-all duration-75 ${
-                          speaking ? "bg-[#9E63FF]" : "bg-[#2DE2A0]"
+                          speaking ? "bg-[#E86F1F]" : "bg-[#7EB66A]"
                         }`}
                         style={{
                           height: `${Math.max(5, Math.round(5 + activeLvl * 14 * m))}px`,
@@ -697,14 +762,14 @@ export function VoiceConciergeDock({
                     );
                   })}
                 </div>
-              ) : null}
-              <p className="truncate text-[11px] text-[#DDD5F5]">
+              )}
+              <p className="truncate text-[11px] text-[#C9BEA8]">
                 {thinking
                   ? "Thinking..."
                   : duplexActive
                     ? speaking
-                      ? "Dewey speaking — interrupt anytime"
-                      : "Full-duplex listening live"
+                      ? "Dewey speaking — interrupt or press Esc/Stop anytime"
+                      : "Hands-free listening active"
                     : replyText}
               </p>
             </div>
@@ -712,41 +777,41 @@ export function VoiceConciergeDock({
               type="button"
               onClick={() => {
                 if (!muted) {
-                  speechCtrlRef.current?.stop();
+                  stopAllSpeech();
                   syncSpeakingState(false);
                 }
                 setMuted((m) => !m);
               }}
               aria-label={muted ? "Unmute Dewey voice" : "Mute Dewey voice"}
-              className="shrink-0 rounded p-1 text-[#C9B8FF] hover:text-[#F4EFE6]"
+              className="shrink-0 rounded p-1 text-[#C9BEA8] hover:text-[#F4EBDC]"
             >
-              {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              {muted ? <SpeakerSlash size={15} weight="duotone" /> : <SpeakerHigh size={15} weight="duotone" />}
             </button>
           </div>
 
-          {/* Multi-Turn Live Conversation Transcript */}
+          {/* Multi-turn conversation log */}
           {(messages.length > 0 || interimText) && (
             <div
               data-testid="voice-transcript"
-              className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#7B4DFF]/25 bg-[#0A0614]/85 p-2 text-[11px]"
+              className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#D8C8B0]/18 bg-[#0B0812]/90 p-2 text-[11px]"
             >
               {messages.map((turn) => (
                 <div
                   key={turn.id}
                   className={`rounded-lg px-2 py-1 leading-snug ${
                     turn.role === "user"
-                      ? "ml-6 bg-[#7B4DFF]/25 text-[#F4EFE6]"
-                      : "mr-6 border border-white/10 bg-[#140D26] text-[#D7CEFF]"
+                      ? "ml-6 bg-[#7E5BEF]/25 text-[#F4EBDC]"
+                      : "mr-6 border border-[#D8C8B0]/18 bg-[#171122] text-[#EADFC9]"
                   }`}
                 >
-                  <span className="mr-1 font-bold text-[#2DE2A0]">
+                  <span className="mr-1 font-bold text-[#E86F1F]">
                     {turn.role === "user" ? "You:" : "Dewey:"}
                   </span>
                   {turn.text}
                 </div>
               ))}
               {interimText && (
-                <div className="ml-6 rounded-lg border border-dashed border-[#2DE2A0]/45 bg-[#2DE2A0]/10 px-2 py-1 italic text-[#8CFFDA]">
+                <div className="ml-6 rounded-lg border border-dashed border-[#7EB66A]/50 bg-[#7EB66A]/10 px-2 py-1 italic text-[#B8E6A6]">
                   Hearing: {interimText}...
                 </div>
               )}
@@ -754,14 +819,14 @@ export function VoiceConciergeDock({
             </div>
           )}
 
-          {/* 1-tap voice/command prompt chips */}
+          {/* Quick prompts */}
           <div className="flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => void askDewey(chip)}
-                className="rounded-full border border-[#7B4DFF]/40 bg-[#0D0A14]/70 px-2.5 py-1 text-[10px] font-semibold text-[#C9B8FF] transition hover:border-[#FF7A1A] hover:text-[#F4EFE6]"
+                className="rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/75 px-2.5 py-1 text-[10px] font-medium text-[#C9BEA8] transition hover:border-[#E86F1F]/65 hover:text-[#F4EBDC]"
               >
                 {chip}
               </button>
@@ -773,18 +838,18 @@ export function VoiceConciergeDock({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask e.g. 'Try 14 degrees'..."
+              placeholder="Ask e.g. 'Why is my bedroom wall cold?'"
               aria-label="Ask Dewey a question"
               data-testid="voice-text-input"
-              className="w-full rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/85 px-2.5 py-1.5 text-xs text-[#F4EFE6] placeholder:text-[#C9B8FF]/50"
+              className="w-full rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/90 px-2.5 py-1.5 text-xs text-[#F4EBDC] placeholder:text-[#C9BEA8]/50"
             />
             <button
               type="submit"
               disabled={thinking || !input.trim()}
               aria-label="Send message to Dewey"
-              className="rounded-lg bg-[#7B4DFF] p-2 text-[#F4EFE6] hover:bg-[#8E66FF] disabled:opacity-45"
+              className="rounded-lg bg-[#E86F1F] p-2 text-[#0F0B16] hover:brightness-110 disabled:opacity-45"
             >
-              <Send className="h-3.5 w-3.5" />
+              <PaperPlaneTilt size={15} weight="fill" />
             </button>
           </form>
         </div>

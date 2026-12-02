@@ -41,6 +41,6 @@ To keep our Kiro usage genuine and auditable, we built a stdio MCP bridge (`kiro
 Our `fast-check` PBT suite (`src/lib/__tests__/physics.pbt.test.ts`, Property #4) tested dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load and surfaced a real counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` at `100%` *before* subtracting the cold-temperature `rhCrit` curve masked liquid condensation severity. Computing excess against `rawSurfaceRhPct` while clamping only the display value resolved the bug across all 120 property runs.
 
 ## Accomplishments & Verification
-- **60 Vitest + `fast-check` tests** (including 10 property invariants × 100–120 runs each, plus 25 voice/cache tests, 14 autoresearch tests, and 9 nearby-stream tests) passing
-- **4 Playwright live E2E & visual proof tests** passing against production build with real MHCLG EPC, Open-Meteo, and Groq `qwen/qwen3.8-27b` responses
+- **70 Vitest + `fast-check` tests** (including 10 property invariants × 100–120 runs each, 31 voice/duplex/cache tests, 14 autoresearch tests, 9 nearby-stream tests, and 4 UK open-data tests) passing
+- **4 Playwright live E2E & visual proof tests** passing against production build with real MHCLG EPC, Environment Agency flood gauges, Open-Meteo weather/soil, National Grid carbon intensity, and Groq `qwen/qwen3.8-27b` responses
 - **Production-ready Docker standalone + Redis + Kubernetes HPA (2–10 replicas)** manifests validated

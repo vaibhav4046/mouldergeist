@@ -1,4 +1,4 @@
-> **STALE IN PARTS — read before filming (2 Dec 2026).** Dewey the mascot was removed from the app (PR #7) and the pure-Three.js street world was replaced by the real satellite atlas (PR #8). The shots below that show Dewey, a "séance time-lapse", "Banish", or a Three.js street world do not match the current build. Use the corrected shot list in `docs/SUBMISSION-CHECKLIST-FINAL.md` instead. The timing, caption and music rules below are still good.
+> **STALE IN PARTS - read before filming (2 Dec 2026).** Dewey the mascot was removed from the app (PR #7) and the pure-Three.js street world was replaced by the real satellite atlas (PR #8). The shots below that show Dewey, a "séance time-lapse", "Banish", or a Three.js street world do not match the current build. Use the corrected shot list in `docs/SUBMISSION-CHECKLIST-FINAL.md` instead. The timing, caption and music rules below are still good.
 
 # Demo video plan
 

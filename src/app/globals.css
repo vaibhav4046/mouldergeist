@@ -147,7 +147,7 @@ body {
   border-top-color: rgba(15, 11, 22, 0.96) !important;
 }
 
-/* Custom Bookish Gothic Scrollbars — zero bright-grey default OS scrollbars */
+/* Custom Bookish Gothic Scrollbars - zero bright-grey default OS scrollbars */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(201, 190, 168, 0.34) rgba(18, 13, 26, 0.55);

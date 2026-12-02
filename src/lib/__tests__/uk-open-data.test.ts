@@ -1,7 +1,7 @@
 // src/lib/__tests__/uk-open-data.test.ts
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
-// vi.mock is hoisted before imports — declare it at module scope so all tests share it.
+// vi.mock is hoisted before imports - declare it at module scope so all tests share it.
 vi.mock('@/lib/cache', () => ({
   cacheGet: vi.fn(() => Promise.resolve(null)),
   cacheSet: vi.fn(() => Promise.resolve()),
@@ -64,7 +64,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 // ---------------------------------------------------------------------------
-// Test 1: Happy path — England & Wales
+// Test 1: Happy path - England & Wales
 // ---------------------------------------------------------------------------
 describe('fetchUkOpenContext', () => {
   it('happy path: England & Wales returns full data', async () => {
@@ -208,11 +208,11 @@ describe('fetchUkOpenContext', () => {
       isEnglandOrWales: true as const,
     };
 
-    // First call — cache miss, makes HTTP requests
+    // First call - cache miss, makes HTTP requests
     await fetchUkOpenContext(params);
     const callsAfterFirst = mockFetch.mock.calls.length;
 
-    // Second call — cache hit, should not make any more HTTP requests
+    // Second call - cache hit, should not make any more HTTP requests
     await fetchUkOpenContext(params);
     const callsAfterSecond = mockFetch.mock.calls.length;
 

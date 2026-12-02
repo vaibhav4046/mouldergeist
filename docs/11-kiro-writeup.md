@@ -1,4 +1,4 @@
-# How Kiro Was Used — MoulderGeist (Kiroween 2026)
+# How Kiro Was Used - MoulderGeist (Kiroween 2026)
 
 ## Summary
 
@@ -13,7 +13,7 @@ MoulderGeist was built spec-first using **5 EARS specs** (`mouldergeist`, `mould
 
 ## Spec-driven development
 
-- Structure: five specs in `.kiro/specs/` — `mouldergeist` (end-to-end radar + cockpit), `mould-engine` (ISO 13788 + simplified VTT-inspired physics), `haunted-map` (real satellite 3D atlas + regional boundary honesty), `exorcism-pack` (Awaab's Law clock, 2030 MEES cap, Evidence Pack), and `first-place-hardening` (judge-driven physics, Liverpool fallback, ground-data honesty, SSR, and hook repairs) — each with EARS `requirements.md`, `design.md`, and `tasks.md`.
+- Structure: five specs in `.kiro/specs/` - `mouldergeist` (end-to-end radar + cockpit), `mould-engine` (ISO 13788 + simplified VTT-inspired physics), `haunted-map` (real satellite 3D atlas + regional boundary honesty), `exorcism-pack` (Awaab's Law clock, 2030 MEES cap, Evidence Pack), and `first-place-hardening` (judge-driven physics, Liverpool fallback, ground-data honesty, SSR, and hook repairs) - each with EARS `requirements.md`, `design.md`, and `tasks.md`.
 - Seed drafts in `.kiro/` were refined by Kiro Crew (`chat-2-1796171588`) to ground 2026 UK statutes (Awaab's Law Phase 1 Oct 2025 / Phase 2 30 Nov 2026; 2030 EPC-C £10,000 cap).
 - **A place the spec & PBT stopped a real bug:** During PR 4 (`src/lib/__tests__/physics.pbt.test.ts`, Property #4), `fast-check` tested lowering indoor air temperature from `20 °C` to `14 °C` at constant vapour pressure and returned a concrete counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` to `100%` *before* subtracting `rhCrit` masked liquid condensation intensity; computing excess against `rawSurfaceRhPct` and clamping only the display output fixed the physics across all 120 property runs.
 
@@ -26,9 +26,9 @@ MoulderGeist was built spec-first using **5 EARS specs** (`mouldergeist`, `mould
 
 | Hook | Trigger | What it does | Did it earn its keep? |
 |------|---------|--------------|-----------------------|
-| `engine-quality.json` | `PostFileSave` on `src/lib/(vtt-engine\|autoresearch\|awaab-clock\|mees-2030\|uk-open-data\|radar-builder\|radar-service).ts` | Runs `npx vitest run src/lib/__tests__ tests/engine` + checks constant source citations against `science.md` | Yes — after repairing an early stale `src/engine/` matcher to the real `src/lib/` paths |
-| `verify-physics-and-guard.json` | `PostFileSave` on `src/lib/**/*.ts` | Runs `npx tsc --noEmit && npm test && node scripts/repo-guard.mjs` | Yes — caught type and physics invariant drift immediately during `vtt-engine.ts` and `autoresearch.ts` edits |
-| `repo-guards.json` | `Stop` and `PostFileSave` on `src/{app,components}` | Verifies `.kiro/` is tracked, `LICENSE` exists, no `.env*` secrets are staged (`repo-guard.mjs`), and runs `wording-check.mjs` | Yes — blocked banned wording and prevented accidental secret staging before every PR |
+| `engine-quality.json` | `PostFileSave` on `src/lib/(vtt-engine\|autoresearch\|awaab-clock\|mees-2030\|uk-open-data\|radar-builder\|radar-service).ts` | Runs `npx vitest run src/lib/__tests__ tests/engine` + checks constant source citations against `science.md` | Yes - after repairing an early stale `src/engine/` matcher to the real `src/lib/` paths |
+| `verify-physics-and-guard.json` | `PostFileSave` on `src/lib/**/*.ts` | Runs `npx tsc --noEmit && npm test && node scripts/repo-guard.mjs` | Yes - caught type and physics invariant drift immediately during `vtt-engine.ts` and `autoresearch.ts` edits |
+| `repo-guards.json` | `Stop` and `PostFileSave` on `src/{app,components}` | Verifies `.kiro/` is tracked, `LICENSE` exists, no `.env*` secrets are staged (`repo-guard.mjs`), and runs `wording-check.mjs` | Yes - blocked banned wording and prevented accidental secret staging before every PR |
 
 ## Property-based testing
 

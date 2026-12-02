@@ -176,20 +176,20 @@ export function LandingPage() {
             </div>
 
             <h1 className="font-display max-w-xl text-4xl font-bold tracking-tight text-[#F2E9D8] sm:text-5xl lg:text-[3.55rem] lg:leading-[1.04]">
-              See why damp returns{" "}
+              See why damp returns,{" "}
               <span className="font-normal italic text-[#BFB0E8]">
-                — and how to stop it.
+                and how to stop it.
               </span>
             </h1>
 
             <p className="font-book max-w-lg text-base leading-relaxed text-[#DDD2BF] sm:text-lg">
               Enter any UK postcode to inspect real satellite roads, trees, and
               rooftops enriched with live government energy records, weather,
-              river flood gauges, and clean electricity — grounded in real
+              river flood gauges, and clean electricity, grounded in real
               building physics.
             </p>
 
-            {/* Tactile Postcode Launcher — works both with JS and progressive GET without JS */}
+            {/* Tactile Postcode Launcher: works both with JS and progressive GET without JS */}
             <form
               action="/radar"
               method="get"
@@ -304,7 +304,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* OPEN CREAM VELLUM MANUSCRIPT SPREAD — Authentic Bookish Editorial Contrast */}
+      {/* OPEN CREAM VELLUM MANUSCRIPT SPREAD: Authentic Bookish Editorial Contrast */}
       <main id="main-content" className="vellum-page relative">
         {/* Spread I: Engraved Masonry Wall Plate + Live Room Warmth Experiment */}
         <section
@@ -317,7 +317,7 @@ export function LandingPage() {
                 Plate I · Anatomy of a Cold Wall
               </p>
               <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#191321] sm:text-4xl">
-                Why ordinary rooms grow damp — in plain sight
+                Why ordinary rooms grow damp in plain sight
               </h2>
             </div>
             <p className="font-book max-w-sm text-sm italic text-[#52475A]">
@@ -340,7 +340,7 @@ export function LandingPage() {
               </div>
               <figcaption className="font-book mt-2.5 flex items-center justify-between gap-2 px-1 text-xs italic text-[#52475A]">
                 <span>
-                  Fig. 1 — Uninsulated solid brick chilling an indoor corner.
+                  Fig. 1: Uninsulated solid brick chilling an indoor corner.
                 </span>
                 <span className="font-mono-num not-italic text-[11px] text-[#6D4EC2]">
                   Solid Wall · ~2.1 W/m²K
@@ -395,8 +395,8 @@ export function LandingPage() {
                       Targeted insulation and airflow break the cycle
                     </h3>
                     <p className="mt-0.5 text-sm text-[#52475A]">
-                      Our fix planner ranks real upgrades — loft wool, cavity
-                      fill, trickle vents, and extractor fans — by damp drop per
+                      Our fix planner ranks real upgrades (loft wool, cavity
+                      fill, trickle vents, and extractor fans) by damp drop per
                       £1,000 spent.
                     </p>
                   </div>
@@ -434,8 +434,8 @@ export function LandingPage() {
                 >
                   <span className="font-semibold">
                     {previewHighRisk
-                      ? "Cold corner crosses 80% — condensation risk climbs"
-                      : "Surface stays dry — lower heating spikes wall risk"}
+                      ? "Cold corner crosses 80%: condensation risk climbs"
+                      : "Surface stays dry. Lower heating spikes wall risk"}
                   </span>
                   <span className="font-mono-num ml-3 shrink-0 text-sm font-bold">
                     {previewSurfaceRh}% RH
@@ -446,7 +446,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Spread II: The Frankenstein Stitch — Engraved Bride Scholar + Real UK Public Data */}
+        {/* Spread II: The Frankenstein Stitch, Engraved Bride Scholar + Real UK Public Data */}
         <section className="mx-auto max-w-6xl border-b border-[#191321]/16 px-4 py-16 sm:px-6 lg:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
             <figure className="vellum-plate overflow-hidden rounded-xl p-3">
@@ -460,7 +460,7 @@ export function LandingPage() {
                 />
               </div>
               <figcaption className="font-book mt-2.5 px-1 text-xs italic text-[#52475A]">
-                Plate II — Stitched from public British registers, weather
+                Plate II: Stitched from public British registers, weather
                 forecasts, and river telemetry.
               </figcaption>
             </figure>
@@ -476,7 +476,7 @@ export function LandingPage() {
                 <p className="font-book mt-3 text-base leading-relaxed text-[#52475A]">
                   Instead of guesswork or static charts, MoulderGeist stitches
                   live public datasets together in real time as you walk any
-                  England &amp; Wales postcode — and refuses to invent data
+                  England &amp; Wales postcode, and refuses to invent data
                   where public registers stop at the Scottish border.
                 </p>
               </div>
@@ -531,7 +531,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Spread III: Universal Index — Built for Families, Owners, Landlords & Councils */}
+        {/* Spread III: Universal Index, Built for Families, Owners, Landlords & Councils */}
         <section id="the-atlas" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="mb-8 max-w-2xl">
             <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#C85A17] uppercase">

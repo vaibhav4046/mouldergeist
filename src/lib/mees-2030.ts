@@ -6,12 +6,12 @@ export function assessMees2030(
   propertyValueGBP = 200000,
   priorSpendSinceOct2025GBP = 0,
 ): Mees2030Assessment {
-  // NOTE — single-metric threshold, indicative only. EPC C (score >= 69)
+  // NOTE - single-metric threshold, indicative only. EPC C (score >= 69)
   // is the threshold in the current MEES consultation proposal for the
   // 1 October 2030 private-rented-sector deadline. The confirmed
   // direction of travel is a DUAL-metric standard under the Home Energy
   // Model (fabric + heating system), and the legislation to enact it is
-  // still awaited — so "compliant2030" here means "meets the proposed
+  // still awaited, so "compliant2030" here means "meets the proposed
   // single-metric EPC-C check", not a guarantee of legal compliance.
   // Do not present this as a settled legal test in user-facing copy.
   const targetScore = 69;

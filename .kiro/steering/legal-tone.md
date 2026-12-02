@@ -14,7 +14,7 @@ fileMatchPattern: "src/{app,components}/**"
 - UK English: mould, damp, colour, neighbour.
 - Say: estimate, model, risk, likely, indicates.
 - Never say: proves, detects, diagnoses, guaranteed, 100%, your fault, their fault.
-- Cause language: "The model attributes most of the risk to the building fabric" — not "Your landlord is to blame."
+- Cause language: "The model attributes most of the risk to the building fabric", not "Your landlord is to blame."
 - Under-heating: "at a lower indoor temperature", never "because you don't heat your home".
 - Health: do not make health claims about an individual. Link to official guidance instead.
 

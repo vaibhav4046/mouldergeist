@@ -7,7 +7,7 @@ import { cacheGet, cacheSet } from "@/lib/cache";
 import type { IndoorAssumptions, RadarProperty, RadarResponse } from "@/lib/types";
 
 function bandFromAvgScore(score: number | null): string {
-  if (score === null) return "—";
+  if (score === null) return "N/A";
   if (score >= 92) return "A";
   if (score >= 81) return "B";
   if (score >= 69) return "C";
@@ -50,7 +50,7 @@ export async function buildRadarData(params: {
     buildRadarProperty(prop, postcode.latitude, postcode.longitude, idx, assumptions, weather),
   );
 
-  // Adjacent residential postcode enrichment — England & Wales only
+  // Adjacent residential postcode enrichment (England & Wales only)
   if (postcode.isEnglandOrWales) {
     const primaryWasEmpty = properties.length === 0;
     const searchRadiusM = primaryWasEmpty ? 1200 : 350;
@@ -98,7 +98,7 @@ export async function buildRadarData(params: {
 
       if (primaryWasEmpty && properties.length > 0) {
         epcDataSource = "live-mhclg";
-        radiusExpansionNote = `No domestic EPCs registered directly at ${postcode.normalized} (commercial/campus postcode) — showing ${properties.length} nearest residential EPC homes within 1.2 km.`;
+        radiusExpansionNote = `No domestic EPCs registered directly at ${postcode.normalized} (commercial/campus postcode). Showing ${properties.length} nearest residential EPC homes within 1.2 km.`;
       }
     }
   }

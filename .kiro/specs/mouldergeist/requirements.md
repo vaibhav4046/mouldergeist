@@ -1,4 +1,4 @@
-﻿# MoulderGeist — Requirements
+﻿# MoulderGeist - Requirements
 
 EARS notation: `WHEN <trigger> THE SYSTEM SHALL <behaviour>`.
 

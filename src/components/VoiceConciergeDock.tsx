@@ -183,7 +183,7 @@ export function VoiceConciergeDock({
   function interruptForBargeIn() {
     if (!speakingRef.current && !thinkingRef.current) return;
     interruptedRef.current = true;
-    hardStopAudio("Listening — go ahead...");
+    hardStopAudio("Listening, go ahead...");
   }
 
   async function askArchivist(message: string) {
@@ -271,7 +271,7 @@ export function VoiceConciergeDock({
       if ((err as { name?: string })?.name === "AbortError") {
         return;
       }
-      const errMsg = "Voice connection blinked — try typing below or tapping a prompt.";
+      const errMsg = "Voice connection blinked. try typing below or tapping a prompt.";
       setReplyText(errMsg);
       appendTurn("assistant", errMsg);
     } finally {
@@ -467,7 +467,7 @@ export function VoiceConciergeDock({
   async function toggleDuplexCall() {
     if (duplexActiveRef.current) {
       stopDuplexCall();
-      hardStopAudio("Live call ended — tap Live Call anytime to chat again.");
+      hardStopAudio("Live call ended. tap Live Call anytime to chat again.");
       return;
     }
 
@@ -515,13 +515,13 @@ export function VoiceConciergeDock({
       } catch {
         if (!hasContinuousSr) {
           stopDuplexCall();
-          setReplyText("Microphone permission was blocked — type a message below to chat.");
+          setReplyText("Microphone permission was blocked. type a message below to chat.");
           return;
         }
       }
     } else if (!hasContinuousSr) {
       stopDuplexCall();
-      setReplyText("Live microphone isn't available here — type a message below.");
+      setReplyText("Live microphone isn't available here. type a message below.");
       return;
     }
 
@@ -608,10 +608,10 @@ export function VoiceConciergeDock({
             if (json.text?.trim()) {
               await askArchivist(json.text);
             } else {
-              setReplyText("I didn't catch that clearly — type your request or tap a quick prompt.");
+              setReplyText("I didn't catch that clearly. type your request or tap a quick prompt.");
             }
           } catch {
-            setReplyText("Microphone transcription unavailable right now — try typing below.");
+            setReplyText("Microphone transcription unavailable right now. try typing below.");
           } finally {
             setThinking(false);
           }
@@ -624,11 +624,11 @@ export function VoiceConciergeDock({
           setListening(false);
         }, 4500);
       } catch {
-        setReplyText("Microphone permission was denied — type your question anytime below.");
+        setReplyText("Microphone permission was denied. type your question anytime below.");
         setListening(false);
       }
     } else {
-      setReplyText("Microphone unsupported in this browser — type a question below instead.");
+      setReplyText("Microphone unsupported in this browser. type a question below instead.");
     }
   }
 
@@ -768,7 +768,7 @@ export function VoiceConciergeDock({
                   ? "Thinking..."
                   : duplexActive
                     ? speaking
-                      ? "Archivist speaking — interrupt or press Esc/Stop anytime"
+                      ? "Archivist speaking: interrupt or press Esc/Stop anytime"
                       : "Hands-free listening active"
                     : replyText}
               </p>

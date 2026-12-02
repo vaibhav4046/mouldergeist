@@ -17,7 +17,7 @@ Searched 1 Dec 2026 with general web search. Not searched: the Kiroween 2026 gal
 ## What we found nobody doing
 
 1. Running the VTT mould index **hour by hour over ten real winters** for a chosen place, with no sensor.
-2. Splitting the cause three ways — **weather, building, habits** — and showing the sum.
+2. Splitting the cause three ways (**weather, building, habits**) and showing the sum.
 3. A **UK map** where the visual encoding of risk is a character, not a colour ramp alone.
 4. **What-if** controls that re-run the physics in the browser.
 5. A printable **evidence pack** that states its assumptions and sources.

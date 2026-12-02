@@ -10,7 +10,7 @@ Hard deadline: Fri 4 Dec 2026, 2:00 pm PT (22:00 UK). Target: submit by 18:00 UK
 - [ ] Open-source licence file present and shown in the repo's About section
 - [ ] `/.kiro` at the root with specs, hooks and steering; not in `.gitignore`
 - [ ] All source, assets and run instructions included; a stranger can run it from the README
-- [ ] Pre-existing code and libraries disclosed — see README "Pre-existing code" section (VTT implemented fresh from published science; no third-party VTT port used; standard frameworks only)
+- [ ] Pre-existing code and libraries disclosed - see README "Pre-existing code" section (VTT implemented fresh from published science; no third-party VTT port used; standard frameworks only)
 
 ## App
 

@@ -2,7 +2,7 @@
 inclusion: always
 ---
 
-# MoulderGeist — Real-Time UK Building Energy, Damp/Mould Physics & Statutory Compliance Radar
+# MoulderGeist - Real-Time UK Building Energy, Damp/Mould Physics & Statutory Compliance Radar
 
 *Kiroween 2026 Frankenstein · Best Kiro Crew App*
 
@@ -12,7 +12,7 @@ inclusion: always
 
 | Persona | Primary need | Tone notes |
 |---|---|---|
-| **Tenant / Renter** | Understand their risk and their rights, without being blamed | Neutral on indoor temperature — low heating is often a fuel-poverty signal, not negligence |
+| **Tenant / Renter** | Understand their risk and their rights, without being blamed | Neutral on indoor temperature - low heating is often a fuel-poverty signal, not negligence |
 | **Landlord** | Know their compliance exposure under Awaab's Law and 2030 MEES | Factual; names obligations, not blame |
 | **Council / Housing Officer** | Triage Category 1 hazards and evidence timelines | Evidence-led; statutory language |
 
@@ -34,7 +34,7 @@ Find a home → meet Dewey → see the cause → starve him → print the pack.
 
 ## UK Statutory Context (2026)
 
-### Awaab's Law Phase 2 — England social housing (in force 30 November 2026)
+### Awaab's Law Phase 2 - England social housing (in force 30 November 2026)
 
 | Obligation | Deadline |
 |---|---|

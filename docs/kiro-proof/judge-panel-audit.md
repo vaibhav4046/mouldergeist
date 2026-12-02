@@ -1,4 +1,4 @@
-﻿# Kiroween 2026 Adversarial 10-Judge Panel Audit — MoulderGeist
+﻿# Kiroween 2026 Adversarial 10-Judge Panel Audit - MoulderGeist
 
 Independent adversarial review benchmarked against the real **Devpost 50-point rubric** (5 criteria × 10 points) and the **10 published Kiroween 2026 judges**.
 
@@ -41,7 +41,7 @@ Independent adversarial review benchmarked against the real **Devpost 50-point r
 - **Unit & Property-Based Tests (`vitest run`):** **84/84 passed** across 6 files (`autoresearch.test.ts` 25, `voice-and-cache.test.ts` 31, `physics.pbt.test.ts` 10, `nearby-stream.test.ts` 9, `uk-open-data.test.ts` 7, `tests/engine/smoke.test.ts` 2)
 - **Production Build (`next build`):** Exit `0` (`/` static prerendered `12.5 kB`; `/radar` dynamic server-hydrated `ƒ`)
 - **Playwright Live E2E (`playwright test`):** Verified against production server (including raw `/radar` SSR HTML check, central Liverpool `L1 1JD`, Wales `NRW Wales`, Scotland `EH1 1YZ`, desktop `1440×900`, laptop `1280×720`, mobile `390×844`)
-- **Compressed Hero Art (`public/art/*.jpg`):** `578.8 KB` total (`gothic-street-plate.jpg` `242.0 KB`, `wall-section-plate.jpg` `152.0 KB`, `bride-scholar.jpg` `138.3 KB`, `creature-archivist.jpg` `46.5 KB`) — down `86.5%` from `4,288.2 KB`
+- **Compressed Hero Art (`public/art/*.jpg`):** `578.8 KB` total (`gothic-street-plate.jpg` `242.0 KB`, `wall-section-plate.jpg` `152.0 KB`, `bride-scholar.jpg` `138.3 KB`, `creature-archivist.jpg` `46.5 KB`) - down `86.5%` from `4,288.2 KB`
 
 ---
 

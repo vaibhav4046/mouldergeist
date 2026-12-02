@@ -25,7 +25,7 @@ An independent five-criterion Devpost review on 2 Dec 2026 scored MoulderGeist a
 3. **THE SYSTEM SHALL** report Open-Meteo `soil_moisture_0_to_1cm` in its true physical unit (`m³/m³` volumetric water content) with honest UK topsoil thresholds (`< 0.20` Dry, `0.20–0.43` Moist, `> 0.43` Waterlogged) and `"Unavailable"` when offline (never `"0% Dry"` or `"38% Soggy"`).
 
 ### REQ-FPH-4: SSR Hydration, No-JS Progressive Fallback & Hero Asset Budget (`src/app/radar/page.tsx`, `src/components/LandingPage.tsx`, `public/art/`)
-1. **WHEN** `/radar` is requested over raw HTTP without executing client JavaScript, **THE SYSTEM SHALL** render server-hydrated KPI counts, live postcode metadata, real home count, average EPC rating, and a `<noscript>` street ledger — never `"Loading..."` or `"0 homes scanned"`.
+1. **WHEN** `/radar` is requested over raw HTTP without executing client JavaScript, **THE SYSTEM SHALL** render server-hydrated KPI counts, live postcode metadata, real home count, average EPC rating, and a `<noscript>` street ledger, never `"Loading..."` or `"0 homes scanned"`.
 2. **WHEN** `/` is used without client JavaScript, **THE SYSTEM SHALL** submit the postcode form natively via `GET /radar?postcode=...` and navigate quick-postcode shortcuts via standard `<Link>` elements.
 3. **THE SYSTEM SHALL** keep total `public/art/*.jpg` payload under `700 KB` (down from `4.3 MB`) and mark below-the-fold editorial plates with `loading="lazy" decoding="async"`.
 

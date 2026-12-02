@@ -5,7 +5,7 @@ import * as THREE from "three";
 
 /**
  * Transparent WebGL atmospheric ember & twilight mist overlay layered cleanly
- * over the 1818 copperplate street engraving — zero low-poly cube buildings.
+ * over the 1818 copperplate street engraving - zero low-poly cube buildings.
  */
 export function HeroThreeScene() {
   const mountRef = useRef<HTMLDivElement>(null);

@@ -43,7 +43,7 @@ function resolveRiskTone(hauntScore: number, state: MascotState) {
 
 /**
  * Museum-grade engraved Frankenstein Archivist / Scholar portrait with
- * subtle candlelight speaking pulse — zero cartoon mascot slop.
+ * subtle candlelight speaking pulse - zero cartoon mascot slop.
  */
 export function ArchivistPortrait({
   variant = "creature",

@@ -17,7 +17,7 @@ export function RegionalBoundaryBanner({ postcode, weather }: RegionalBoundaryBa
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-bold text-[#F2E9D8]">
-            Regional Boundary Honesty Notice — {postcode.normalized} ({postcode.country})
+            Regional Boundary Honesty Notice: {postcode.normalized} ({postcode.country})
           </h2>
           <span className="rounded border border-[#D9641A]/60 bg-[#120D1A]/85 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#FFB37A] uppercase">
             Zero Fabricated EPCs

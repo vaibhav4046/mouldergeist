@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
-import { MapPin } from "lucide-react";
 import type { PostcodeInfo, RadarProperty } from "@/lib/types";
 
 interface RadarMapProps {
@@ -12,13 +11,32 @@ interface RadarMapProps {
   onSelectProperty: (certNo: string) => void;
 }
 
-const DEFAULT_STYLE =
-  process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/dark";
+const OSM_DARK_PLUM_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    "osm-tiles": {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "© OpenStreetMap contributors",
+    },
+  },
+  layers: [
+    {
+      id: "osm-raster",
+      type: "raster",
+      source: "osm-tiles",
+      minzoom: 0,
+      maxzoom: 20,
+    },
+  ],
+};
 
 function scoreColor(hauntScore: number): string {
-  if (hauntScore >= 70) return "#F43F5E";
-  if (hauntScore >= 35) return "#F59E0B";
-  return "#22D3EE";
+  if (hauntScore >= 70) return "#F27887";
+  if (hauntScore >= 35) return "#F5B651";
+  return "#5FD1C4";
 }
 
 function buildGeoJson(properties: RadarProperty[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
@@ -50,6 +68,7 @@ export function RadarMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const lastCenteredRef = useRef<string>(`${postcode.latitude.toFixed(4)},${postcode.longitude.toFixed(4)}`);
   const [mapReady, setMapReady] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
@@ -63,9 +82,9 @@ export function RadarMap({
     try {
       map = new maplibregl.Map({
         container: el,
-        style: DEFAULT_STYLE,
+        style: OSM_DARK_PLUM_STYLE,
         center: [postcode.longitude, postcode.latitude],
-        zoom: 15.2,
+        zoom: 15,
         attributionControl: false,
       });
     } catch {
@@ -75,70 +94,13 @@ export function RadarMap({
 
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
     map.on("error", () => {
-      // Ignore tile host transient errors in offline/restricted environments
+      // Ignore transient tile errors
     });
 
     map.on("load", () => {
-      if (!map.getSource("mould-pins")) {
-        map.addSource("mould-pins", {
-          type: "geojson",
-          data: geojson,
-        });
-
-        map.addLayer({
-          id: "mould-heat",
-          type: "heatmap",
-          source: "mould-pins",
-          paint: {
-            "heatmap-weight": ["interpolate", ["linear"], ["get", "hauntScore"], 0, 0.1, 100, 1],
-            "heatmap-intensity": 1.1,
-            "heatmap-radius": 34,
-            "heatmap-opacity": 0.45,
-            "heatmap-color": [
-              "interpolate",
-              ["linear"],
-              ["heatmap-density"],
-              0,
-              "rgba(8,11,16,0)",
-              0.25,
-              "#22D3EE",
-              0.6,
-              "#F59E0B",
-              1,
-              "#F43F5E",
-            ],
-          },
-        });
-
-        map.addLayer({
-          id: "mould-circles",
-          type: "circle",
-          source: "mould-pins",
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 16, 11],
-            "circle-color": ["get", "color"],
-            "circle-stroke-width": 2,
-            "circle-stroke-color": "#080B10",
-            "circle-opacity": 0.92,
-          },
-        });
-
-        map.on("click", "mould-circles", (e: maplibregl.MapLayerMouseEvent) => {
-          const cert = e.features?.[0]?.properties?.certificateNumber;
-          if (typeof cert === "string") {
-            onSelectProperty(cert);
-          }
-        });
-
-        map.on("mouseenter", "mould-circles", () => {
-          map.getCanvas().style.cursor = "pointer";
-        });
-        map.on("mouseleave", "mould-circles", () => {
-          map.getCanvas().style.cursor = "";
-        });
-      }
       setMapReady(true);
     });
 
@@ -155,9 +117,12 @@ export function RadarMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const key = `${postcode.latitude.toFixed(4)},${postcode.longitude.toFixed(4)}`;
+    if (lastCenteredRef.current === key) return;
+    lastCenteredRef.current = key;
     map.flyTo({
       center: [postcode.longitude, postcode.latitude],
-      zoom: postcode.isEnglandOrWales ? 15.2 : 12.5,
+      zoom: postcode.isEnglandOrWales ? 14.6 : 12.5,
       essential: true,
     });
   }, [postcode.latitude, postcode.longitude, postcode.isEnglandOrWales]);
@@ -181,13 +146,24 @@ export function RadarMap({
       el.type = "button";
       el.title = `${item.property.label} · Haunt ${item.vtt.hauntScore}/100`;
       el.setAttribute("aria-label", `${item.property.label}, Haunt Score ${item.vtt.hauntScore}`);
-      el.style.width = isSelected ? "22px" : "16px";
-      el.style.height = isSelected ? "22px" : "16px";
+      el.textContent = String(item.vtt.hauntScore);
+      el.style.width = isSelected ? "32px" : "26px";
+      el.style.height = isSelected ? "32px" : "26px";
       el.style.borderRadius = "9999px";
-      el.style.backgroundColor = color;
-      el.style.border = isSelected ? "3px solid #F8FAFC" : "2px solid #080B10";
-      el.style.boxShadow = `0 0 18px ${color}`;
+      el.style.backgroundColor = "#110D16";
+      el.style.color = color;
+      el.style.fontFamily = "var(--font-mono), monospace";
+      el.style.fontSize = isSelected ? "11px" : "10px";
+      el.style.fontWeight = "700";
+      el.style.display = "flex";
+      el.style.alignItems = "center";
+      el.style.justifyContent = "center";
+      el.style.border = isSelected ? "2.5px solid #EE7B24" : `2px solid ${color}`;
+      el.style.boxShadow = isSelected
+        ? "0 0 0 4px rgba(238,123,36,0.28), 0 4px 12px rgba(0,0,0,0.6)"
+        : "0 2px 8px rgba(0,0,0,0.55)";
       el.style.cursor = "pointer";
+      el.style.transition = "transform 150ms ease, border-color 150ms ease";
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         onSelectProperty(item.property.certificateNumber);
@@ -201,50 +177,40 @@ export function RadarMap({
   return (
     <div
       data-testid="radar-map-container"
-      className="relative h-full w-full overflow-hidden bg-[#080B10] bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.09)_0%,rgba(168,85,247,0.05)_38%,transparent_72%)]"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#110D16] sm:block"
     >
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-[size:48px_48px]"
-      />
-      <div
         ref={containerRef}
-        className="relative h-full w-full"
-        aria-label="Interactive UK mould risk radar map"
+        className="moulder-map relative h-64 w-full shrink-0 sm:h-full"
+        aria-label="Interactive UK mould risk map"
       />
 
       {webglUnavailable && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.08),transparent_65%)]">
-          <p className="rounded-lg border border-slate-400/20 bg-[#0F141D]/90 px-3 py-1.5 text-xs text-slate-300">
-            Radar grid active (WebGL map tiles unavailable in this browser context)
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <p className="rounded-lg border border-[#2F263B] bg-[#191422] px-3 py-1.5 text-xs text-[#C8BFD6]">
+            Map tiles unavailable in this browser context
           </p>
         </div>
       )}
 
-      {/* Scanned Properties Pin List */}
+      {/* Solid matte Scanned Properties list */}
       {properties.length > 0 && (
         <aside
-          aria-label="Scanned property pins"
-          className="no-print absolute top-3 left-3 z-10 max-h-56 w-72 overflow-y-auto rounded-xl border border-slate-400/20 bg-[#0F141D]/92 p-2.5 shadow-2xl backdrop-blur-md"
+          aria-label="Scanned properties"
+          className="no-print z-10 mx-3 mt-3 max-h-52 overflow-y-auto rounded-xl border border-[#2F263B] bg-[#191422] p-2.5 shadow-xl sm:absolute sm:top-3 sm:left-3 sm:mx-0 sm:mt-0 sm:max-h-56 sm:w-72"
         >
-          <div className="mb-1.5 flex items-center justify-between px-1">
-            <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-slate-300 uppercase">
-              <MapPin className="h-3 w-3 text-cyan-300" />
-              Scanned UPRNs ({properties.length})
+          <div className="mb-2 flex items-center justify-between border-b border-[#2F263B] px-1 pb-1.5">
+            <span className="text-[11px] font-bold tracking-wide text-[#F4EFE6]">
+              Scanned Homes ({properties.length})
             </span>
-            <span className="font-mono-num text-[10px] text-slate-400">
+            <span className="font-mono-num text-[11px] text-[#C8BFD6]">
               {postcode.normalized}
             </span>
           </div>
           <div className="space-y-1">
             {properties.map((item) => {
               const active = selectedCert === item.property.certificateNumber;
-              const tierClass =
-                item.vtt.hauntScore >= 70
-                  ? "text-rose-300 border-rose-400/40 bg-rose-500/10"
-                  : item.vtt.hauntScore >= 35
-                    ? "text-amber-300 border-amber-400/40 bg-amber-500/10"
-                    : "text-cyan-300 border-cyan-400/40 bg-cyan-500/10";
+              const color = scoreColor(item.vtt.hauntScore);
               return (
                 <button
                   key={item.property.certificateNumber}
@@ -253,19 +219,20 @@ export function RadarMap({
                   onClick={() => onSelectProperty(item.property.certificateNumber)}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
                     active
-                      ? "border-cyan-400 bg-cyan-500/15 text-slate-50"
-                      : "border-slate-400/10 bg-[#080B10]/70 text-slate-300 hover:border-slate-400/35"
+                      ? "border-[#EE7B24] bg-[#14101C] text-[#F4EFE6]"
+                      : "border-[#2F263B]/70 bg-[#14101C]/70 text-[#C8BFD6] hover:border-[#EE7B24]/50 hover:text-[#F4EFE6]"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{item.property.label}</div>
-                    <div className="font-mono-num text-[10px] text-slate-400">
+                    <div className="font-mono-num text-[10px] text-[#C8BFD6]/80">
                       EPC {item.property.currentBand} ({item.property.currentScore}) · VTT{" "}
                       {item.vtt.vttIndex.toFixed(1)}
                     </div>
                   </div>
                   <span
-                    className={`font-mono-num shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-bold ${tierClass}`}
+                    style={{ color, borderColor: `${color}66` }}
+                    className="font-mono-num shrink-0 rounded border bg-[#110D16] px-1.5 py-0.5 text-[11px] font-bold"
                   >
                     {item.vtt.hauntScore}
                   </span>

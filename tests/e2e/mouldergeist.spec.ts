@@ -28,7 +28,8 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     expect(Number(scannedText)).toBeGreaterThan(0);
 
     // Screenshot 1: Desktop radar (L15 3JA)
-    await page.waitForTimeout(1800);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(800);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
       fullPage: false,
@@ -88,7 +89,8 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    await page.waitForTimeout(500);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(600);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "mobile-radar.png"),
       fullPage: false,

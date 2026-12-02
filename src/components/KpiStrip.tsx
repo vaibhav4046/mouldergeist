@@ -10,42 +10,39 @@ export function KpiStrip({ kpis }: KpiStripProps) {
   return (
     <footer
       data-testid="kpi-strip"
-      className="no-print z-20 grid grid-cols-2 gap-2 border-t border-slate-400/15 bg-[#0F141D]/95 px-4 py-2 text-xs backdrop-blur-md sm:grid-cols-5"
+      className="no-print z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[#2F263B] bg-[#191422] px-4 py-2 text-xs"
     >
-      <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 px-3 py-1.5">
-        <div className="text-[10px] tracking-wider text-slate-400 uppercase">UPRNs Scanned</div>
-        <div data-testid="kpi-scanned" className="font-mono-num text-sm font-bold text-slate-100">
-          {kpis.scannedCount}
-        </div>
+      {/* Primary narrative anchor */}
+      <div className="flex items-center gap-3">
+        <span className="font-display text-sm font-bold text-[#F4EFE6]">
+          <span data-testid="kpi-scanned" className="font-mono-num text-[#5FD1C4]">
+            {kpis.scannedCount}
+          </span>{" "}
+          homes scanned
+        </span>
+        <span aria-hidden="true" className="text-[#2F263B]">
+          |
+        </span>
+        <span className="font-mono-num font-bold text-[#F27887]">
+          {kpis.criticalMouldCount} high mould risk
+        </span>
       </div>
 
-      <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 px-3 py-1.5">
-        <div className="text-[10px] tracking-wider text-slate-400 uppercase">Avg EPC Band</div>
-        <div className="font-mono-num text-sm font-bold text-cyan-300">
-          {kpis.avgEpcBand}
-          {kpis.avgEpcScore !== null ? ` (${kpis.avgEpcScore})` : ""}
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 px-3 py-1.5">
-        <div className="text-[10px] tracking-wider text-slate-400 uppercase">Below 2030 EPC-C</div>
-        <div className="font-mono-num text-sm font-bold text-amber-300">
-          {kpis.belowCPercent}%
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 px-3 py-1.5">
-        <div className="text-[10px] tracking-wider text-slate-400 uppercase">Critical Risk</div>
-        <div className="font-mono-num text-sm font-bold text-rose-400">
-          {kpis.criticalMouldCount}
-        </div>
-      </div>
-
-      <div className="col-span-2 rounded-lg border border-slate-400/10 bg-[#080B10]/80 px-3 py-1.5 sm:col-span-1">
-        <div className="text-[10px] tracking-wider text-slate-400 uppercase">Assumed Fabric</div>
-        <div className="font-mono-num text-sm font-bold text-purple-300">
-          {kpis.assumedFabricRatePct}%
-        </div>
+      {/* Inline secondary metrics (asymmetrical editorial rhythm) */}
+      <div className="font-mono-num flex flex-wrap items-center gap-4 text-[11px] text-[#C8BFD6]">
+        <span>
+          Avg EPC{" "}
+          <strong className="text-[#F4EFE6]">
+            {kpis.avgEpcBand}
+            {kpis.avgEpcScore !== null ? ` (${kpis.avgEpcScore})` : ""}
+          </strong>
+        </span>
+        <span>
+          Below 2030 C <strong className="text-[#F5B651]">{kpis.belowCPercent}%</strong>
+        </span>
+        <span>
+          Assumed fabric <strong className="text-[#F4EFE6]">{kpis.assumedFabricRatePct}%</strong>
+        </span>
       </div>
     </footer>
   );

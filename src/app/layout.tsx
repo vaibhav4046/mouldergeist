@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Atkinson_Hyperlegible, Fraunces, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-display",
 });
 
-const inter = Inter({
+const atkinson = Atkinson_Hyperlegible({
   subsets: ["latin"],
+  weight: ["400", "700"],
   variable: "--font-sans",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-mono",
 });
 
 export const metadata: Metadata = {
-  title: "MoulderGeist — Real-Time UK Damp, Mould Physics & Statutory Radar",
+  title: "MoulderGeist — UK Damp, Mould Physics & Statutory Radar",
   description:
     "Estimates indoor condensation and mould risk across England & Wales using live weather, MHCLG EPC data, VTT physics, and Groq Qwen autoresearch.",
 };
@@ -31,12 +33,12 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${atkinson.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen antialiased bg-[#080B10] text-slate-100 font-[family-name:var(--font-sans)]">
+      <body className="min-h-screen antialiased bg-[#110D16] text-[#F4EFE6] font-[family-name:var(--font-sans)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-cyan-400/40 focus:bg-[#0F141D] focus:px-4 focus:py-2 focus:text-slate-100"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-[#EE7B24] focus:bg-[#191422] focus:px-4 focus:py-2 focus:text-[#F4EFE6]"
         >
           Skip to main content
         </a>

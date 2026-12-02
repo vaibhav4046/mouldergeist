@@ -2,17 +2,21 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
-  --obsidian: #080b10;
-  --surface: #0f141d;
-  --cyan: #22d3ee;
-  --amber: #f59e0b;
-  --crimson: #f43f5e;
-  --spectral: #a855f7;
+  --night-plum: #110d16;
+  --crypt: #191422;
+  --inset: #14101c;
+  --rule: #2f263b;
+  --bone: #f4efe6;
+  --stone: #c8bfd6;
+  --pumpkin: #ee7b24;
+  --seaglass: #5fd1c4;
+  --amber: #f5b651;
+  --rose: #f27887;
 }
 
 body {
-  background-color: var(--obsidian);
-  color: #e2e8f0;
+  background-color: var(--night-plum);
+  color: var(--bone);
   font-feature-settings: "tnum" on;
 }
 
@@ -22,15 +26,68 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
+  font-family: var(--font-display), Georgia, serif;
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #22d3ee;
+  outline: 2px solid var(--pumpkin);
   outline-offset: 2px;
+}
+
+@keyframes dewey-mist {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes droplet-fall {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+
+@keyframes wave-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-dewey-mist {
+  animation: dewey-mist 4s ease-in-out infinite;
+}
+
+.animate-droplet {
+  animation: droplet-fall 2.6s ease-in infinite;
+}
+
+.animate-wave-bar {
+  animation: wave-pulse 0.7s ease-in-out infinite;
+}
+
+.moulder-map .maplibregl-canvas {
+  filter: invert(0.91) hue-rotate(205deg) saturate(0.75) brightness(0.86) contrast(1.15);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -52,7 +52,10 @@ export function MoulderGeistCockpit() {
         throw new Error(data.error ?? `Radar request failed (${res.status})`);
       }
       setRadar(data);
-      setSelectedCert(data.properties[0]?.property.certificateNumber ?? null);
+      const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
+      setSelectedCert(
+        isDesktop ? (data.properties[0]?.property.certificateNumber ?? null) : null,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load radar telemetry.");
     } finally {
@@ -65,7 +68,6 @@ export function MoulderGeistCockpit() {
     scanPostcode("L15 3JA");
   }, [scanPostcode]);
 
-  // Client-side <5ms VTT recalculation whenever indoor temperature / RH sliders move
   const liveProperties: RadarProperty[] = useMemo(() => {
     if (!radar) return [];
     return radar.properties.map((item) => {
@@ -163,7 +165,6 @@ export function MoulderGeistCockpit() {
 
   function handleIndoorTempChange(newTempC: number) {
     setAssumptions((prev) => {
-      // Conserve indoor vapour pressure when heating drops (realistic fuel-poverty physics)
       const eIn = (prev.indoorRhPct / 100) * saturationVapourPressurePa(prev.indoorTempC);
       const nextRh = Math.round(
         Math.min(85, Math.max(40, (eIn / saturationVapourPressurePa(newTempC)) * 100)),
@@ -204,9 +205,10 @@ export function MoulderGeistCockpit() {
   };
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#080B10] text-slate-100">
+    <div className="flex min-h-screen w-screen flex-col bg-[#110D16] text-[#F4EFE6] sm:h-screen sm:overflow-hidden">
       <TelemetryHeader
         currentPostcode={fallbackPostcode.normalized}
+        adminDistrict={fallbackPostcode.adminDistrict}
         fetchedAt={radar?.fetchedAt ?? ""}
         epcDataSource={radar?.epcDataSource ?? "live-mhclg"}
         weatherSource={fallbackWeather.dataSource}
@@ -217,8 +219,8 @@ export function MoulderGeistCockpit() {
         onRoleChange={setRole}
       />
 
-      <main id="main-content" className="relative flex flex-1 overflow-hidden">
-        <div className="relative flex-1">
+      <main id="main-content" className="relative flex flex-1 flex-col sm:flex-row sm:overflow-hidden">
+        <div className="relative flex flex-1 flex-col sm:block">
           <RadarMap
             postcode={fallbackPostcode}
             properties={liveProperties}
@@ -226,8 +228,8 @@ export function MoulderGeistCockpit() {
             onSelectProperty={handleSelectProperty}
           />
 
-          {/* Floating Hygrothermal HUD */}
-          <div className="absolute right-3 bottom-3 left-3 z-10 sm:right-auto">
+          {/* Single frosted Hygrothermal HUD */}
+          <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
               assumptions={assumptions}
@@ -246,7 +248,7 @@ export function MoulderGeistCockpit() {
           {error && (
             <div
               role="alert"
-              className="absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-rose-400/40 bg-[#0F141D]/95 px-4 py-2 text-xs text-rose-200 shadow-xl"
+              className="absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#F27887]/50 bg-[#191422] px-4 py-2 text-xs text-[#F27887] shadow-xl"
             >
               {error}
             </div>
@@ -254,13 +256,15 @@ export function MoulderGeistCockpit() {
         </div>
 
         {selectedProperty && (
-          <ExorcismDrawer
-            selected={selectedProperty}
-            weather={fallbackWeather}
-            assumptions={assumptions}
-            role={role}
-            onClose={() => setSelectedCert(null)}
-          />
+          <div className="fixed inset-0 z-30 lg:static lg:inset-auto lg:h-full">
+            <ExorcismDrawer
+              selected={selectedProperty}
+              weather={fallbackWeather}
+              assumptions={assumptions}
+              role={role}
+              onClose={() => setSelectedCert(null)}
+            />
+          </div>
         )}
       </main>
 

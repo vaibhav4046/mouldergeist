@@ -1,6 +1,5 @@
 "use client";
 
-import { CloudRain, Droplets, Flame, Thermometer, Wind } from "lucide-react";
 import type { IndoorAssumptions, WeatherSnapshot } from "@/lib/types";
 
 interface HygrothermalHudProps {
@@ -18,63 +17,68 @@ export function HygrothermalHud({
 }: HygrothermalHudProps) {
   return (
     <section
-      aria-label="Live hygrothermal conditions and indoor assumptions"
-      className="no-print z-10 w-full max-w-sm rounded-xl border border-slate-400/20 bg-[#0F141D]/92 p-3.5 shadow-2xl backdrop-blur-md"
+      aria-label="Outdoor hygrometer and indoor conditions"
+      className="no-print z-10 w-full max-w-sm rounded-xl border border-[#2F263B] bg-[#191422]/94 p-3.5 shadow-2xl backdrop-blur-sm"
     >
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold tracking-widest text-cyan-300 uppercase">
-          Outdoor Hygrometer
-        </span>
-        <span className="font-mono-num text-[10px] text-slate-400">
-          {weather.dataSource === "live-open-meteo" ? "Open-Meteo Live" : "Cached Telemetry"}
+      <div className="flex items-center justify-between gap-2 border-b border-[#2F263B] pb-2">
+        <div className="flex items-center gap-2">
+          {/* Custom inline Victorian brass hygrometer glyph */}
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8" fill="#110D16" stroke="#C89B54" strokeWidth="1.6" />
+            <line x1="10" y1="10" x2="14" y2="6" stroke="#EE7B24" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="10" cy="10" r="1.6" fill="#C89B54" />
+          </svg>
+          <span className="font-display text-xs font-bold text-[#F4EFE6]">
+            Outdoor Hygrometer
+          </span>
+        </div>
+        <span className="font-mono-num text-[11px] text-[#C8BFD6]">
+          {weather.dataSource === "live-open-meteo" ? "Open-Meteo" : "Cached"}
         </span>
       </div>
 
-      <div className="mt-2 grid grid-cols-4 gap-2 text-center">
-        <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 p-1.5">
-          <Thermometer className="mx-auto h-3.5 w-3.5 text-cyan-300" />
-          <div className="font-mono-num mt-0.5 text-xs font-semibold text-slate-100">
+      <div className="mt-2.5 grid grid-cols-4 gap-2 text-center">
+        <div className="rounded-lg border border-[#2F263B] bg-[#14101C] p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#5FD1C4]">
             {weather.current.tempC.toFixed(1)}°C
           </div>
-          <div className="text-[9px] text-slate-400">Outdoor</div>
+          <div className="text-[10px] text-[#C8BFD6]">Temp</div>
         </div>
-        <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 p-1.5">
-          <Droplets className="mx-auto h-3.5 w-3.5 text-amber-300" />
-          <div className="font-mono-num mt-0.5 text-xs font-semibold text-slate-100">
+        <div className="rounded-lg border border-[#2F263B] bg-[#14101C] p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#F5B651]">
             {Math.round(weather.current.rhPct)}%
           </div>
-          <div className="text-[9px] text-slate-400">RH</div>
+          <div className="text-[10px] text-[#C8BFD6]">RH</div>
         </div>
-        <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 p-1.5">
-          <CloudRain className="mx-auto h-3.5 w-3.5 text-purple-300" />
-          <div className="font-mono-num mt-0.5 text-xs font-semibold text-slate-100">
+        <div className="rounded-lg border border-[#2F263B] bg-[#14101C] p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#F4EFE6]">
             {weather.current.dewPointC.toFixed(1)}°C
           </div>
-          <div className="text-[9px] text-slate-400">Dew Pt</div>
+          <div className="text-[10px] text-[#C8BFD6]">Dew Pt</div>
         </div>
-        <div className="rounded-lg border border-slate-400/10 bg-[#080B10]/80 p-1.5">
-          <Wind className="mx-auto h-3.5 w-3.5 text-slate-300" />
-          <div className="font-mono-num mt-0.5 text-xs font-semibold text-slate-100">
+        <div className="rounded-lg border border-[#2F263B] bg-[#14101C] p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#C8BFD6]">
             {Math.round(weather.current.windSpeedKmh)}
           </div>
-          <div className="text-[9px] text-slate-400">km/h</div>
+          <div className="text-[10px] text-[#C8BFD6]">km/h</div>
         </div>
       </div>
 
       {/* Fuel Poverty / Heating-Off Simulator */}
-      <div className="mt-3 border-t border-slate-400/15 pt-2.5">
+      <div className="mt-3 border-t border-[#2F263B] pt-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
-            <Flame className="h-3 w-3" />
-            Heating Simulator
+          <span className="font-display text-xs font-bold text-[#F4EFE6]">
+            Heating &amp; Moisture
           </span>
-          <span className="text-[10px] text-slate-400">&lt;5ms live VTT</span>
+          <span className="font-mono-num text-[10px] text-[#C8BFD6]">
+            &lt;5 ms client VTT
+          </span>
         </div>
 
         <label className="mt-2 block">
           <div className="flex justify-between text-xs">
-            <span className="text-slate-300">Indoor Temperature</span>
-            <span className="font-mono-num font-semibold text-cyan-200">
+            <span className="text-[#C8BFD6]">Indoor Temperature</span>
+            <span className="font-mono-num font-bold text-[#5FD1C4]">
               {assumptions.indoorTempC.toFixed(1)}°C
             </span>
           </div>
@@ -87,14 +91,14 @@ export function HygrothermalHud({
             onChange={(e) => onIndoorTempChange(Number(e.target.value))}
             aria-label="Indoor temperature in degrees Celsius"
             data-testid="indoor-temp-slider"
-            className="mt-1 w-full accent-cyan-400"
+            className="mt-1 w-full accent-[#5FD1C4]"
           />
         </label>
 
         <label className="mt-2 block">
           <div className="flex justify-between text-xs">
-            <span className="text-slate-300">Indoor Relative Humidity</span>
-            <span className="font-mono-num font-semibold text-amber-200">
+            <span className="text-[#C8BFD6]">Indoor Relative Humidity</span>
+            <span className="font-mono-num font-bold text-[#F5B651]">
               {Math.round(assumptions.indoorRhPct)}%
             </span>
           </div>
@@ -107,23 +111,23 @@ export function HygrothermalHud({
             onChange={(e) => onIndoorRhChange(Number(e.target.value))}
             aria-label="Indoor relative humidity percentage"
             data-testid="indoor-rh-slider"
-            className="mt-1 w-full accent-amber-400"
+            className="mt-1 w-full accent-[#EE7B24]"
           />
         </label>
 
         {assumptions.indoorTempC < 18 && (
-          <p className="mt-2 rounded border border-amber-400/30 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-200">
+          <p className="mt-2 rounded-lg border border-[#F5B651]/40 bg-[#14101C] px-2.5 py-1.5 text-[11px] leading-snug text-[#F5B651]">
             Below 18°C comfort level — cold indoor air often reflects heating affordability, never resident blame.
           </p>
         )}
 
-        <p className="mt-2 text-[10px] text-slate-500">
+        <p className="mt-2 text-[11px] text-[#C8BFD6]/75">
           Weather data by{" "}
           <a
             href="https://open-meteo.com/"
             target="_blank"
             rel="noreferrer"
-            className="underline hover:text-slate-300"
+            className="underline hover:text-[#F4EFE6]"
           >
             Open-Meteo.com
           </a>

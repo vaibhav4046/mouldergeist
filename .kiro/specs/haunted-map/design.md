@@ -50,3 +50,20 @@ Bands and labels come from `docs/06-design-system.md`. The mapping function live
 - Component tests for band mapping and banner presence.
 - Route tests for validation, rate limit and address stripping.
 - Playwright: search a postcode on fixture data, see Dewey, move a slider, open the report.
+
+## GTA Nearby Chunk API — `/api/radar/nearby`
+
+**GET** `/api/radar/nearby?lat=<lat>&lon=<lon>[&indoorTempC=19][&indoorRhPct=62][&limit=3][&exclude=PC1+1AA]`
+
+| Param | Type | Range | Default |
+|---|---|---|---|
+| `lat` | float | 49..61 | required |
+| `lon` | float | -9..2 | required |
+| `indoorTempC` | float | 10..26 | 19 |
+| `indoorRhPct` | float | 30..90 | 62 |
+| `limit` | int | 1..4 | 3 |
+| `exclude` | string | comma-separated postcodes | — |
+
+**Response**: `NearbyStreamResponse` with `Cache-Control: s-maxage=120, stale-while-revalidate=300`.
+
+**Boundary honesty**: Scotland / NI coordinates return `properties: []`. Coordinates resolving to no postcodes return `activePostcode: null`.

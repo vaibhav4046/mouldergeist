@@ -13,14 +13,14 @@ MoulderGeist stitches live UK government EPC certificates, postcode geolocation,
 
 ```mermaid
 flowchart LR
-  User["User in MoulderGeist Cockpit"] --> Radar["GET /api/radar?postcode=..."]
-  Radar --> Postcodes["Postcodes.io (lat/lon, Country)"]
+  User["User Roaming in 3D Cockpit (WASD / Click / D-Pad)"] --> Radar["GET /api/radar & /api/radar/nearby (Live Chunk Stream)"]
+  Radar --> Postcodes["Postcodes.io (Forward + Reverse Geocode Blocks)"]
   Radar --> Weather["Open-Meteo (Live + 72h T, RH, Dew Pt)"]
   Radar --> EPC["GOV.UK MHCLG Beta EPC API (UPRN Dedup + Assumed Audit)"]
   Postcodes -->|Outside England & Wales| Honesty["Regional Boundary Honesty Banner (Zero Fake EPCs)"]
   Weather --> VTT["Pure VTT + ISO 13788 Engine (<5ms client recalculation)"]
   EPC --> VTT
-  VTT --> UI["3D Kiro-Purple MapLibre Radar + Procedural Dewey Doodle + Awaab Clock + 2030 MEES"]
+  VTT --> UI["3D Kiro-Purple MapLibre Roam + Heatmap + 3-Tier Spires + GTA Minimap + Pixar Dewey + 3D Thermal Wall"]
   UI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (KEEP/DISCARD Ratchet)"]
   Auto --> VTT
   UI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]

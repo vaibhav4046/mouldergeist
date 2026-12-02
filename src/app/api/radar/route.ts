@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { lookupPostcode } from "@/lib/connectors/postcode-client";
+import { lookupNearbyPostcodes } from "@/lib/connectors/postcode-client";
 import { fetchEpcForPostcode } from "@/lib/connectors/epc-client";
 import { fetchLiveWeather } from "@/lib/connectors/weather-client";
-import { assessVttRisk } from "@/lib/vtt-engine";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
-import { assessMees2030 } from "@/lib/mees-2030";
+import { buildRadarProperty } from "@/lib/radar-builder";
 import type { IndoorAssumptions, RadarProperty, RadarResponse } from "@/lib/types";
 
 const QuerySchema = z.object({
@@ -13,20 +13,6 @@ const QuerySchema = z.object({
   indoorTempC: z.coerce.number().min(10).max(26).default(19),
   indoorRhPct: z.coerce.number().min(30).max(90).default(62),
 });
-
-function deterministicJitter(seedStr: string, index: number): { dLat: number; dLng: number } {
-  let hash = 2166136261 ^ index;
-  for (let i = 0; i < seedStr.length; i++) {
-    hash ^= seedStr.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const angle = ((hash >>> 0) % 360) * (Math.PI / 180);
-  const radius = 0.00035 + (((hash >>> 8) % 100) / 100) * 0.0014;
-  return {
-    dLat: Math.sin(angle) * radius,
-    dLng: Math.cos(angle) * radius * 1.45,
-  };
-}
 
 function bandFromAvgScore(score: number | null): string {
   if (score === null) return "—";
@@ -66,24 +52,50 @@ export async function GET(req: NextRequest) {
       fetchEpcForPostcode(postcode.normalized, postcode.isEnglandOrWales),
     ]);
 
-    const properties: RadarProperty[] = epcResult.properties.map((prop, idx) => {
-      const { dLat, dLng } = deterministicJitter(prop.uprn || prop.certificateNumber, idx);
-      const vtt = assessVttRisk({
-        wallDescription: prop.walls,
-        indoor: assumptions,
-        outdoorTempC: weather.current.tempC,
-        outdoorRhPct: weather.current.rhPct,
-        hourlyForecast: weather.hourly,
-      });
-      const mees = assessMees2030(prop.currentScore, prop.currentBand);
-      return {
-        property: prop,
-        latitude: postcode.latitude + dLat,
-        longitude: postcode.longitude + dLng,
-        vtt,
-        mees,
-      };
-    });
+    const properties: RadarProperty[] = epcResult.properties.map((prop, idx) =>
+      buildRadarProperty(prop, postcode.latitude, postcode.longitude, idx, assumptions, weather),
+    );
+
+    // Adjacent postcode enrichment — England & Wales only
+    if (postcode.isEnglandOrWales) {
+      const adjacentPcs = await lookupNearbyPostcodes(
+        postcode.latitude,
+        postcode.longitude,
+        350,
+        3,
+      ).catch(() => []);
+
+      const adjTargets = adjacentPcs
+        .filter((p) => p.isEnglandOrWales && p.normalized !== postcode.normalized)
+        .slice(0, 2);
+
+      if (adjTargets.length > 0) {
+        const adjEpcResults = await Promise.all(
+          adjTargets.map((p) =>
+            fetchEpcForPostcode(p.normalized, true).catch(() => ({
+              properties: [],
+              source: "none-found" as const,
+            })),
+          ),
+        );
+
+        const seenCerts = new Set<string>(
+          properties.map((p) => p.property.certificateNumber),
+        );
+
+        for (let pi = 0; pi < adjTargets.length; pi++) {
+          const p = adjTargets[pi];
+          for (let i = 0; i < adjEpcResults[pi].properties.length; i++) {
+            const prop = adjEpcResults[pi].properties[i];
+            if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
+            seenCerts.add(prop.certificateNumber);
+            properties.push(
+              buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
+            );
+          }
+        }
+      }
+    }
 
     const scannedCount = properties.length;
     const avgEpcScore =
@@ -94,7 +106,9 @@ export async function GET(req: NextRequest) {
         : null;
     const belowC = properties.filter((p) => !p.mees.compliant2030).length;
     const criticalCount = properties.filter((p) => p.vtt.mascotState === "breach").length;
-    const assumedCount = properties.filter((p) => p.property.audit.assumedFields.length > 0).length;
+    const assumedCount = properties.filter(
+      (p) => p.property.audit.assumedFields.length > 0,
+    ).length;
 
     const fetchedAt = new Date().toISOString();
     const payload: RadarResponse = {
@@ -111,7 +125,8 @@ export async function GET(req: NextRequest) {
         avgEpcBand: bandFromAvgScore(avgEpcScore),
         belowCPercent: scannedCount > 0 ? Math.round((belowC / scannedCount) * 100) : 0,
         criticalMouldCount: criticalCount,
-        assumedFabricRatePct: scannedCount > 0 ? Math.round((assumedCount / scannedCount) * 100) : 0,
+        assumedFabricRatePct:
+          scannedCount > 0 ? Math.round((assumedCount / scannedCount) * 100) : 0,
       },
     };
 

@@ -27,23 +27,38 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    // Screenshot 1: Desktop 3D Kiro-purple radar (L15 3JA)
+    // Screenshot 1: Desktop 3D Kiro-purple multi-block radar + GTA minimap + playable Dewey
     await expect(page.getByTestId("radar-map-container")).toHaveAttribute("data-map-ready", "true", {
       timeout: 25_000,
     });
+    await expect(page.getByTestId("gta-minimap")).toBeVisible();
+    await expect(page.getByTestId("gta-player-dewey")).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1400);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
       fullPage: false,
     });
 
-    // Click pin -> verify Exorcism Drawer opens with Mascot, EPC, VTT
+    // GTA Open-World Roam: trigger nearby chunk streaming by gliding Dewey North
+    const nearbyPromise = page
+      .waitForResponse((res) => res.url().includes("/api/radar/nearby"), { timeout: 12_000 })
+      .catch(() => null);
+    await page.getByTestId("roam-move-north").click();
+    await nearbyPromise;
+    await page.waitForTimeout(900);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-gta-roam.png"),
+      fullPage: false,
+    });
+
+    // Click pin -> verify Exorcism Drawer opens with Mascot, Thermal Wall 3D cutaway, VTT
     await firstPin.click();
     const drawer = page.getByTestId("exorcism-drawer");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId("mascot-avatar")).toBeVisible();
     await expect(drawer.getByTestId("drawer-vtt-index")).toBeVisible();
+    await expect(drawer.getByTestId("thermal-wall-cross-section")).toBeVisible();
 
     // Record baseline Haunt Score, then drop Indoor Temp slider to 14°C
     const scoreEl = page.getByTestId("drawer-haunt-score");
@@ -72,7 +87,8 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.getByTestId("hotspot-chip-EH11YZ").click();
     await expect(page.getByTestId("regional-boundary-banner")).toBeVisible({ timeout: 20_000 });
     expect(await page.getByTestId("property-pin-btn").count()).toBe(0);
-    await page.waitForTimeout(2200);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(2600);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-scotland-boundary.png"),

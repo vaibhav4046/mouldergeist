@@ -25,3 +25,12 @@ Seed draft. Let Kiro regenerate, then keep numbering stable.
   - [ ] 7.1 `/api/epc` with address stripping and tests (Req 7.1–7.2)
   - [ ] 7.2 Trait → profile mapping, fallback picker (Req 7.3)
 - [ ] 8. End-to-end smoke test on fixtures
+
+## GTA Open-World Roaming
+
+- [x] NPC-1. `lookupNearbyPostcodes` in postcode-client.ts with 30-min TTL cache
+- [x] NPC-2. `GET /api/radar/nearby` route with Zod validation, Scotland/NI guard, exclusion filter
+- [x] NPC-3. Adjacent postcode enrichment in `/api/radar` (up to 2 adjacent, capped at 24 total)
+- [x] NPC-4. `NearbyStreamResponse` type exported from `src/lib/types.ts`
+- [x] NPC-5. `src/lib/__tests__/nearby-stream.test.ts` unit tests
+- [x] NPC-6. `src/lib/radar-builder.ts` shared jitter + property builder (zero duplication)

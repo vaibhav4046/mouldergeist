@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { DeweyStage } from "@/components/DeweyStage";
+import { ExorcismWaveBanner, ThermalWallCrossSection } from "@/components/SpookyAssets";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
 import { motionTokens } from "@/lib/motion-tokens";
 import type {
@@ -431,6 +432,16 @@ export function ExorcismDrawer({
                 <TrajectorySparkline points={vtt.hourlyTrajectory} />
               </div>
 
+              <ThermalWallCrossSection
+                wallDescription={property.walls}
+                wallUValue={vtt.wallUValue}
+                indoorTempC={assumptions.indoorTempC}
+                outdoorTempC={weather.current.tempC}
+                surfaceTempC={vtt.surfaceTempC}
+                indoorDewPointC={vtt.indoorDewPointC}
+                surfaceRhPct={vtt.surfaceRhPct}
+              />
+
               <div className="space-y-1.5">
                 <div className="text-[10px] font-bold tracking-wider text-[#C9B8FF] uppercase">
                   Modelled Physical Drivers
@@ -553,6 +564,13 @@ export function ExorcismDrawer({
 
               {researchResult && (
                 <div data-testid="autoresearch-ledger" className="space-y-2.5">
+                  <ExorcismWaveBanner
+                    baselineHaunt={researchResult.baseline.hauntScore}
+                    finalHaunt={researchResult.finalState.hauntScore}
+                    totalSpendGBP={researchResult.finalState.totalSpendGBP}
+                    keptCount={researchResult.keptInterventions.length}
+                  />
+
                   <div className="flex items-center justify-between rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/80 px-3 py-2">
                     <div>
                       <div className="text-[10px] text-[#C9B8FF]">Reasoner</div>

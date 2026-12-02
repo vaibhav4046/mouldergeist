@@ -10,6 +10,7 @@ export interface PostcodeInfo {
   country: string;
   adminDistrict: string;
   region: string;
+  adminWard?: string;
   isEnglandOrWales: boolean;
 }
 
@@ -141,6 +142,14 @@ export interface RadarProperty {
   mees: Mees2030Assessment;
 }
 
+
+export interface NearbyStreamResponse {
+  fetchedAt: string;
+  activePostcode: PostcodeInfo | null;
+  discoveredPostcodes: string[];
+  properties: RadarProperty[];
+  weather: WeatherSnapshot;
+}
 export interface RadarResponse {
   fetchedAt: string;
   postcode: PostcodeInfo;

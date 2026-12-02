@@ -14,6 +14,7 @@ All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Use
 | `chat-4-1796172383` + worker `chat-5-1796172463` | **PR 4:** Deterministic Physics & Statutory Clock | `2026-12-02T00:46:23Z` | 14 + 14 (28 total) | `3.6118` | `152.7s` | Conductor spawned a live Kiro Crew worker (`chat-5-1796172463`) to implement `src/lib/vtt-engine.ts`, `src/lib/awaab-clock.ts`, and `src/lib/mees-2030.ts` |
 | `chat-6-1796172678` | **PR 5:** Karpathy Autoresearch Ratchet | `2026-12-02T00:51:18Z` | 23 | `3.5732` | `126.9s` | Implemented `src/lib/autoresearch.ts`, `src/app/api/autoresearch/route.ts`, and `src/lib/__tests__/autoresearch.test.ts` (14 unit tests passing) |
 | `chat-7-1796173224` | **PR 9:** Legal-Tone & Product Audit | `2026-12-02T01:00:25Z` | 25 | `2.7308` | `73.9s` | Audited `ExorcismDrawer.tsx`, `RegionalBoundaryBanner.tsx`, `MoulderGeistCockpit.tsx`; caught and fixed truncated evidence-pack disclaimer banner; ticked `.kiro/specs/mouldergeist/tasks.md` |
+| `chat-8-1796175337` | **GTA Stream:** Nearby Postcode Roam API & Specs | `2026-12-02T01:35:37Z` | — | — | `195s` | Implemented `lookupNearbyPostcodes`, `src/lib/radar-builder.ts`, `/api/radar/nearby`, adjacent-block enrichment in `/api/radar`, `.kiro/specs/haunted-map/` updates, and 9 unit tests in `src/lib/__tests__/nearby-stream.test.ts` |
 
 ---
 

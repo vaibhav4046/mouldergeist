@@ -1,18 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TelemetryHeader } from "@/components/TelemetryHeader";
 import { RadarMap } from "@/components/RadarMap";
 import { HygrothermalHud } from "@/components/HygrothermalHud";
 import { ExorcismDrawer } from "@/components/ExorcismDrawer";
 import { KpiStrip } from "@/components/KpiStrip";
 import { RegionalBoundaryBanner } from "@/components/RegionalBoundaryBanner";
+import { type DistrictToastPayload, SpookyDistrictToast } from "@/components/SpookyAssets";
 import { assessVttRisk, saturationVapourPressurePa } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
 import type {
   EpcProperty,
   IndoorAssumptions,
   MascotState,
+  NearbyStreamResponse,
   PersonaRole,
   RadarProperty,
   RadarResponse,
@@ -39,18 +41,33 @@ export function MoulderGeistCockpit() {
     indoorTempC: 19,
     indoorRhPct: 62,
   });
+  const [streaming, setStreaming] = useState(false);
+  const [discoveredPostcodesCount, setDiscoveredPostcodesCount] = useState(1);
+  const [districtToast, setDistrictToast] = useState<DistrictToastPayload | null>(null);
+
+  const discoveredPostcodesRef = useRef<Set<string>>(new Set());
+  const streamingRef = useRef(false);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  const assumptionsRef = useRef(assumptions);
+  assumptionsRef.current = assumptions;
 
   const scanPostcode = useCallback(async (postcode: string) => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetch(
-        `/api/radar?postcode=${encodeURIComponent(postcode)}&indoorTempC=${assumptions.indoorTempC}&indoorRhPct=${assumptions.indoorRhPct}`,
+        `/api/radar?postcode=${encodeURIComponent(postcode)}&indoorTempC=${assumptionsRef.current.indoorTempC}&indoorRhPct=${assumptionsRef.current.indoorRhPct}`,
       );
       const data = (await res.json()) as RadarResponse & { error?: string };
       if (!res.ok) {
         throw new Error(data.error ?? `Radar request failed (${res.status})`);
       }
+      const nextSet = new Set<string>([data.postcode.normalized]);
+      for (const item of data.properties) {
+        if (item.property.postcode) nextSet.add(item.property.postcode);
+      }
+      discoveredPostcodesRef.current = nextSet;
+      setDiscoveredPostcodesCount(nextSet.size);
       setRadar(data);
       const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
       setSelectedCert(
@@ -61,7 +78,60 @@ export function MoulderGeistCockpit() {
     } finally {
       setLoading(false);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleRoamStream = useCallback(async (lat: number, lng: number) => {
+    if (streamingRef.current) return;
+    streamingRef.current = true;
+    setStreaming(true);
+    try {
+      const exclude = Array.from(discoveredPostcodesRef.current).join(",");
+      const res = await fetch(
+        `/api/radar/nearby?lat=${lat.toFixed(6)}&lon=${lng.toFixed(6)}&indoorTempC=${assumptionsRef.current.indoorTempC}&indoorRhPct=${assumptionsRef.current.indoorRhPct}&exclude=${encodeURIComponent(exclude)}&limit=3`,
+      );
+      if (!res.ok) return;
+      const data = (await res.json()) as NearbyStreamResponse;
+      if (!data.discoveredPostcodes.length && !data.properties.length) return;
+
+      for (const pc of data.discoveredPostcodes) {
+        discoveredPostcodesRef.current.add(pc);
+      }
+      setDiscoveredPostcodesCount(discoveredPostcodesRef.current.size);
+
+      let addedHomes = 0;
+      setRadar((prev) => {
+        if (!prev) return prev;
+        const existingCerts = new Set(prev.properties.map((p) => p.property.certificateNumber));
+        const fresh = data.properties.filter(
+          (p) => !existingCerts.has(p.property.certificateNumber),
+        );
+        addedHomes = fresh.length;
+        const merged = [...prev.properties, ...fresh].slice(0, 60);
+        return {
+          ...prev,
+          weather: data.weather,
+          properties: merged,
+        };
+      });
+
+      const activePc = data.activePostcode;
+      if (activePc) {
+        if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+        setDistrictToast({
+          id: Date.now(),
+          postcode: activePc.normalized,
+          ward: activePc.adminWard ?? activePc.adminDistrict,
+          district: activePc.adminDistrict,
+          addedHomes: addedHomes || data.properties.length,
+        });
+        toastTimerRef.current = window.setTimeout(() => setDistrictToast(null), 3600);
+      }
+    } catch {
+      // Ignore transient network hiccups while roaming smoothly
+    } finally {
+      streamingRef.current = false;
+      setStreaming(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -231,8 +301,13 @@ export function MoulderGeistCockpit() {
             postcode={fallbackPostcode}
             properties={liveProperties}
             selectedCert={selectedCert}
+            discoveredPostcodesCount={discoveredPostcodesCount}
+            streaming={streaming}
             onSelectProperty={handleSelectProperty}
+            onRoamStream={handleRoamStream}
           />
+
+          <SpookyDistrictToast toast={districtToast} />
 
           {/* Single frosted Kiro-purple Hygrothermal HUD */}
           <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">

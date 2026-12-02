@@ -52,3 +52,20 @@ The main screen: a dark, interactive map of the UK, a search box, and a panel wh
 1. WHEN a postcode in England or Wales is searched THE SYSTEM SHALL request building traits through a server route that holds the key.
 2. THE SYSTEM SHALL render building traits only and SHALL NOT render full addresses.
 3. IF no certificate is found THEN THE SYSTEM SHALL fall back to the manual profile picker.
+
+## GTA Open-World Roaming & Live Nearby Postcode Chunk Streaming
+
+### REQ-NPC-1: Reverse-geocode postcode discovery
+Given GPS coordinates, the backend discovers up to 6 nearby UK postcodes within 400 m using Postcodes.io bulk lookup and returns the closest as `activePostcode`.
+
+### REQ-NPC-2: Scotland / NI boundary honesty
+When `activePostcode.isEnglandOrWales` is false, `properties` MUST be empty and `discoveredPostcodes` MUST be empty. No fabricated or placeholder EPC records are returned.
+
+### REQ-NPC-3: Graceful fallback
+When Postcodes.io returns no results (empty area, sea, restricted zone), the endpoint returns `activePostcode: null`, `properties: []`, and live weather for the coordinates.
+
+### REQ-NPC-4: Exclusion filter
+Clients may pass `exclude=PC1+1AA,PC2+2BB` to suppress already-rendered postcodes from the response.
+
+### REQ-NPC-5: Adjacent postcode enrichment on initial radar load
+For England & Wales postcodes, `/api/radar` also fetches EPCs for up to 2 adjacent postcodes to open the 3D skyline with multi-block coverage. Total `properties` is capped at 24.

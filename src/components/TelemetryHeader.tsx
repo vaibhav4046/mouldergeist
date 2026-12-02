@@ -10,6 +10,8 @@ export const HOTSPOTS = [
   { label: "Leeds LS6 1AB", postcode: "LS6 1AB" },
   { label: "Manchester M14 6PR", postcode: "M14 6PR" },
   { label: "London E1 4AA", postcode: "E1 4AA" },
+  { label: "Bristol BS2 8XJ", postcode: "BS2 8XJ" },
+  { label: "Cardiff CF24 4AJ", postcode: "CF24 4AJ" },
   { label: "Edinburgh EH1 1YZ (Boundary Test)", postcode: "EH1 1YZ" },
 ];
 

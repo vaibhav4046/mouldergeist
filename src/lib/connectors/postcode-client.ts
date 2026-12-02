@@ -99,3 +99,53 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
 
   throw new Error(`UK postcode "${rawQuery.trim()}" was not found.`);
 }
+
+interface NearbyCacheEntry {
+  expiresAt: number;
+  value: import("@/lib/types").PostcodeInfo[];
+}
+const nearbyCache = new Map<string, NearbyCacheEntry>();
+const NEARBY_TTL_MS = 30 * 60 * 1000;
+
+export async function lookupNearbyPostcodes(
+  lat: number,
+  lon: number,
+  radiusMeters = 350,
+  limit = 4,
+): Promise<import("@/lib/types").PostcodeInfo[]> {
+  const cacheKey = `${lat.toFixed(3)},${lon.toFixed(3)},${radiusMeters},${limit}`;
+  const cached = nearbyCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+  try {
+    const url = `https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&radius=${radiusMeters}&limit=${limit}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { result?: unknown[] | null };
+    if (!Array.isArray(json.result) || json.result.length === 0) return [];
+    const results: import("@/lib/types").PostcodeInfo[] = (
+      json.result as Array<Record<string, unknown>>
+    )
+      .filter((item) => typeof item.postcode === "string")
+      .map((item) => {
+        const country = typeof item.country === "string" ? item.country : "Unknown";
+        return {
+          query: String(item.postcode),
+          normalized: normalizeUkPostcode(String(item.postcode)),
+          latitude: typeof item.latitude === "number" ? item.latitude : lat,
+          longitude: typeof item.longitude === "number" ? item.longitude : lon,
+          country,
+          adminDistrict:
+            typeof item.admin_district === "string" ? item.admin_district : "Unknown",
+          adminWard: typeof item.admin_ward === "string" ? item.admin_ward : undefined,
+          region: typeof item.region === "string" ? item.region : country,
+          isEnglandOrWales: country === "England" || country === "Wales",
+        };
+      });
+    nearbyCache.set(cacheKey, { expiresAt: Date.now() + NEARBY_TTL_MS, value: results });
+    return results;
+  } catch {
+    return [];
+  }
+}

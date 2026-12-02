@@ -1,15 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as maplibregl from "maplibre-gl";
-import { Box, Compass, Orbit } from "lucide-react";
-import type { PostcodeInfo, RadarProperty } from "@/lib/types";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Box,
+  Compass,
+  Navigation,
+  Orbit,
+} from "lucide-react";
+import { DeweyDoodle } from "@/components/DeweyDoodle";
+import { GtaMinimap } from "@/components/SpookyAssets";
+import type { MascotState, PostcodeInfo, RadarProperty } from "@/lib/types";
 
 interface RadarMapProps {
   postcode: PostcodeInfo;
   properties: RadarProperty[];
   selectedCert: string | null;
+  discoveredPostcodesCount?: number;
+  streaming?: boolean;
   onSelectProperty: (certNo: string) => void;
+  onRoamStream?: (lat: number, lng: number) => void;
 }
 
 const LIBERTY_3D_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
@@ -18,6 +33,34 @@ function scoreColor(hauntScore: number): string {
   if (hauntScore >= 70) return "#FF3B7F";
   if (hauntScore >= 35) return "#FF7A1A";
   return "#7B4DFF";
+}
+
+function crownColor(hauntScore: number, isSelected: boolean): string {
+  if (isSelected) return "#FFE4C4";
+  if (hauntScore >= 70) return "#FF94B5";
+  if (hauntScore >= 35) return "#FFC794";
+  return "#E4D7FF";
+}
+
+function haversineMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const R = 6371000;
+  const dLat = ((bLat - aLat) * Math.PI) / 180;
+  const dLng = ((bLng - aLng) * Math.PI) / 180;
+  const s1 = Math.sin(dLat / 2);
+  const s2 = Math.sin(dLng / 2);
+  const aa =
+    s1 * s1 +
+    Math.cos((aLat * Math.PI) / 180) * Math.cos((bLat * Math.PI) / 180) * s2 * s2;
+  return 2 * R * Math.atan2(Math.sqrt(aa), Math.sqrt(1 - aa));
+}
+
+function bearingDegrees(fromLat: number, fromLng: number, toLat: number, toLng: number): number {
+  const dLon = ((toLng - fromLng) * Math.PI) / 180;
+  const y = Math.sin(dLon) * Math.cos((toLat * Math.PI) / 180);
+  const x =
+    Math.cos((fromLat * Math.PI) / 180) * Math.sin((toLat * Math.PI) / 180) -
+    Math.sin((fromLat * Math.PI) / 180) * Math.cos((toLat * Math.PI) / 180) * Math.cos(dLon);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
 function hexRing(lng: number, lat: number, radiusLng: number, radiusLat: number): [number, number][] {
@@ -30,62 +73,95 @@ function hexRing(lng: number, lat: number, radiusLng: number, radiusLat: number)
   return pts;
 }
 
-function buildSpiresGeoJson(
-  properties: RadarProperty[],
-  selectedCert: string | null,
-): GeoJSON.FeatureCollection<GeoJSON.Polygon> {
+function buildHeatmapPoints(properties: RadarProperty[]): GeoJSON.FeatureCollection<GeoJSON.Point> {
   return {
     type: "FeatureCollection",
-    features: properties.map((item) => {
-      const selected = selectedCert === item.property.certificateNumber;
-      const height = Math.round(18 + (Math.min(100, Math.max(0, item.vtt.hauntScore)) / 100) * 74);
-      const rLng = selected ? 0.00022 : 0.00015;
-      const rLat = selected ? 0.00014 : 0.0001;
-      return {
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [hexRing(item.longitude, item.latitude, rLng, rLat)],
-        },
-        properties: {
-          certificateNumber: item.property.certificateNumber,
-          label: item.property.label,
-          hauntScore: item.vtt.hauntScore,
-          height: selected ? height + 14 : height,
-          color: selected ? "#FF7A1A" : scoreColor(item.vtt.hauntScore),
-        },
-      };
-    }),
+    features: properties.map((item) => ({
+      type: "Feature",
+      geometry: {
+        type: "Point",
+        coordinates: [item.longitude, item.latitude],
+      },
+      properties: {
+        certificateNumber: item.property.certificateNumber,
+        weight: Math.max(0.15, item.vtt.hauntScore / 100),
+      },
+    })),
   };
 }
 
-function buildHaloGeoJson(
+function buildSpireCollections(
   properties: RadarProperty[],
   selectedCert: string | null,
-): GeoJSON.FeatureCollection<GeoJSON.Polygon> {
+): {
+  pedestals: GeoJSON.FeatureCollection<GeoJSON.Polygon>;
+  spires: GeoJSON.FeatureCollection<GeoJSON.Polygon>;
+  crowns: GeoJSON.FeatureCollection<GeoJSON.Polygon>;
+} {
+  const pedestals: GeoJSON.Feature<GeoJSON.Polygon>[] = [];
+  const spires: GeoJSON.Feature<GeoJSON.Polygon>[] = [];
+  const crowns: GeoJSON.Feature<GeoJSON.Polygon>[] = [];
+
+  for (const item of properties) {
+    const selected = selectedCert === item.property.certificateNumber;
+    const height = Math.round(18 + (Math.min(100, Math.max(0, item.vtt.hauntScore)) / 100) * 76);
+    const topHeight = selected ? height + 14 : height;
+    const baseColor = selected ? "#FF7A1A" : scoreColor(item.vtt.hauntScore);
+    const props = {
+      certificateNumber: item.property.certificateNumber,
+      label: item.property.label,
+      hauntScore: item.vtt.hauntScore,
+      height: topHeight,
+      color: baseColor,
+      crownColor: crownColor(item.vtt.hauntScore, selected),
+    };
+
+    pedestals.push({
+      type: "Feature",
+      geometry: {
+        type: "Polygon",
+        coordinates: [hexRing(item.longitude, item.latitude, 0.00028, 0.00019)],
+      },
+      properties: props,
+    });
+
+    spires.push({
+      type: "Feature",
+      geometry: {
+        type: "Polygon",
+        coordinates: [
+          hexRing(
+            item.longitude,
+            item.latitude,
+            selected ? 0.00022 : 0.00015,
+            selected ? 0.00014 : 0.0001,
+          ),
+        ],
+      },
+      properties: props,
+    });
+
+    crowns.push({
+      type: "Feature",
+      geometry: {
+        type: "Polygon",
+        coordinates: [hexRing(item.longitude, item.latitude, 0.00011, 0.000075)],
+      },
+      properties: props,
+    });
+  }
+
   return {
-    type: "FeatureCollection",
-    features: properties.map((item) => {
-      const selected = selectedCert === item.property.certificateNumber;
-      return {
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [hexRing(item.longitude, item.latitude, 0.0003, 0.0002)],
-        },
-        properties: {
-          certificateNumber: item.property.certificateNumber,
-          color: selected ? "#FF7A1A" : scoreColor(item.vtt.hauntScore),
-        },
-      };
-    }),
+    pedestals: { type: "FeatureCollection", features: pedestals },
+    spires: { type: "FeatureCollection", features: spires },
+    crowns: { type: "FeatureCollection", features: crowns },
   };
 }
 
 function buildKiroPurpleStyle(
   rawStyle: maplibregl.StyleSpecification,
-  initialHalos: GeoJSON.FeatureCollection<GeoJSON.Polygon>,
-  initialSpires: GeoJSON.FeatureCollection<GeoJSON.Polygon>,
+  initialHeat: GeoJSON.FeatureCollection<GeoJSON.Point>,
+  initialLayers: ReturnType<typeof buildSpireCollections>,
 ): maplibregl.StyleSpecification {
   const transformedLayers = (rawStyle.layers ?? [])
     .filter((layer) => layer.type !== "raster")
@@ -164,28 +240,67 @@ function buildKiroPurpleStyle(
 
   return {
     ...rawStyle,
+    light: {
+      anchor: "viewport",
+      color: "#d8c7ff",
+      intensity: 0.45,
+      position: [1.3, 210, 35],
+    },
     sources: {
       ...rawStyle.sources,
-      "mould-3d-halos": {
+      "mould-heat-points": {
         type: "geojson",
-        data: initialHalos,
+        data: initialHeat,
+      },
+      "mould-3d-pedestals": {
+        type: "geojson",
+        data: initialLayers.pedestals,
       },
       "mould-3d-spires": {
         type: "geojson",
-        data: initialSpires,
+        data: initialLayers.spires,
+      },
+      "mould-3d-crowns": {
+        type: "geojson",
+        data: initialLayers.crowns,
       },
     },
     layers: [
       ...(transformedLayers as maplibregl.LayerSpecification[]),
       {
-        id: "mould-3d-halos",
+        id: "mould-heatmap",
+        type: "heatmap",
+        source: "mould-heat-points",
+        maxzoom: 19,
+        paint: {
+          "heatmap-weight": ["get", "weight"],
+          "heatmap-intensity": 1.15,
+          "heatmap-radius": 44,
+          "heatmap-opacity": 0.46,
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0,
+            "rgba(13, 10, 20, 0)",
+            0.25,
+            "rgba(123, 77, 255, 0.35)",
+            0.55,
+            "rgba(255, 122, 26, 0.55)",
+            1,
+            "rgba(255, 59, 127, 0.85)",
+          ],
+        },
+      },
+      {
+        id: "mould-3d-pedestals",
         type: "fill-extrusion",
-        source: "mould-3d-halos",
+        source: "mould-3d-pedestals",
         paint: {
           "fill-extrusion-color": ["get", "color"],
-          "fill-extrusion-height": 2.5,
+          "fill-extrusion-height": 4,
           "fill-extrusion-base": 0,
-          "fill-extrusion-opacity": 0.48,
+          "fill-extrusion-opacity": 0.45,
         },
       },
       {
@@ -195,8 +310,19 @@ function buildKiroPurpleStyle(
         paint: {
           "fill-extrusion-color": ["get", "color"],
           "fill-extrusion-height": ["get", "height"],
-          "fill-extrusion-base": 0,
+          "fill-extrusion-base": 4,
           "fill-extrusion-opacity": 0.9,
+        },
+      },
+      {
+        id: "mould-3d-crowns",
+        type: "fill-extrusion",
+        source: "mould-3d-crowns",
+        paint: {
+          "fill-extrusion-color": ["get", "crownColor"],
+          "fill-extrusion-height": ["+", ["get", "height"], 5],
+          "fill-extrusion-base": ["get", "height"],
+          "fill-extrusion-opacity": 0.96,
         },
       },
     ],
@@ -207,34 +333,131 @@ export function RadarMap({
   postcode,
   properties,
   selectedCert,
+  discoveredPostcodesCount = 1,
+  streaming = false,
   onSelectProperty,
+  onRoamStream,
 }: RadarMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const playerMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const [playerPortalEl, setPlayerPortalEl] = useState<HTMLDivElement | null>(null);
+
   const selectRef = useRef(onSelectProperty);
   selectRef.current = onSelectProperty;
+  const roamStreamRef = useRef(onRoamStream);
+  roamStreamRef.current = onRoamStream;
 
   const lastCenteredRef = useRef<string>(
     `${postcode.latitude.toFixed(4)},${postcode.longitude.toFixed(4)}`,
   );
+  const lastStreamPosRef = useRef<{ lat: number; lng: number }>({
+    lat: postcode.latitude,
+    lng: postcode.longitude,
+  });
+
   const [mapReady, setMapReady] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [is3D, setIs3D] = useState(true);
   const [orbiting, setOrbiting] = useState(false);
+  const [roamEnabled, setRoamEnabled] = useState(true);
+  const [bearingDeg, setBearingDeg] = useState(-24);
 
-  const spiresGeoJson = useMemo(
-    () => buildSpiresGeoJson(properties, selectedCert),
+  const [deweyPos, setDeweyPos] = useState<{
+    lat: number;
+    lng: number;
+    headingDeg: number;
+    moving: boolean;
+  }>({
+    lat: postcode.latitude,
+    lng: postcode.longitude,
+    headingDeg: 0,
+    moving: false,
+  });
+  const deweyPosRef = useRef(deweyPos);
+  deweyPosRef.current = deweyPos;
+
+  const spireCollections = useMemo(
+    () => buildSpireCollections(properties, selectedCert),
     [properties, selectedCert],
   );
-  const haloGeoJson = useMemo(
-    () => buildHaloGeoJson(properties, selectedCert),
-    [properties, selectedCert],
+  const heatPoints = useMemo(() => buildHeatmapPoints(properties), [properties]);
+
+  const latestLayersRef = useRef(spireCollections);
+  latestLayersRef.current = spireCollections;
+  const latestHeatRef = useRef(heatPoints);
+  latestHeatRef.current = heatPoints;
+
+  // Find closest property to playable Dewey for local aura mood & proximity prompt
+  const nearestProperty = useMemo(() => {
+    let best: { item: RadarProperty; distM: number } | null = null;
+    for (const item of properties) {
+      const distM = haversineMeters(deweyPos.lat, deweyPos.lng, item.latitude, item.longitude);
+      if (!best || distM < best.distM) {
+        best = { item, distM };
+      }
+    }
+    return best;
+  }, [properties, deweyPos.lat, deweyPos.lng]);
+  const nearestRef = useRef(nearestProperty);
+  nearestRef.current = nearestProperty;
+
+  const playerState: { state: MascotState; score: number } = useMemo(() => {
+    if (nearestProperty) {
+      return {
+        state: nearestProperty.item.vtt.mascotState,
+        score: nearestProperty.item.vtt.hauntScore,
+      };
+    }
+    return { state: "calm", score: 18 };
+  }, [nearestProperty]);
+
+  const glideDeweyTo = useCallback(
+    (targetLat: number, targetLng: number, shouldStream = true) => {
+      const start = deweyPosRef.current;
+      const heading = bearingDegrees(start.lat, start.lng, targetLat, targetLng);
+      const startTime = performance.now();
+      const duration = 520;
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const lat = start.lat + (targetLat - start.lat) * eased;
+        const lng = start.lng + (targetLng - start.lng) * eased;
+        const next = { lat, lng, headingDeg: heading, moving: t < 1 };
+        setDeweyPos(next);
+        mapRef.current?.panTo([lng, lat], { duration: 40 });
+        if (t < 1) {
+          window.requestAnimationFrame(tick);
+        } else if (shouldStream) {
+          const moved = haversineMeters(
+            lastStreamPosRef.current.lat,
+            lastStreamPosRef.current.lng,
+            lat,
+            lng,
+          );
+          if (moved >= 105) {
+            lastStreamPosRef.current = { lat, lng };
+            roamStreamRef.current?.(lat, lng);
+          }
+        }
+      };
+      window.requestAnimationFrame(tick);
+    },
+    [],
   );
-  const latestSpiresRef = useRef(spiresGeoJson);
-  latestSpiresRef.current = spiresGeoJson;
-  const latestHalosRef = useRef(haloGeoJson);
-  latestHalosRef.current = haloGeoJson;
+
+  // Nudge Dewey ~145m via D-pad buttons (triggers chunk streaming cleanly)
+  const stepDeweyDirection = useCallback(
+    (dLatM: number, dLngM: number) => {
+      const curr = deweyPosRef.current;
+      const latDelta = dLatM / 111320;
+      const lngDelta = dLngM / (111320 * Math.cos((curr.lat * Math.PI) / 180));
+      glideDeweyTo(curr.lat + latDelta, curr.lng + lngDelta, true);
+    },
+    [glideDeweyTo],
+  );
 
   useEffect(() => {
     const el = containerRef.current;
@@ -262,12 +485,12 @@ export function RadarMap({
           const rawStyle = (await res.json()) as maplibregl.StyleSpecification;
           initialStyle = buildKiroPurpleStyle(
             rawStyle,
-            latestHalosRef.current,
-            latestSpiresRef.current,
+            latestHeatRef.current,
+            latestLayersRef.current,
           );
         }
       } catch {
-        // Keep deep night Kiro fallback if network unavailable
+        // Keep nocturnal Kiro fallback if network unavailable
       }
 
       if (cancelled || !el) return;
@@ -278,7 +501,7 @@ export function RadarMap({
           container: el,
           style: initialStyle,
           center: [postcode.longitude, postcode.latitude],
-          zoom: postcode.isEnglandOrWales ? 15.6 : 14.5,
+          zoom: postcode.isEnglandOrWales ? 15.8 : 14.5,
           pitch: 58,
           bearing: -24,
           maxPitch: 75,
@@ -295,7 +518,11 @@ export function RadarMap({
       map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
 
       map.on("error", () => {
-        // Ignore transient tile errors in headless/offline contexts
+        // Ignore transient tile errors in offline/headless contexts
+      });
+
+      map.on("rotate", () => {
+        if (map) setBearingDeg(map.getBearing());
       });
 
       map.on("click", "mould-3d-spires", (ev) => {
@@ -305,12 +532,29 @@ export function RadarMap({
         }
       });
 
+      // Click anywhere else on map to glide playable Dewey toward that street spot
+      map.on("click", (ev) => {
+        if (!map) return;
+        const hitSpires = map.queryRenderedFeatures(ev.point, { layers: ["mould-3d-spires"] });
+        if (hitSpires.length > 0) return;
+        glideDeweyTo(ev.lngLat.lat, ev.lngLat.lng, true);
+      });
+
       map.on("mouseenter", "mould-3d-spires", () => {
-        map?.getCanvas() && (map.getCanvas().style.cursor = "pointer");
+        if (map?.getCanvas()) map.getCanvas().style.cursor = "pointer";
       });
       map.on("mouseleave", "mould-3d-spires", () => {
-        map?.getCanvas() && (map.getCanvas().style.cursor = "");
+        if (map?.getCanvas()) map.getCanvas().style.cursor = "";
       });
+
+      // Create playable Dewey player DOM node mounted via React Portal
+      const portalNode = document.createElement("div");
+      portalNode.style.pointerEvents = "none";
+      const pMarker = new maplibregl.Marker({ element: portalNode, anchor: "center" })
+        .setLngLat([postcode.longitude, postcode.latitude])
+        .addTo(map);
+      playerMarkerRef.current = pMarker;
+      setPlayerPortalEl(portalNode);
 
       map.once("load", () => {
         if (!cancelled) setMapReady(true);
@@ -323,6 +567,9 @@ export function RadarMap({
       cancelled = true;
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
+      playerMarkerRef.current?.remove();
+      playerMarkerRef.current = null;
+      setPlayerPortalEl(null);
       map?.remove();
       mapRef.current = null;
       setMapReady(false);
@@ -330,7 +577,114 @@ export function RadarMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Toggle 3D extruded pitch vs flat 2D radar view
+  // Update player marker coordinates on move
+  useEffect(() => {
+    playerMarkerRef.current?.setLngLat([deweyPos.lng, deweyPos.lat]);
+  }, [deweyPos.lat, deweyPos.lng]);
+
+  // WASD / Arrow keyboard roam + E inspect shortcut (never hijacks inputs)
+  useEffect(() => {
+    if (!roamEnabled) return;
+    const keys = new Set<string>();
+    let raf = 0;
+    let lastTime = performance.now();
+
+    const stepLoop = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      let vNorth = 0;
+      let vEast = 0;
+      if (keys.has("KeyW") || keys.has("ArrowUp")) vNorth += 1;
+      if (keys.has("KeyS") || keys.has("ArrowDown")) vNorth -= 1;
+      if (keys.has("KeyD") || keys.has("ArrowRight")) vEast += 1;
+      if (keys.has("KeyA") || keys.has("ArrowLeft")) vEast -= 1;
+
+      if (vNorth !== 0 || vEast !== 0) {
+        const len = Math.hypot(vNorth, vEast) || 1;
+        const speedMps = keys.has("ShiftLeft") || keys.has("ShiftRight") ? 175 : 85;
+        const distM = speedMps * dt;
+        const curr = deweyPosRef.current;
+
+        // Rotate input vector by current map camera bearing so W always moves forward into screen
+        const rad = ((mapRef.current?.getBearing() ?? 0) * Math.PI) / 180;
+        const nComp = (vNorth / len) * Math.cos(rad) - (vEast / len) * Math.sin(rad);
+        const eComp = (vNorth / len) * Math.sin(rad) + (vEast / len) * Math.cos(rad);
+
+        const nextLat = curr.lat + (nComp * distM) / 111320;
+        const nextLng =
+          curr.lng + (eComp * distM) / (111320 * Math.cos((curr.lat * Math.PI) / 180));
+        const headingDeg = ((Math.atan2(eComp, nComp) * 180) / Math.PI + 360) % 360;
+
+        setDeweyPos({ lat: nextLat, lng: nextLng, headingDeg, moving: true });
+        mapRef.current?.panTo([nextLng, nextLat], { duration: 60 });
+
+        const distFromStream = haversineMeters(
+          lastStreamPosRef.current.lat,
+          lastStreamPosRef.current.lng,
+          nextLat,
+          nextLng,
+        );
+        if (distFromStream >= 110) {
+          lastStreamPosRef.current = { lat: nextLat, lng: nextLng };
+          roamStreamRef.current?.(nextLat, nextLng);
+        }
+        raf = window.requestAnimationFrame(stepLoop);
+      } else {
+        raf = 0;
+        setDeweyPos((prev) => (prev.moving ? { ...prev, moving: false } : prev));
+      }
+    };
+
+    const isFormFocused = () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active) return false;
+      const tag = active.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active.isContentEditable;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isFormFocused()) return;
+      if (e.code === "KeyE" && nearestRef.current && nearestRef.current.distM <= 70) {
+        selectRef.current(nearestRef.current.item.property.certificateNumber);
+        return;
+      }
+      if (
+        [
+          "KeyW",
+          "KeyA",
+          "KeyS",
+          "KeyD",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+          "ShiftLeft",
+          "ShiftRight",
+        ].includes(e.code)
+      ) {
+        if (e.code.startsWith("Arrow")) e.preventDefault();
+        keys.add(e.code);
+        if (!raf) {
+          lastTime = performance.now();
+          raf = window.requestAnimationFrame(stepLoop);
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      keys.delete(e.code);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+    };
+  }, [roamEnabled]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -341,7 +695,6 @@ export function RadarMap({
     });
   }, [is3D, mapReady]);
 
-  // Smooth real-time camera orbit around the haunted street
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady || !orbiting) return;
@@ -367,17 +720,26 @@ export function RadarMap({
     };
   }, [orbiting, mapReady]);
 
+  // Fast-travel only when root searched postcode changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
     const key = `${postcode.latitude.toFixed(4)},${postcode.longitude.toFixed(4)}`;
     if (lastCenteredRef.current === key) return;
     lastCenteredRef.current = key;
+    lastStreamPosRef.current = { lat: postcode.latitude, lng: postcode.longitude };
+    setDeweyPos({
+      lat: postcode.latitude,
+      lng: postcode.longitude,
+      headingDeg: 0,
+      moving: false,
+    });
+    if (!map) return;
     map.flyTo({
       center: [postcode.longitude, postcode.latitude],
-      zoom: postcode.isEnglandOrWales ? 15.6 : 14.5,
+      zoom: postcode.isEnglandOrWales ? 15.8 : 14.5,
       pitch: is3D ? 58 : 0,
       bearing: is3D ? -24 : 0,
+      duration: 900,
       essential: true,
     });
   }, [postcode.latitude, postcode.longitude, postcode.isEnglandOrWales, is3D]);
@@ -386,11 +748,17 @@ export function RadarMap({
     const map = mapRef.current;
     if (!map) return;
 
-    const spireSrc = map.getSource("mould-3d-spires") as maplibregl.GeoJSONSource | undefined;
-    if (spireSrc) spireSrc.setData(spiresGeoJson);
+    const heatSrc = map.getSource("mould-heat-points") as maplibregl.GeoJSONSource | undefined;
+    if (heatSrc) heatSrc.setData(heatPoints);
 
-    const haloSrc = map.getSource("mould-3d-halos") as maplibregl.GeoJSONSource | undefined;
-    if (haloSrc) haloSrc.setData(haloGeoJson);
+    const pedSrc = map.getSource("mould-3d-pedestals") as maplibregl.GeoJSONSource | undefined;
+    if (pedSrc) pedSrc.setData(spireCollections.pedestals);
+
+    const spireSrc = map.getSource("mould-3d-spires") as maplibregl.GeoJSONSource | undefined;
+    if (spireSrc) spireSrc.setData(spireCollections.spires);
+
+    const crownSrc = map.getSource("mould-3d-crowns") as maplibregl.GeoJSONSource | undefined;
+    if (crownSrc) crownSrc.setData(spireCollections.crowns);
 
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = properties.map((item) => {
@@ -401,8 +769,8 @@ export function RadarMap({
       el.title = `${item.property.label} · Haunt ${item.vtt.hauntScore}/100`;
       el.setAttribute("aria-label", `${item.property.label}, Haunt Score ${item.vtt.hauntScore}`);
       el.textContent = String(item.vtt.hauntScore);
-      el.style.width = isSelected ? "32px" : "26px";
-      el.style.height = isSelected ? "32px" : "26px";
+      el.style.width = isSelected ? "30px" : "24px";
+      el.style.height = isSelected ? "30px" : "24px";
       el.style.borderRadius = "9999px";
       el.style.backgroundColor = "rgba(13, 10, 20, 0.9)";
       el.style.color = "#F4EFE6";
@@ -415,9 +783,8 @@ export function RadarMap({
       el.style.border = isSelected ? "2.5px solid #FF7A1A" : `2px solid ${color}`;
       el.style.boxShadow = isSelected
         ? "0 0 0 4px rgba(255,122,26,0.34), 0 0 18px rgba(123,77,255,0.65)"
-        : `0 0 12px ${color}66`;
+        : `0 0 10px ${color}66`;
       el.style.cursor = "pointer";
-      el.style.transition = "transform 150ms ease, border-color 150ms ease";
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         onSelectProperty(item.property.certificateNumber);
@@ -426,7 +793,7 @@ export function RadarMap({
         .setLngLat([item.longitude, item.latitude])
         .addTo(map);
     });
-  }, [spiresGeoJson, haloGeoJson, mapReady, properties, selectedCert, onSelectProperty]);
+  }, [spireCollections, heatPoints, mapReady, properties, selectedCert, onSelectProperty]);
 
   return (
     <div
@@ -437,7 +804,7 @@ export function RadarMap({
       <div
         ref={containerRef}
         className="relative h-64 w-full shrink-0 sm:h-full"
-        aria-label="Interactive 3D UK mould risk map"
+        aria-label="Interactive 3D GTA Roam UK mould risk map"
       />
 
       {/* Atmospheric Kiro-purple skyline twilight vignette */}
@@ -446,8 +813,67 @@ export function RadarMap({
         className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0D0A14]/75 via-[#7B4DFF]/10 to-transparent"
       />
 
-      {/* 3D Camera Controls */}
-      <div className="no-print absolute top-3 right-14 z-10 flex items-center gap-1.5">
+      {/* Top-Right 3D Camera & GTA Roam Controls */}
+      <div className="no-print absolute top-3 right-14 z-10 flex flex-wrap items-center justify-end gap-1.5">
+        <button
+          type="button"
+          onClick={() => setRoamEnabled((prev) => !prev)}
+          data-testid="roam-toggle-btn"
+          aria-pressed={roamEnabled}
+          className={`kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+            roamEnabled
+              ? "border-[#7FA65A]/80 text-[#B7E38C]"
+              : "text-[#C9B8FF] hover:border-[#7B4DFF]"
+          }`}
+        >
+          <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+          {roamEnabled ? "Roam WASD" : "Roam Off"}
+        </button>
+
+        {/* Compact D-Pad for mouse/touch/automation roaming */}
+        <div
+          role="group"
+          aria-label="Roam Dewey directions"
+          className="kiro-glass hidden items-center gap-0.5 rounded-lg p-0.5 sm:inline-flex"
+        >
+          <button
+            type="button"
+            data-testid="roam-move-west"
+            aria-label="Glide Dewey West 145 metres"
+            onClick={() => stepDeweyDirection(0, -145)}
+            className="rounded p-1 text-[#C9B8FF] hover:bg-[#7B4DFF]/30 hover:text-[#F4EFE6]"
+          >
+            <ArrowLeft className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            data-testid="roam-move-north"
+            aria-label="Glide Dewey North 145 metres"
+            onClick={() => stepDeweyDirection(145, 0)}
+            className="rounded p-1 text-[#C9B8FF] hover:bg-[#7B4DFF]/30 hover:text-[#F4EFE6]"
+          >
+            <ArrowUp className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            data-testid="roam-move-south"
+            aria-label="Glide Dewey South 145 metres"
+            onClick={() => stepDeweyDirection(-145, 0)}
+            className="rounded p-1 text-[#C9B8FF] hover:bg-[#7B4DFF]/30 hover:text-[#F4EFE6]"
+          >
+            <ArrowDown className="h-3 w-3" />
+          </button>
+          <button
+            type="button"
+            data-testid="roam-move-east"
+            aria-label="Glide Dewey East 145 metres"
+            onClick={() => stepDeweyDirection(0, 145)}
+            className="rounded p-1 text-[#C9B8FF] hover:bg-[#7B4DFF]/30 hover:text-[#F4EFE6]"
+          >
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+
         <button
           type="button"
           onClick={() => setIs3D((prev) => !prev)}
@@ -457,6 +883,7 @@ export function RadarMap({
           <Box className="h-3.5 w-3.5 text-[#C9B8FF]" aria-hidden="true" />
           {is3D ? "3D Tilt" : "2D Flat"}
         </button>
+
         <button
           type="button"
           onClick={() => setOrbiting((prev) => !prev)}
@@ -475,6 +902,38 @@ export function RadarMap({
           Orbit
         </button>
       </div>
+
+      {/* GTA Proximity Interact Prompt when Dewey nears a Spire */}
+      {nearestProperty && nearestProperty.distM <= 65 && (
+        <button
+          type="button"
+          onClick={() => onSelectProperty(nearestProperty.item.property.certificateNumber)}
+          data-testid="proximity-inspect-prompt"
+          className="kiro-glass no-print absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full border-[#FF7A1A]/70 px-4 py-1.5 text-xs text-[#F4EFE6] shadow-[0_0_24px_rgba(255,122,26,0.35)] sm:inline-flex"
+        >
+          <span className="font-mono-num rounded bg-[#FF7A1A] px-1.5 py-0.5 text-[10px] font-bold text-[#0D0A14]">
+            E
+          </span>
+          <span className="max-w-44 truncate font-semibold">
+            {nearestProperty.item.property.label}
+          </span>
+          <span className="font-mono-num text-[11px] text-[#FFB273]">
+            Haunt {nearestProperty.item.vtt.hauntScore}
+          </span>
+        </button>
+      )}
+
+      {/* GTA Circular Roam Minimap Radar (Desktop Bottom-Right) */}
+      <GtaMinimap
+        centerLat={deweyPos.lat}
+        centerLng={deweyPos.lng}
+        headingDeg={deweyPos.headingDeg}
+        bearingDeg={bearingDeg}
+        properties={properties}
+        selectedCert={selectedCert}
+        discoveredPostcodesCount={discoveredPostcodesCount}
+        streaming={streaming}
+      />
 
       {webglUnavailable && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -495,7 +954,7 @@ export function RadarMap({
               3D Spires ({properties.length})
             </span>
             <span className="font-mono-num text-[11px] text-[#C9B8FF]">
-              {postcode.normalized}
+              {discoveredPostcodesCount} blocks · {postcode.normalized}
             </span>
           </div>
           <div className="space-y-1">
@@ -533,6 +992,29 @@ export function RadarMap({
           </div>
         </aside>
       )}
+
+      {/* Playable Pixar-Lit Dewey Avatar Portal Mounted Directly on 3D Map */}
+      {playerPortalEl &&
+        createPortal(
+          <div
+            data-testid="gta-player-dewey"
+            className="relative flex h-16 w-16 items-center justify-center"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute inset-1 rounded-full border-2 border-[#A8EB42]/60 bg-[#7B4DFF]/20 shadow-[0_0_24px_rgba(123,77,255,0.75)]"
+            />
+            <DeweyDoodle
+              state={playerState.state}
+              hauntScore={playerState.score}
+              moving={deweyPos.moving}
+              headingDeg={deweyPos.headingDeg}
+              compact
+              className="relative z-10 h-14 w-14 drop-shadow-[0_6px_12px_rgba(0,0,0,0.85)]"
+            />
+          </div>,
+          playerPortalEl,
+        )}
     </div>
   );
 }

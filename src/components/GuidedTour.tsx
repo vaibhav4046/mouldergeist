@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Flame, ShieldAlert, Sparkles, Volume2, X } from "lucide-react";
+import {
+  Compass,
+  SpeakerHigh,
+  ThermometerCold,
+  UsersThree,
+  X,
+} from "@phosphor-icons/react";
+import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import type { PersonaRole } from "@/lib/types";
 
 interface GuidedTourProps {
@@ -14,24 +21,24 @@ interface GuidedTourProps {
 
 const TOUR_STEPS = [
   {
-    title: "1. Choose Who You Are",
-    body: "MoulderGeist tailors every screen to plain English — whether you rent a cold home, manage a rental portfolio, or inspect streets for a local council.",
-    icon: Building2,
+    title: "Choose Your Perspective",
+    body: "MoulderGeist adapts every ledger note into calm, plain English — whether you live in the home, own or manage it, or review streets for a council.",
+    icon: UsersThree,
   },
   {
-    title: "2. Explore Your Real Street in 3D",
-    body: "Every glowing Victorian house is pulled live from GOV.UK energy certificates and real-time outdoor weather. Click any home or press 'Explore Next Street' to walk further.",
-    icon: Sparkles,
+    title: "Walk Real British Streets in 3D",
+    body: "Each terraced home is built live from public GOV.UK energy certificates, weather, river alerts, and grid telemetry. Click any home or press 'Explore Next Street' to stream neighbouring roads.",
+    icon: Compass,
   },
   {
-    title: "3. See Why Cold Walls Trap Damp",
-    body: "Warm air holds more moisture than cold walls. Drag 'Home Warmth' down to 14°C to see condensation spike — evidence that cold surfaces cause damp, never resident blame.",
-    icon: Flame,
+    title: "Test How Cold Walls Trigger Condensation",
+    body: "Drag 'Home Warmth' down to 14°C to see uninsulated masonry cool below dew point — evidence that cold surfaces cause damp, never resident blame.",
+    icon: ThermometerCold,
   },
   {
-    title: "4. Get Fix Plans, Letters & Voice Help",
-    body: "Generate the cheapest upgrade plan under your £10,000 budget, export a statutory deadline letter, or tap 'Ask Dewey' to talk hands-free.",
-    icon: Volume2,
+    title: "Compare Fixes & Talk Hands-Free",
+    body: "Rank real upgrades inside a £10,000 cap, export a repair deadline letter, or tap 'Live Call' to speak naturally with the Archivist.",
+    icon: SpeakerHigh,
   },
 ];
 
@@ -53,43 +60,44 @@ export function GuidedTour({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="MoulderGeist quick guided tour"
+      aria-label="MoulderGeist field guide orientation"
       data-testid="guided-tour-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#06040C]/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09060E]/80 p-4 backdrop-blur-sm"
     >
-      <div className="kiro-glass w-full max-w-md rounded-2xl border-[#7B4DFF]/65 p-5 shadow-[0_24px_60px_rgba(10,5,24,0.9)]">
+      <div className="folio-card w-full max-w-md rounded-2xl p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7B4DFF]/55 bg-[#7B4DFF]/20 text-[#C9B8FF]">
-              <Icon className="h-4.5 w-4.5" />
-            </span>
+          <div className="flex items-center gap-3">
+            <ArchivistPortrait variant="scholar" compact className="h-12 w-12 shrink-0" />
             <div>
-              <p className="font-mono-num text-[10px] font-bold tracking-wider text-[#FF7A1A] uppercase">
-                Quick Guide · Step {stepIndex + 1} of {TOUR_STEPS.length}
+              <p className="font-editorial text-[11px] font-bold tracking-[0.16em] text-[#E87A2E] uppercase">
+                Orientation · {stepIndex + 1} of {TOUR_STEPS.length}
               </p>
-              <h2 className="font-display text-base font-bold text-[#F4EFE6]">{step.title}</h2>
+              <h2 className="font-display flex items-center gap-1.5 text-base font-bold text-[#F2E9D8]">
+                <Icon size={16} weight="duotone" className="text-[#BFB0E8]" />
+                {step.title}
+              </h2>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             data-testid="skip-tour-btn"
-            aria-label="Skip guided tour"
-            className="rounded-lg border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-1.5 text-[#C9B8FF] hover:border-[#7B4DFF] hover:text-[#F4EFE6]"
+            aria-label="Close orientation"
+            className="rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/80 p-1.5 text-[#C9BEA8] hover:border-[#E87A2E] hover:text-[#F2E9D8]"
           >
-            <X className="h-4 w-4" />
+            <X size={15} weight="bold" />
           </button>
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-[#C9B8FF]">{step.body}</p>
+        <p className="font-book mt-3 text-sm leading-relaxed text-[#DDD2BF]">{step.body}</p>
 
         {stepIndex === 0 && (
           <div className="mt-4 grid grid-cols-3 gap-2">
             {(
               [
-                { id: "tenant", label: "Renter", sub: "Protect home & rights" },
-                { id: "landlord", label: "Landlord", sub: "2030 EPC-C plan" },
-                { id: "council", label: "Council", sub: "Triage damp streets" },
+                { id: "tenant", label: "Household", sub: "Home & rights" },
+                { id: "landlord", label: "Owner", sub: "£10k fix plan" },
+                { id: "council", label: "Council", sub: "Street screening" },
               ] as const
             ).map((opt) => (
               <button
@@ -98,8 +106,8 @@ export function GuidedTour({
                 onClick={() => onRoleSelect(opt.id)}
                 className={`rounded-xl border p-2.5 text-left transition ${
                   role === opt.id
-                    ? "border-[#FF7A1A] bg-[#7B4DFF]/25 text-[#F4EFE6]"
-                    : "border-[#7B4DFF]/30 bg-[#0D0A14]/70 text-[#C9B8FF] hover:border-[#7B4DFF]"
+                    ? "border-[#E87A2E] bg-[#D9641A]/20 text-[#F2E9D8]"
+                    : "border-[#F2E9D8]/20 bg-[#120D1A]/80 text-[#C9BEA8] hover:border-[#6D4EC2]"
                 }`}
               >
                 <div className="text-xs font-bold">{opt.label}</div>
@@ -113,20 +121,20 @@ export function GuidedTour({
           <button
             type="button"
             onClick={onDropTempDemo}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#FF7A1A]/60 bg-[#FF7A1A]/15 px-3 py-1.5 text-xs font-bold text-[#FFB273] hover:bg-[#FF7A1A]/25"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#D9641A]/60 bg-[#D9641A]/18 px-3 py-1.5 text-xs font-bold text-[#FFB37A] hover:bg-[#D9641A]/30"
           >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            Try 14°C Cold-Snap Simulation Now
+            <ThermometerCold size={15} weight="duotone" />
+            Test 14°C Cold Wall Right Now
           </button>
         )}
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#7B4DFF]/25 pt-3">
+        <div className="mt-5 flex items-center justify-between border-t border-[#F2E9D8]/16 pt-3">
           <button
             type="button"
             onClick={onClose}
-            className="text-xs font-semibold text-[#C9B8FF] hover:text-[#F4EFE6]"
+            className="text-xs font-semibold text-[#C9BEA8] hover:text-[#F2E9D8]"
           >
-            Skip Tour
+            Skip
           </button>
 
           <div className="flex items-center gap-2">
@@ -134,7 +142,7 @@ export function GuidedTour({
               <button
                 type="button"
                 onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                className="rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/75 px-3 py-1.5 text-xs font-semibold text-[#C9B8FF]"
+                className="rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/80 px-3 py-1.5 text-xs font-semibold text-[#C9BEA8]"
               >
                 Back
               </button>
@@ -143,7 +151,7 @@ export function GuidedTour({
               <button
                 type="button"
                 onClick={() => setStepIndex((i) => i + 1)}
-                className="rounded-lg bg-[#7B4DFF] px-4 py-1.5 text-xs font-bold text-[#F4EFE6] hover:bg-[#8E66FF]"
+                className="rounded-lg bg-[#6D4EC2] px-4 py-1.5 text-xs font-bold text-[#F2E9D8] hover:bg-[#7E5BEF]"
               >
                 Next →
               </button>
@@ -151,9 +159,9 @@ export function GuidedTour({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg bg-[#FF7A1A] px-4 py-1.5 text-xs font-bold text-[#0D0A14] hover:bg-[#FF9444]"
+                className="rounded-lg bg-[#D9641A] px-4 py-1.5 text-xs font-bold text-[#120D1A] hover:bg-[#E87A2E]"
               >
-                Start Exploring
+                Open Street Atlas
               </button>
             )}
           </div>

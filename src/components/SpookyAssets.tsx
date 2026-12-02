@@ -229,27 +229,27 @@ export function ExorcismWaveBanner({
     baselineHaunt > 0 ? Math.max(0, Math.round(((baselineHaunt - finalHaunt) / baselineHaunt) * 100)) : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-[#7B4DFF]/45 bg-[#0D0A14]/85 p-3">
+    <div className="relative overflow-hidden rounded-xl border border-[#F2E9D8]/24 bg-[#120D1A]/90 p-3">
       <div className="relative z-10 flex items-center justify-between gap-2">
         <div>
-          <div className="text-[10px] font-bold tracking-wider text-[#C9B8FF] uppercase">
-            3D Exorcism Purification Field
+          <div className="font-editorial text-[10px] font-bold tracking-[0.14em] text-[#E87A2E] uppercase">
+            Modelled Damp Risk Drop
           </div>
-          <div className="font-mono-num mt-0.5 text-sm font-bold text-[#F4EFE6]">
-            Haunt {baselineHaunt} → <span className="text-[#B7E38C]">{finalHaunt}</span>{" "}
-            <span className="text-xs text-[#C9B8FF]">(-{reductionPct}%)</span>
+          <div className="font-mono-num mt-0.5 text-sm font-bold text-[#F2E9D8]">
+            Damp Risk {baselineHaunt} → <span className="text-[#94C79E]">{finalHaunt}</span>{" "}
+            <span className="text-xs text-[#C9BEA8]">(-{reductionPct}%)</span>
           </div>
         </div>
         <div className="text-right font-mono-num text-[11px]">
-          <div className="font-bold text-[#B7E38C]">{keptCount} KEEP</div>
-          <div className="text-[#C9B8FF]">£{totalSpendGBP.toLocaleString("en-GB")}</div>
+          <div className="font-bold text-[#94C79E]">{keptCount} Upgrades</div>
+          <div className="text-[#C9BEA8]">£{totalSpendGBP.toLocaleString("en-GB")}</div>
         </div>
       </div>
 
-      {/* Volumetric purification progress wave */}
-      <div className="relative mt-2.5 h-3 w-full overflow-hidden rounded-full border border-[#7B4DFF]/35 bg-[#160F29]">
+      {/* Progress meter */}
+      <div className="relative mt-2.5 h-2.5 w-full overflow-hidden rounded-full border border-[#F2E9D8]/20 bg-[#1B1328]">
         <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-[#7B4DFF] via-[#C9B8FF] to-[#7FA65A]"
+          className="h-full rounded-full bg-gradient-to-r from-[#D9641A] via-[#6D4EC2] to-[#4A7C59]"
           initial={reduce ? { width: `${reductionPct}%` } : { width: "0%" }}
           animate={{ width: `${Math.max(8, reductionPct)}%` }}
           transition={{ duration: reduce ? 0.01 : 0.7, ease: "easeOut" }}

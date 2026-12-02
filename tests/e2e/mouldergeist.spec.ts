@@ -26,15 +26,20 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(page.getByTestId("persona-card-tenant")).toBeVisible();
     await expect(page.getByTestId("persona-card-landlord")).toBeVisible();
     await expect(page.getByTestId("persona-card-council")).toBeVisible();
-    // Anti-slop guarantee: no AI slop badges or leftover generic eyebrow pills
+    // Anti-slop & zero-Dewey guarantee
     await expect(page.getByText("VOICE GUIDE READY")).toHaveCount(0);
     await expect(page.getByText("KIROWEEN 2026")).toHaveCount(0);
+    await expect(page.getByText(/Dewey/i)).toHaveCount(0);
 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1200);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "landing-hero.png"),
       fullPage: false,
+    });
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "landing-full-atlas.png"),
+      fullPage: true,
     });
 
     await page.getByTestId("landing-postcode-input").fill("M14 6PR");
@@ -97,8 +102,9 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.getByTestId("roam-move-north").click();
     await nearbyPromise;
 
-    // Multi-turn voice dock conversation test (real backend action + transcript log)
-    await page.getByTestId("voice-concierge-dock").getByText("Ask Dewey", { exact: true }).click();
+    // Multi-turn voice dock conversation test (real backend action + transcript log, zero Dewey)
+    await expect(page.getByText(/Dewey/i)).toHaveCount(0);
+    await page.getByTestId("voice-concierge-dock").getByText("Ask the Archivist", { exact: true }).click();
     const voiceInput = page.getByTestId("voice-text-input");
     await expect(voiceInput).toBeVisible();
     await voiceInput.fill("Drop temp to 16 degrees");
@@ -106,7 +112,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const transcript = page.getByTestId("voice-transcript");
     await expect(transcript).toBeVisible({ timeout: 15_000 });
     await expect(transcript).toContainText("You:");
-    await expect(transcript).toContainText("Dewey:");
+    await expect(transcript).toContainText("Archivist:");
 
     // Lower Home Warmth slider to 14°C -> Haunt Score stays >= baseline
     const scoreEl = page.getByTestId("drawer-haunt-score");

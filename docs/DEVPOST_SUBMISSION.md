@@ -9,8 +9,9 @@ Every winter, tenants across Britain who report black mould hear the same dismis
 
 ## What It Does
 - **Live UK Damp & Mould Radar:** Enter any UK postcode (`L15 3JA`, `L7 4JW`, `LS6 1AB`, `M14 6PR`, `E1 4AA`, or `EH1 1YZ`) to stitch Postcodes.io, live 72-hour Open-Meteo weather telemetry, and GOV.UK MHCLG Beta EPC certificates (deduplicated by latest `registrationDate` per UPRN).
-- **Real-Time Fuel-Poverty Simulator (<5 ms):** Dragging the indoor temperature slider down from `19 °C` to `14 °C` conserves indoor vapour pressure and recalculates VTT Mould Index (`0–6`), ISO 13788 corner surface temperature, and every pin colour on the MapLibre radar instantaneously client-side.
-- **Dewey, the Lantern Spirit Mascot:** Reflects each home's modelled state (`calm`, `warn`, `breach`) with accessible text equivalents.
+- **Real-Time 3D Kiro-Purple Extruded Radar (`OpenFreeMap Liberty` + `MapLibre GL JS`):** Renders genuine 3D extruded UK buildings (`pitch: 58°`, `bearing: -24°`), interactive camera `3D Tilt` / `Orbit` controls, and glowing hexagonal 3D `mould-3d-spires` (`16 m–92 m` extruded columns scaled by live Haunt Score) over frosted Kiro-purple glass panels.
+- **Real-Time Fuel-Poverty Simulator (<5 ms):** Dragging the indoor temperature slider down from `19 °C` to `14 °C` conserves indoor vapour pressure and recalculates VTT Mould Index (`0–6`), ISO 13788 corner surface temperature, and every 3D spire height/colour on the radar instantaneously client-side.
+- **Procedural Eye-Tracking Slimy Dewey Doodle (`DeweyDoodle.tsx`):** A custom SVG ghost-slime character inspired by tactile vector doodles that tracks the user's cursor with its eyes, blinks organically, drips slime beads across 5 severity bands (`Wisp`, `Damp`, `Bloom`, `Haunt`, `Infest`), and speaks non-blaming first-person physics inside the frosted Spectral Hygrometer dial.
 - **Karpathy Autoresearch Retrofit Ratchet (`Groq qwen/qwen3.8-27b`):** Runs 5 rapid `Propose → Deterministic VTT Evaluate → KEEP/DISCARD` iterations within the £10,000 MEES cap, refusing any LLM-invented numbers.
 - **Awaab's Law Phase 2 Working-Day Clock & Evidence Pack:** Computes exact England & Wales working-day deadlines (skipping 2026/2027 bank holidays) and exports a printable A4 / Markdown evidence pack.
 - **Persona Voice Briefings (`ElevenLabs eleven_flash_v2_5`):** Tailored spoken briefings for Tenant, Landlord, or Council roles with SHA-256 caching and Web Speech fallback.
@@ -32,7 +33,7 @@ To keep our Kiro usage genuine and auditable, we built a stdio MCP bridge (`kiro
 - **Kiro Crew Conductor + Worker (`chat-4-1796172383` → `chat-5-1796172463`)** built `vtt-engine.ts`, `awaab-clock.ts`, and `mees-2030.ts`.
 - **Kiro Crew Conductor (`chat-6-1796172678`)** built `autoresearch.ts`, `/api/autoresearch`, and 14 passing unit tests.
 - **Kiro Crew Conductor (`chat-7-1796173224`)** audited our React components against `.kiro/steering/legal-tone.md`, caught a truncated disclaimer in the Markdown export, and patched it.
-- **Antigravity** built the live API connectors, MapLibre Obsidian Telemetry UI, ElevenLabs route, Sharp mascot sprite slicer, Docker/Kubernetes scaling manifests, and Playwright E2E suite.
+- **Antigravity** built the live API connectors, 3D Kiro-purple MapLibre radar + extruded spires, frosted glass cockpit, procedural eye-tracking SVG `DeweyDoodle`, ElevenLabs route, Docker/Kubernetes scaling manifests, and Playwright E2E suite.
 
 ## Real Bug Caught by Property-Based Testing
 Our `fast-check` PBT suite (`src/lib/__tests__/physics.pbt.test.ts`, Property #4) tested dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load and surfaced a real counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` at `100%` *before* subtracting the cold-temperature `rhCrit` curve masked liquid condensation severity. Computing excess against `rawSurfaceRhPct` while clamping only the display value resolved the bug across all 120 property runs.

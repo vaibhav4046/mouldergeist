@@ -35,10 +35,10 @@ export default function RootLayout({
       lang="en-GB"
       className={`${fraunces.variable} ${atkinson.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen antialiased bg-[#110D16] text-[#F4EFE6] font-[family-name:var(--font-sans)]">
+      <body className="min-h-screen antialiased bg-[#0D0A14] text-[#F4EFE6] font-[family-name:var(--font-sans)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-[#EE7B24] focus:bg-[#191422] focus:px-4 focus:py-2 focus:text-[#F4EFE6]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-[#7B4DFF] focus:bg-[#181028] focus:px-4 focus:py-2 focus:text-[#F4EFE6]"
         >
           Skip to main content
         </a>

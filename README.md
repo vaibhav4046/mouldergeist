@@ -20,7 +20,7 @@ flowchart LR
   Postcodes -->|Outside England & Wales| Honesty["Regional Boundary Honesty Banner (Zero Fake EPCs)"]
   Weather --> VTT["Pure VTT + ISO 13788 Engine (<5ms client recalculation)"]
   EPC --> VTT
-  VTT --> UI["MapLibre Dark Radar + Dewey Mascot + Awaab Clock + 2030 MEES"]
+  VTT --> UI["3D Kiro-Purple MapLibre Radar + Procedural Dewey Doodle + Awaab Clock + 2030 MEES"]
   UI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (KEEP/DISCARD Ratchet)"]
   Auto --> VTT
   UI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]
@@ -62,7 +62,6 @@ flowchart LR
 npm install
 cp .env.example .env.local
 # Fill in EPC_API_KEY (Bearer token), GROQ_API_KEY, GROQ_MODEL=qwen/qwen3.8-27b, ELEVENLABS_API_KEY
-node scripts/slice-mascot.mjs
 npm test
 npm run build
 npm run start

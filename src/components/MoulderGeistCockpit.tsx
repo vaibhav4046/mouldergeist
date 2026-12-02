@@ -129,6 +129,11 @@ export function MoulderGeistCockpit() {
     return "calm";
   }, [liveProperties]);
 
+  const overallHauntScore: number = useMemo(() => {
+    if (liveProperties.length === 0) return 16;
+    return Math.max(...liveProperties.map((p) => p.vtt.hauntScore));
+  }, [liveProperties]);
+
   const selectedProperty = useMemo(() => {
     if (!selectedCert) return null;
     return (
@@ -205,7 +210,7 @@ export function MoulderGeistCockpit() {
   };
 
   return (
-    <div className="flex min-h-screen w-screen flex-col bg-[#110D16] text-[#F4EFE6] sm:h-screen sm:overflow-hidden">
+    <div className="flex min-h-screen w-screen flex-col bg-[#0D0A14] text-[#F4EFE6] sm:h-screen sm:overflow-hidden">
       <TelemetryHeader
         currentPostcode={fallbackPostcode.normalized}
         adminDistrict={fallbackPostcode.adminDistrict}
@@ -214,6 +219,7 @@ export function MoulderGeistCockpit() {
         weatherSource={fallbackWeather.dataSource}
         role={role}
         mascotState={overallMascotState}
+        hauntScore={overallHauntScore}
         loading={loading}
         onSearch={scanPostcode}
         onRoleChange={setRole}
@@ -228,7 +234,7 @@ export function MoulderGeistCockpit() {
             onSelectProperty={handleSelectProperty}
           />
 
-          {/* Single frosted Hygrothermal HUD */}
+          {/* Single frosted Kiro-purple Hygrothermal HUD */}
           <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
@@ -248,7 +254,7 @@ export function MoulderGeistCockpit() {
           {error && (
             <div
               role="alert"
-              className="absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#F27887]/50 bg-[#191422] px-4 py-2 text-xs text-[#F27887] shadow-xl"
+              className="kiro-glass absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#FF4D84]/60 px-4 py-2 text-xs text-[#FF8CB4] shadow-xl"
             >
               {error}
             </div>

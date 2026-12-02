@@ -27,9 +27,12 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    // Screenshot 1: Desktop radar (L15 3JA)
+    // Screenshot 1: Desktop 3D Kiro-purple radar (L15 3JA)
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute("data-map-ready", "true", {
+      timeout: 25_000,
+    });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(1500);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
       fullPage: false,
@@ -69,6 +72,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.getByTestId("hotspot-chip-EH11YZ").click();
     await expect(page.getByTestId("regional-boundary-banner")).toBeVisible({ timeout: 20_000 });
     expect(await page.getByTestId("property-pin-btn").count()).toBe(0);
+    await page.waitForTimeout(2200);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-scotland-boundary.png"),
@@ -89,8 +93,11 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute("data-map-ready", "true", {
+      timeout: 25_000,
+    });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(1500);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "mobile-radar.png"),
       fullPage: false,

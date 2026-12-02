@@ -2,22 +2,61 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
-  --night-plum: #110d16;
-  --crypt: #191422;
-  --inset: #14101c;
-  --rule: #2f263b;
+  --night: #0d0a14;
+  --crypt: #181028;
+  --inset: #130d20;
+  --kiro-purple: #7b4dff;
+  --lilac: #c9b8ff;
+  --pumpkin: #ff7a1a;
+  --moss: #7fa65a;
   --bone: #f4efe6;
-  --stone: #c8bfd6;
-  --pumpkin: #ee7b24;
-  --seaglass: #5fd1c4;
-  --amber: #f5b651;
-  --rose: #f27887;
+  --crimson: #ff4d84;
+  --rule: rgba(123, 77, 255, 0.32);
 }
 
 body {
-  background-color: var(--night-plum);
+  background-color: var(--night);
   color: var(--bone);
   font-feature-settings: "tnum" on;
+}
+
+.kiro-glass {
+  background: rgba(20, 14, 34, 0.72);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(123, 77, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(201, 184, 255, 0.14),
+    0 14px 34px rgba(5, 3, 12, 0.62);
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(20, 14, 34, 0.82) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(123, 77, 255, 0.4) !important;
+  box-shadow: 0 8px 24px rgba(5, 3, 12, 0.55) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(123, 77, 255, 0.28) !important;
+}
+
+.maplibregl-ctrl-icon {
+  filter: invert(0.88) sepia(0.22) hue-rotate(215deg) saturate(1.8);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background-color: rgba(13, 10, 20, 0.86) !important;
+  color: #c9b8ff !important;
+  border: 1px solid rgba(123, 77, 255, 0.35) !important;
+  border-radius: 999px !important;
+}
+
+.maplibregl-ctrl-attrib-inner,
+.maplibregl-ctrl-attrib a {
+  color: #c9b8ff !important;
 }
 
 .font-mono-num {
@@ -84,10 +123,6 @@ select:focus-visible {
 
 .animate-wave-bar {
   animation: wave-pulse 0.7s ease-in-out infinite;
-}
-
-.moulder-map .maplibregl-canvas {
-  filter: invert(0.91) hue-rotate(205deg) saturate(0.75) brightness(0.86) contrast(1.15);
 }
 
 @media (prefers-reduced-motion: reduce) {

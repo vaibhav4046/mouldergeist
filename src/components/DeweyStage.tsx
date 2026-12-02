@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { motionTokens } from "@/lib/motion-tokens";
 import type { MascotState } from "@/lib/types";
+import { DeweyDoodle, resolveDeweyBand, type DeweyStageBand } from "@/components/DeweyDoodle";
 
 interface DeweyStageProps {
   state: MascotState;
@@ -14,36 +14,38 @@ interface DeweyStageProps {
   wallDescription: string;
 }
 
-const STATE_CONFIG: Record<
-  MascotState,
+const BAND_UI: Record<
+  DeweyStageBand,
   {
-    src: string;
     label: string;
     accentHex: string;
     badgeBg: string;
-    alt: string;
   }
 > = {
-  calm: {
-    src: "/assets/mascot/calm.png",
-    label: "Calm · Low Mould Risk",
-    accentHex: "#5FD1C4",
-    badgeBg: "border-[#5FD1C4]/45 bg-[#5FD1C4]/10 text-[#5FD1C4]",
-    alt: "Dewey the MoulderGeist resting in a calm sea-glass lantern — low estimated mould risk",
+  Wisp: {
+    label: "Wisp · Low Mould Risk",
+    accentHex: "#7FA65A",
+    badgeBg: "border-[#7FA65A]/50 bg-[#7FA65A]/14 text-[#B7E38C]",
   },
-  warn: {
-    src: "/assets/mascot/warn.png",
-    label: "Condensation Watch",
-    accentHex: "#F5B651",
-    badgeBg: "border-[#F5B651]/45 bg-[#F5B651]/10 text-[#F5B651]",
-    alt: "Dewey the MoulderGeist in a misty amber lantern — moderate condensation risk",
+  Damp: {
+    label: "Damp · Mist Gathering",
+    accentHex: "#7B4DFF",
+    badgeBg: "border-[#7B4DFF]/55 bg-[#7B4DFF]/16 text-[#C9B8FF]",
   },
-  breach: {
-    src: "/assets/mascot/breach.png",
-    label: "High Condensation Risk",
-    accentHex: "#F27887",
-    badgeBg: "border-[#F27887]/50 bg-[#F27887]/12 text-[#F27887]",
-    alt: "Dewey the MoulderGeist in a damp-rose lantern — high condensation and mould risk",
+  Bloom: {
+    label: "Bloom · Condensation Watch",
+    accentHex: "#FF7A1A",
+    badgeBg: "border-[#FF7A1A]/55 bg-[#FF7A1A]/16 text-[#FFB273]",
+  },
+  Haunt: {
+    label: "Haunt · High Condensation Risk",
+    accentHex: "#FF4D84",
+    badgeBg: "border-[#FF4D84]/55 bg-[#FF4D84]/16 text-[#FF94B5]",
+  },
+  Infest: {
+    label: "Infest · Colony Alert",
+    accentHex: "#FF3B7F",
+    badgeBg: "border-[#FF3B7F]/65 bg-[#FF3B7F]/20 text-[#FF8CB4]",
   },
 };
 
@@ -63,12 +65,12 @@ function deweyQuote(
   wallDescription: string,
 ): string {
   if (state === "calm") {
-    return "Warm corners and dry air. I'm shrinking away.";
+    return "Warm corners and dry air. I'm shrinking into a harmless violet wisp.";
   }
   if (state === "warn") {
-    return `That corner is getting misty at ${surfaceTempC.toFixed(1)}°C. Warm it a notch and I'll pack up.`;
+    return `That corner is misty at ${surfaceTempC.toFixed(1)}°C. Warm it a notch and my slime fades.`;
   }
-  return `${indoorTempC.toFixed(1)}°C on ${shortenWall(wallDescription)} — condensation is pooling at ${Math.round(surfaceRhPct)}% RH. Help me leave.`;
+  return `${indoorTempC.toFixed(1)}°C on ${shortenWall(wallDescription)} — condensation pools at ${Math.round(surfaceRhPct)}% RH. Help exorcise this cold bridge.`;
 }
 
 export function DeweyStage({
@@ -80,8 +82,8 @@ export function DeweyStage({
   wallDescription,
 }: DeweyStageProps) {
   const reduce = useReducedMotion();
-  const [imgFailed, setImgFailed] = useState(false);
-  const cfg = STATE_CONFIG[state];
+  const band = resolveDeweyBand(hauntScore, state);
+  const cfg = BAND_UI[band];
 
   // Needle sweeps -70deg (0) to +70deg (100)
   const clampedScore = Math.min(100, Math.max(0, hauntScore));
@@ -95,9 +97,9 @@ export function DeweyStage({
     <div
       data-testid="mascot-avatar"
       data-mascot-state={state}
-      className="relative overflow-hidden rounded-xl border border-[#2F263B] bg-[#110D16] p-3"
+      className="kiro-glass relative overflow-hidden rounded-xl border border-[#7B4DFF]/35 p-3 shadow-[0_0_28px_rgba(123,77,255,0.14)]"
     >
-      {/* Top status strip inside chamber */}
+      {/* Top status strip inside Spectral Hygrometer Chamber */}
       <div className="relative z-10 flex items-center justify-between gap-2">
         <span
           className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${cfg.badgeBg}`}
@@ -108,24 +110,24 @@ export function DeweyStage({
           />
           {cfg.label}
         </span>
-        <span className="font-mono-num text-[11px] text-[#C8BFD6]">
+        <span className="font-mono-num text-[11px] text-[#C9B8FF]">
           Hygrometer {clampedScore}/100
         </span>
       </div>
 
-      {/* Victorian Brass Hygrometer Chamber */}
+      {/* Kiro-Purple Spectral Hygrometer Chamber */}
       <div className="relative mx-auto mt-1 flex h-44 w-full items-center justify-center">
-        {/* Engraved Brass Dial Arc + Spring Needle */}
+        {/* Engraved Spectral Dial Arc + Spring Needle */}
         <svg
           viewBox="0 0 260 155"
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full"
         >
-          {/* Outer brass dial arc */}
           <path
             d="M 42 126 A 92 92 0 1 1 218 126"
             fill="none"
-            stroke="#5C492C"
+            stroke="#5936A8"
+            strokeOpacity="0.65"
             strokeWidth="2"
             strokeDasharray="2 5"
           />
@@ -133,7 +135,7 @@ export function DeweyStage({
             d="M 52 122 A 82 82 0 1 1 208 122"
             fill="none"
             stroke={cfg.accentHex}
-            strokeOpacity="0.45"
+            strokeOpacity="0.55"
             strokeWidth="2.5"
           />
 
@@ -154,14 +156,14 @@ export function DeweyStage({
                 y1={y1}
                 x2={x2}
                 y2={y2}
-                stroke={idx >= 7 ? "#F27887" : "#C89B54"}
+                stroke={idx >= 7 ? "#FF4D84" : idx >= 4 ? "#FF7A1A" : "#C9B8FF"}
                 strokeWidth={idx % 5 === 0 ? "1.8" : "1"}
-                strokeOpacity="0.8"
+                strokeOpacity="0.82"
               />
             );
           })}
 
-          {/* Rotating brass needle */}
+          {/* Rotating spring needle */}
           <motion.g
             animate={{ rotate: needleAngle }}
             transition={
@@ -176,18 +178,18 @@ export function DeweyStage({
               y1="104"
               x2="130"
               y2="20"
-              stroke="#EE7B24"
-              strokeWidth="2"
+              stroke="#FF7A1A"
+              strokeWidth="2.2"
               strokeLinecap="round"
             />
-            <circle cx="130" cy="104" r="4.5" fill="#C89B54" stroke="#110D16" strokeWidth="1.5" />
+            <circle cx="130" cy="104" r="4.5" fill="#C9B8FF" stroke="#0D0A14" strokeWidth="1.5" />
           </motion.g>
         </svg>
 
-        {/* Dewey Lantern Character (blended into chamber via radial mask) */}
+        {/* Procedural Eye-Tracking Slimy Dewey Doodle */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={state}
+            key={band}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scaleY: 0.84, scaleX: 1.12, y: 6 }}
             animate={
               reduce
@@ -207,38 +209,14 @@ export function DeweyStage({
                 ? { duration: 0.45, repeat: Infinity, repeatDelay: 2.2 }
                 : motionTokens.easing.spring
             }
-            className={`relative z-10 h-36 w-36 ${!reduce && !shivering ? "animate-dewey-mist" : ""}`}
+            className="relative z-10 h-36 w-36"
           >
-            {!imgFailed ? (
-              <img
-                src={cfg.src}
-                alt={cfg.alt}
-                onError={() => setImgFailed(true)}
-                style={{
-                  maskImage: "radial-gradient(circle at center, black 46%, transparent 74%)",
-                  WebkitMaskImage: "radial-gradient(circle at center, black 46%, transparent 74%)",
-                }}
-                className="h-full w-full object-contain select-none"
-              />
-            ) : (
-              <svg viewBox="0 0 64 64" role="img" aria-label={cfg.alt} className="h-full w-full p-3">
-                <rect
-                  x="18"
-                  y="10"
-                  width="28"
-                  height="44"
-                  rx="8"
-                  fill="#191422"
-                  stroke={cfg.accentHex}
-                  strokeWidth="2"
-                />
-                <path
-                  d="M32 20c-6 0-10 5-10 11 0 5 3 8 2 13 3-2 5-1 8-1s5-1 8 1c-1-5 2-8 2-13 0-6-4-11-10-11z"
-                  fill={cfg.accentHex}
-                  opacity="0.9"
-                />
-              </svg>
-            )}
+            <DeweyDoodle
+              state={state}
+              hauntScore={hauntScore}
+              surfaceRhPct={surfaceRhPct}
+              className="h-full w-full"
+            />
           </motion.div>
         </AnimatePresence>
 
@@ -246,14 +224,14 @@ export function DeweyStage({
         {showDroplets && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             {[
-              { left: "38%", delay: "0s" },
-              { left: "58%", delay: "0.9s" },
-              { left: "48%", delay: "1.7s" },
+              { left: "36%", delay: "0s" },
+              { left: "60%", delay: "0.9s" },
+              { left: "49%", delay: "1.7s" },
             ].map((drop, i) => (
               <span
                 key={i}
-                style={{ left: drop.left, top: "24%", animationDelay: drop.delay }}
-                className="animate-droplet absolute h-2 w-1 rounded-full bg-[#F4EFE6]/55"
+                style={{ left: drop.left, top: "22%", animationDelay: drop.delay }}
+                className="animate-droplet absolute h-2 w-1 rounded-full bg-[#C9B8FF]/65"
               />
             ))}
           </div>
@@ -261,9 +239,9 @@ export function DeweyStage({
       </div>
 
       {/* Dewey First-Person Voice */}
-      <p className="relative z-10 mt-1 rounded-lg border border-[#2F263B] bg-[#14101C] px-3 py-2 text-xs leading-relaxed text-[#F4EFE6]">
+      <p className="relative z-10 mt-1 rounded-lg border border-[#7B4DFF]/30 bg-[#0D0A14]/75 px-3 py-2 text-xs leading-relaxed text-[#F4EFE6]">
         <span className="font-semibold" style={{ color: cfg.accentHex }}>
-          Dewey:
+          Dewey ({band}):
         </span>{" "}
         &ldquo;{quote}&rdquo;
       </p>

@@ -12,34 +12,34 @@ export function RegionalBoundaryBanner({ postcode, weather }: RegionalBoundaryBa
     <div
       role="status"
       data-testid="regional-boundary-banner"
-      className="z-20 mx-auto max-w-xl rounded-2xl border border-[#EE7B24]/60 bg-[#191422] p-5 shadow-2xl"
+      className="kiro-glass z-20 mx-auto max-w-xl rounded-2xl border border-[#FF7A1A]/65 p-5 shadow-[0_0_32px_rgba(123,77,255,0.28)]"
     >
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-base font-bold text-[#F4EFE6]">
             Regional Boundary Honesty Notice — {postcode.normalized} ({postcode.country})
           </h2>
-          <span className="rounded border border-[#F5B651]/50 bg-[#110D16] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#F5B651] uppercase">
+          <span className="rounded border border-[#FF7A1A]/60 bg-[#0D0A14]/80 px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#FFB273] uppercase">
             Zero Fabricated EPCs
           </span>
         </div>
-        <p className="text-xs leading-relaxed text-[#C8BFD6]">
+        <p className="text-xs leading-relaxed text-[#C9B8FF]">
           The MHCLG Open Data EPC register integrated here covers{" "}
           <strong className="text-[#F4EFE6]">England and Wales only</strong>. Because{" "}
-          <span className="font-mono-num text-[#F5B651]">{postcode.normalized}</span> resolves to{" "}
+          <span className="font-mono-num text-[#FFB273]">{postcode.normalized}</span> resolves to{" "}
           <strong className="text-[#F4EFE6]">{postcode.country}</strong> ({postcode.adminDistrict}),
           MoulderGeist displays zero domestic EPC records rather than substituting synthetic data.
           {postcode.country === "Scotland"
             ? " Scottish properties are published separately by the Scottish EPC Register."
             : ""}
         </p>
-        <div className="rounded-lg border border-[#2F263B] bg-[#14101C] px-3 py-2 text-xs text-[#C8BFD6]">
+        <div className="rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/75 px-3 py-2 text-xs text-[#C9B8FF]">
           Live Open-Meteo outdoor telemetry at {postcode.normalized}:{" "}
-          <strong className="font-mono-num text-[#5FD1C4]">
+          <strong className="font-mono-num text-[#A3E635]">
             {weather.current.tempC.toFixed(1)}°C
           </strong>{" "}
           · RH{" "}
-          <strong className="font-mono-num text-[#F5B651]">
+          <strong className="font-mono-num text-[#FF7A1A]">
             {Math.round(weather.current.rhPct)}%
           </strong>{" "}
           · Dew Point{" "}

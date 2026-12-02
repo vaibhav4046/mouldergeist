@@ -1,62 +1,58 @@
-# How Kiro was used — template
-
-Fill this in as you build, not at the end. Replace every `[…]` with what happened. Delete any section you did not do; a missing section is better than an invented one.
+# How Kiro Was Used — MoulderGeist (Kiroween 2026)
 
 ## Summary
 
-MOULDERGEIST was built spec-first. [N] specs, [N] steering files, [N] hooks, [N] custom agents and [N] property-based tests live in `/.kiro` and `tests/`. Kiro surfaces used: [IDE / CLI / Web / Crew]. Other tools: Claude Code for [what], disclosed here for honesty.
+MoulderGeist was built spec-first using **4 specs** (`mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`), **6 steering files**, **3 agent hooks**, **3 custom agent personas**, **8 `fast-check` property-based tests**, **14 autoresearch unit tests**, and **3 Playwright E2E/visual verification tests** across `.kiro/`, `src/lib/__tests__/`, and `tests/`. Kiro surfaces used: **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** orchestrated live over a custom stdio MCP bridge (`kirocrew` → `kiro_run_task(mode="conductor")`) from **Antigravity** (used for live WebGL 3D map UI, Open-Meteo/MHCLG/ElevenLabs connectors, Docker/Kubernetes manifests, and Playwright visual QA — disclosed openly for full honesty).
 
 ## Kiro IDE, CLI, Web, Crew
 
 | Surface | Used for | What was different |
 |---------|----------|--------------------|
-| IDE | [spec authoring, UI work] | […] |
-| CLI | [headless test runs, backend for Crew sessions] | […] |
-| Web | [one cloud task on the repo, if tried] | […] |
-| Crew | [bots: names and standing goals] | [token use, where it helped, where it got in the way] |
+| Crew (`kiro_run_task`) | PR 2 `.kiro/` spec & steering refinement, PR 4 physics & statutory clock (`vtt-engine.ts`, `awaab-clock.ts`, `mees-2030.ts`), PR 5 Karpathy Autoresearch ratchet (`autoresearch.ts`, `/api/autoresearch`, 14 tests), PR 9 `legal-tone.md` compliance audit | Conductor automatically delegated parallel worker sub-agents (`chat-4` → `chat-5`) and produced auditable `.jsonl` session transcripts (`docs/kiro-proof/kiro-crew-sessions.md`) rather than ad-hoc chat edits |
+| Antigravity (paired via MCP) | Live API connectors, 3D Kiro-purple OpenFreeMap Liberty map + extruded spires, procedural eye-tracking SVG `DeweyDoodle`, ElevenLabs TTS route, Docker/K8s, Playwright visual checks | Antigravity kept `.kiro/` constraints in sync with real-time browser rendering and verified every screenshot pixels-first |
 
 ## Spec-driven development
 
-- Structure: three specs — `mould-engine`, `haunted-map`, `exorcism-pack` — each with requirements (EARS), design and tasks.
-- Seed drafts were written before opening Kiro; Kiro then [refined requirements / generated design / generated tasks]. Link the commit that shows the diff: […].
-- A place the spec stopped a bug: […].
-- Compared with vibe coding: the [landing section] was vibe-coded on purpose. What went differently: […].
+- Structure: four specs in `.kiro/specs/` — `mouldergeist` (end-to-end radar + MCP cockpit), `mould-engine` (VTT + ISO 13788 physics), `haunted-map` (3D geospatial radar + regional boundary honesty), and `exorcism-pack` (Awaab's Law clock, 2030 MEES cap, Evidence Pack) — each with `requirements.md` (EARS notation), `design.md`, and `tasks.md`.
+- Seed drafts in `/.kiro` were refined by Kiro Crew (`d42722f`) to ground 2026 England & Wales statutes (Awaab's Law Phase 2 effective 30 Nov 2026; 2030 EPC-C £10,000 cap).
+- **A place the spec & PBT stopped a bug:** During PR 4 (`src/lib/__tests__/physics.pbt.test.ts`, Property #4), `fast-check` tested lowering indoor air temperature from `20 °C` to `14 °C` at constant vapour pressure and returned a concrete counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` to `100%` *before* subtracting `rhCrit` masked liquid condensation intensity; computing excess against `rawSurfaceRhPct` and clamping only the display output fixed the physics across all 120 property runs (`04ee8c7`).
 
 ## Steering
 
-- Files: `product.md`, `tech.md`, `structure.md`, `science.md`, `legal-tone.md`, `design.md`.
-- The one that mattered most: `science.md`. Before it, Kiro [did what]; after, [did what]. Evidence: […].
+- Files in `.kiro/steering/`: `product.md`, `tech.md`, `structure.md`, `science.md`, `legal-tone.md`, `design.md`.
+- **The ones that mattered most:** `science.md` and `legal-tone.md`. `science.md` locked in ISO 13788 `f_Rsi` internal corner factor (`0.75`), Magnus vapour pressure calibration, and Ojanen VTT critical humidity curves before implementation. `legal-tone.md` caught a truncated disclaimer inside the Markdown Evidence Pack download during Kiro Crew's PR 9 audit (`chat-7-1796173224`), alongside automated CI scanning in `scripts/wording-check.mjs` so no banned blame/diagnostic terms (`proves`, `detects`, `diagnoses`, `guaranteed`, `100% accurate`, `your fault`) ever appear in UI components.
 
 ## Agent hooks
 
 | Hook | Trigger | What it does | Did it earn its keep? |
 |------|---------|--------------|-----------------------|
-| engine-tests-on-save | PostFileSave on `src/engine/**` | Runs unit and property tests | […] |
-| cite-your-constants | PostFileSave on `src/engine/**` | Agent checks each new number has a source comment | […] |
-| kiro-folder-guard | Stop | Fails if `.kiro` is ignored or LICENSE is missing | […] |
+| `engine-quality.json` | `.kiro/hooks/` test quality gate | Validates physics/engine unit + PBT suites | Yes — paired with `npm test` after every physics change |
+| `repo-guards.json` | `.kiro/hooks/` repository guard | Verifies `/.kiro` is tracked, `LICENSE` exists, and no `.env*` secrets are staged | Yes — mirrored by `scripts/repo-guard.mjs` before every git commit |
+| `verify-physics-and-guard.json` | Save on `src/lib/**/*.ts` | Runs `npx tsc --noEmit && npm test && node scripts/repo-guard.mjs` | Yes — caught type/invariant drift immediately when iterating on `vtt-engine.ts` and `autoresearch.ts` |
 
 ## Property-based testing
 
-- Requirements with PBT enabled: [list IDs].
-- Properties: index stays in 0–6; no growth below the critical curve; higher humidity never slows growth; parity with the reference; zero excess when indoor equals outdoor; input order does not matter.
-- A counter-example it found: [the shrunk input, the bug, the fix, the commit]. If it found none, say so.
+- Engine invariants enforced via `fast-check` (`src/lib/__tests__/physics.pbt.test.ts`, 8 properties × 100–120 runs each):
+  - `vttIndex` strictly bounded in `[0, 6]` and finite
+  - zero mould growth below critical surface relative humidity (`rhCrit`)
+  - higher indoor RH never lowers `vttIndex` or `hauntScore`
+  - lowering indoor temperature at constant vapour pressure never reduces `hauntScore` (found real clamping bug described above)
+  - higher wall insulation (`lower U-value`) lowers or preserves condensation risk
+  - Awaab's Law 10 working-day deadline strictly skips weekends and England & Wales bank holidays
+  - `assessMees2030` enforces the 1 Oct 2030 EPC-C threshold (`>= 69`) and £10,000 effective cap (`min(10000, 10% property value)`).
 
 ## Custom agents
 
 | Agent | Role | Where used | Effect |
 |-------|------|------------|--------|
-| Building Physicist | Reviews engine changes against `science.md` | […] | […] |
-| Housing Caseworker | Reviews report wording | […] | […] |
-| Ghost Director | UI and motion | […] | […] |
+| `building-physicist.md` | Reviews VTT & ISO 13788 changes against `science.md` | Physics & PBT verification | Prevented unit/clamping mistakes in corner surface RH |
+| `housing-caseworker.md` | Reviews resident/landlord/council wording against `legal-tone.md` | PR 9 UI & export audit (`chat-7-1796173224`) | Restored full statutory non-diagnostic banner inside downloadable `.md` pack |
+| `ghost-director.md` | Governs motion budget, `DeweyDoodle`, and 3D radar presentation | Procedural SVG character + Kiro-purple frosted glass 3D UI | Guided transition from static PNGs to live eye-tracking SVG doodle & 3D spires |
 
 ## MCP
 
-Servers used: [browser/Playwright for visual checks, GitHub, fetch]. What they enabled that would have been hard otherwise: […].
-
-## Kiro powers
-
-Powers installed: […]. What changed in the output: […]. Third-party tooling reached through them: […].
+- Custom stdio MCP server `kirocrew` (`kiro_run_task`, `kiro_status`, `kiro_models`, `kiro_chat_list`) bridging Antigravity directly into **Kiro Crew (`v0.14.0`)**, plus Playwright MCP/runner for headless Chromium 3D WebGL screenshot auditing. Without `kirocrew`, Kiro Crew conductor/worker runs could not have been orchestrated programmatically as reproducible build stages with saved `.jsonl` transcripts (`docs/kiro-proof/kiro-crew-sessions.md`).
 
 ## What I would do differently
 
-[…]
+- Wire automated Visual + 3D WebGL tile assertions into Playwright from PR 1 so dark basemap inversion bugs (and external CDN rate limits) are caught on day one rather than mid-sprint, and replace static character sprites with cursor-reactive procedural SVG earlier so character expressiveness scales natively with live telemetry.

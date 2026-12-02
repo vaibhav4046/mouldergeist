@@ -104,6 +104,31 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       fullPage: false,
     });
 
+    // Geometric non-overlap assertions on 1440x900 (Voice Dock vs Left HUD & Right Scale Bar)
+    const hudBox = await page
+      .locator('section[aria-label="Outside weather, UK open context, and home warmth simulator"]')
+      .boundingBox();
+    const dockBox = await page.getByTestId("voice-concierge-dock").boundingBox();
+    const scaleBox = await page.locator(".maplibregl-ctrl-scale").boundingBox();
+    expect(hudBox).not.toBeNull();
+    expect(dockBox).not.toBeNull();
+    if (hudBox && dockBox) {
+      expect(dockBox.x).toBeGreaterThanOrEqual(hudBox.x + hudBox.width - 2);
+    }
+    if (dockBox && scaleBox) {
+      expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(scaleBox.x + 2);
+    }
+
+    // Check Rights & Letter tab renders cleanly with Awaab's Law deadlines & printable actions
+    await page.getByTestId("tab-legal").click();
+    await expect(drawer.getByText("Awaab's Law Repair Deadlines (England)")).toBeVisible();
+    await page.waitForTimeout(350);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-legal.png"),
+      fullPage: false,
+    });
+    await page.getByTestId("tab-physics").click();
+
     // Test Gothic Dusk satellite toggle & screenshot
     await page.getByTestId("sat-style-toggle").click();
     await page.waitForTimeout(800);
@@ -206,6 +231,66 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       path: path.join(SCREENSHOT_DIR, "mobile-radar.png"),
       fullPage: false,
     });
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("laptop 1280x720: zero HUD overlap, clean GuidedTour modal, and clean custom scrollbars", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/radar?skipTour=1");
+
+    await expect(page.getByTestId("radar-map-container")).toBeVisible();
+    await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute(
+      "data-map-ready",
+      "true",
+      { timeout: 25_000 },
+    );
+    await page.waitForTimeout(2000);
+
+    // Check zero horizontal overflow + zero vertical overlap between Homes Index & Left HUD + zero horizontal overlap between Left HUD, Voice Dock, and Scale
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(1282);
+
+    const listBox = await page.locator('aside[aria-label="Scanned properties"]').boundingBox();
+    const hudBox = await page
+      .locator('section[aria-label="Outside weather, UK open context, and home warmth simulator"]')
+      .boundingBox();
+    const dockBox = await page.getByTestId("voice-concierge-dock").boundingBox();
+    const scaleBox = await page.locator(".maplibregl-ctrl-scale").boundingBox();
+
+    if (listBox && hudBox) {
+      expect(listBox.y + listBox.height).toBeLessThanOrEqual(hudBox.y + 4);
+    }
+    if (hudBox && dockBox) {
+      expect(dockBox.x).toBeGreaterThanOrEqual(hudBox.x + hudBox.width - 2);
+    }
+    if (dockBox && scaleBox) {
+      expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(scaleBox.x + 2);
+    }
+
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "laptop-1280x720.png"),
+      fullPage: false,
+    });
+
+    // Open GuidedTour modal via Guide button and verify clean rendering
+    await page.getByRole("button", { name: "Guide" }).click();
+    await expect(page.getByTestId("guided-tour-modal")).toBeVisible();
+    await page.waitForTimeout(300);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-guided-tour.png"),
+      fullPage: false,
+    });
+    await page.getByTestId("skip-tour-btn").click();
+    await expect(page.getByTestId("guided-tour-modal")).toHaveCount(0);
 
     expect(pageErrors).toEqual([]);
   });

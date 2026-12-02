@@ -379,7 +379,7 @@ export function MoulderGeistCockpit({
   };
 
   return (
-    <div className="flex min-h-screen w-screen flex-col bg-[#0D0A14] text-[#F4EFE6] sm:h-screen sm:overflow-hidden">
+    <div className="flex min-h-screen w-screen flex-col bg-[#120D1A] text-[#F2E9D8] sm:h-screen sm:overflow-hidden">
       <TelemetryHeader
         currentPostcode={fallbackPostcode.normalized}
         adminDistrict={fallbackPostcode.adminDistrict}
@@ -414,9 +414,9 @@ export function MoulderGeistCockpit({
             <button
               type="button"
               onClick={() => setSelectedCert(liveProperties[0].property.certificateNumber)}
-              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border-[#7B4DFF]/60 px-3.5 py-1.5 text-xs font-bold text-[#F4EFE6] hover:border-[#FF7A1A] sm:top-14 sm:bottom-auto"
+              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-lg border-[#F2E9D8]/28 px-3.5 py-1.5 text-xs font-bold text-[#F2E9D8] hover:border-[#D9641A] sm:top-14 sm:bottom-auto"
             >
-              <PanelRightOpen className="h-3.5 w-3.5 text-[#FF7A1A]" />
+              <PanelRightOpen className="h-3.5 w-3.5 text-[#E87A2E]" />
               Inspect Selected Home
             </button>
           )}
@@ -432,6 +432,18 @@ export function MoulderGeistCockpit({
             />
           </div>
 
+          {/* Floating Archivist Voice Dock anchored cleanly inside the map column */}
+          <VoiceConciergeDock
+            role={role}
+            currentPostcode={fallbackPostcode.normalized}
+            indoorTempC={assumptions.indoorTempC}
+            indoorRhPct={assumptions.indoorRhPct}
+            mascotState={overallMascotState}
+            hauntScore={overallHauntScore}
+            selectedProperty={selectedProperty}
+            onAction={handleVoiceAction}
+          />
+
           {/* Regional Boundary Honesty Banner (Scotland / Northern Ireland) */}
           {radar && !radar.postcode.isEnglandOrWales && (
             <div className="absolute inset-x-4 top-6 z-20 flex justify-center">
@@ -442,7 +454,7 @@ export function MoulderGeistCockpit({
           {error && (
             <div
               role="alert"
-              className="kiro-glass absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#FF4D84]/60 px-4 py-2 text-xs text-[#FF8CB4] shadow-xl"
+              className="kiro-glass absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#B83B56]/65 px-4 py-2 text-xs text-[#F08CA2] shadow-xl"
             >
               {error}
             </div>
@@ -463,17 +475,6 @@ export function MoulderGeistCockpit({
           </div>
         )}
       </main>
-
-      <VoiceConciergeDock
-        role={role}
-        currentPostcode={fallbackPostcode.normalized}
-        indoorTempC={assumptions.indoorTempC}
-        indoorRhPct={assumptions.indoorRhPct}
-        mascotState={overallMascotState}
-        hauntScore={overallHauntScore}
-        selectedProperty={selectedProperty}
-        onAction={handleVoiceAction}
-      />
 
       <GuidedTour
         open={tourOpen}

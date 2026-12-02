@@ -84,7 +84,7 @@ export function TelemetryHeader({
     weatherSource === "live-open-meteo" ? "Live Weather" : "Weather Cached";
 
   return (
-    <header className="kiro-glass no-print z-20 border-x-0 border-t-0 border-b border-[#D8C8B0]/25 px-4 py-2.5">
+    <header className="kiro-glass no-print z-20 border-x-0 border-t-0 border-b border-[#F2E9D8]/20 px-4 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Bespoke Brand Bookplate + Clean Provenance Line */}
         <div className="flex items-center gap-3">
@@ -98,7 +98,7 @@ export function TelemetryHeader({
           <div>
             <Link
               href="/"
-              className="font-display text-lg font-bold tracking-tight text-[#F4EBDC] hover:text-[#FFB35C]"
+              className="font-display text-lg font-bold tracking-tight text-[#F2E9D8] hover:text-[#FFB37A]"
             >
               MoulderGeist
             </Link>
@@ -117,13 +117,13 @@ export function TelemetryHeader({
             placeholder="Enter UK Postcode (e.g. L15 3JA)"
             aria-label="UK postcode search"
             data-testid="postcode-input"
-            className="font-mono-num w-44 rounded-lg border border-[#D8C8B0]/28 bg-[#0F0B16]/85 px-3 py-1.5 text-xs text-[#F4EBDC] placeholder:text-[#C9BEA8]/50 focus:border-[#E86F1F] sm:w-56"
+            className="font-mono-num w-44 rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/90 px-3 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/50 focus:border-[#D9641A] sm:w-56"
           />
           <button
             type="submit"
             disabled={loading}
             data-testid="postcode-submit"
-            className="rounded-lg bg-[#E86F1F] px-3.5 py-1.5 text-xs font-bold text-[#0F0B16] transition hover:brightness-110 disabled:opacity-50"
+            className="rounded-lg bg-[#D9641A] px-3.5 py-1.5 text-xs font-bold text-[#120D1A] transition hover:bg-[#E87A2E] disabled:opacity-50"
           >
             {loading ? "Loading..." : "Explore"}
           </button>
@@ -134,7 +134,7 @@ export function TelemetryHeader({
           <div
             role="group"
             aria-label="Choose your perspective"
-            className="flex items-center rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/80 p-0.5"
+            className="flex items-center rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/85 p-0.5"
           >
             {(["tenant", "landlord", "council"] as PersonaRole[]).map((r) => (
               <button
@@ -144,8 +144,8 @@ export function TelemetryHeader({
                 data-testid={`role-${r}`}
                 className={`rounded-md px-2.5 py-1 text-xs font-bold transition ${
                   role === r
-                    ? "bg-[#7E5BEF] text-[#F4EBDC]"
-                    : "text-[#C9BEA8] hover:text-[#F4EBDC]"
+                    ? "bg-[#6D4EC2] text-[#F2E9D8]"
+                    : "text-[#C9BEA8] hover:text-[#F2E9D8]"
                 }`}
               >
                 {ROLE_LABELS[r]}
@@ -156,7 +156,7 @@ export function TelemetryHeader({
           <button
             type="button"
             onClick={onOpenTour}
-            className="hidden items-center gap-1 rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/80 px-2.5 py-1 text-xs font-semibold text-[#C9BEA8] hover:border-[#E86F1F] hover:text-[#F4EBDC] sm:inline-flex"
+            className="hidden items-center gap-1 rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/85 px-2.5 py-1 text-xs font-semibold text-[#C9BEA8] hover:border-[#D9641A] hover:text-[#F2E9D8] sm:inline-flex"
           >
             <BookOpenText size={14} weight="duotone" />
             Guide
@@ -165,7 +165,7 @@ export function TelemetryHeader({
           <Link
             href="/"
             aria-label="Story home page"
-            className="hidden rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/80 p-1.5 text-[#C9BEA8] hover:border-[#E86F1F] hover:text-[#F4EBDC] sm:inline-flex"
+            className="hidden rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/85 p-1.5 text-[#C9BEA8] hover:border-[#D9641A] hover:text-[#F2E9D8] sm:inline-flex"
           >
             <HouseLine size={15} weight="duotone" />
           </Link>

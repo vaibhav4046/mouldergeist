@@ -26,8 +26,8 @@ const TOUR_STEPS = [
     icon: UsersThree,
   },
   {
-    title: "Walk Real British Streets in 3D",
-    body: "Each terraced home is built live from public GOV.UK energy certificates, weather, river alerts, and grid telemetry. Click any home or press 'Explore Next Street' to stream neighbouring roads.",
+    title: "Explore Real UK Satellite Streets",
+    body: "Every street pin is pulled live from public GOV.UK energy certificates, weather, river alerts, and grid telemetry over real aerial imagery. Pan across roads or tap 'Explore Next Street' to stream neighbouring homes.",
     icon: Compass,
   },
   {

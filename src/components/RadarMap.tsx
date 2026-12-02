@@ -801,7 +801,7 @@ export function RadarMap({
           </button>
 
           {showList && (
-            <div className="mt-2 max-h-52 space-y-1 overflow-y-auto pr-0.5">
+            <div className="mt-2 max-h-36 space-y-1 overflow-y-auto pr-0.5 xl:max-h-52">
               {properties.map((item) => {
                 const active = selectedCert === item.property.certificateNumber;
                 const color = riskColor(item.vtt.hauntScore);

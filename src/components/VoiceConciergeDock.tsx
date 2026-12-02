@@ -13,7 +13,7 @@ import {
   SpeakerSlash,
   StopCircle,
 } from "@phosphor-icons/react";
-import { DeweyDoodle } from "@/components/DeweyDoodle";
+import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import {
   createMicMonitor,
   isLikelySelfEcho,
@@ -98,7 +98,7 @@ export function VoiceConciergeDock({
   const [muted, setMuted] = useState(false);
   const [interimText, setInterimText] = useState("");
   const [replyText, setReplyText] = useState(
-    "Ask Dewey about cold walls, jump cities, or tap Live Call.",
+    "Ask about cold walls, jump UK cities, or start a live call.",
   );
   const [messages, setMessages] = useState<ChatTurn[]>([]);
 
@@ -642,38 +642,38 @@ export function VoiceConciergeDock({
       data-testid="voice-concierge-dock"
       className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-2xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:fixed sm:bottom-11 sm:left-1/2 sm:right-auto sm:mx-0 sm:mb-0 sm:w-[25rem] sm:-translate-x-1/2"
     >
-      {/* Bookish compact header bar with lip-syncing Dewey, Stop trigger, Live Call, and Mic */}
+      {/* Bookish compact bar with engraved Archivist portrait, Stop trigger, Live Call, and Mic */}
       <div className="flex items-center justify-between gap-2 p-2.5">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
-          <div className="h-11 w-11 shrink-0 rounded-xl border border-[#D8C8B0]/30 bg-[#0F0B16]/90 p-0.5">
-            <DeweyDoodle
-              state={mascotState}
-              hauntScore={hauntScore}
-              speaking={speaking}
-              speechLevel={speechLevel}
-              className="h-full w-full"
-            />
-          </div>
+          <ArchivistPortrait
+            variant="creature"
+            compact
+            state={mascotState}
+            hauntScore={hauntScore}
+            speaking={speaking}
+            speechLevel={speechLevel}
+            className="h-11 w-11 shrink-0"
+          />
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F4EBDC]">
-              <span>Ask Dewey</span>
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#F2E9D8]">
+              <span className="font-display">Ask the Archivist</span>
               {duplexActive && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#7EB66A]/20 px-1.5 py-0.5 text-[9px] text-[#B8E6A6]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#4A7C59]/25 px-1.5 py-0.5 text-[9px] text-[#CBEBC0]">
                   <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#7EB66A]" />
                   Live Call
                 </span>
               )}
               {speaking && (
-                <span className="rounded-full bg-[#E86F1F]/25 px-1.5 py-0.5 text-[9px] text-[#FFB35C]">
+                <span className="rounded-full bg-[#D9641A]/25 px-1.5 py-0.5 text-[9px] text-[#FFB37A]">
                   Speaking
                 </span>
               )}
               {listening && !speaking && (
-                <span className="rounded-full bg-[#7E5BEF]/25 px-1.5 py-0.5 text-[9px] text-[#D3C6EE]">
+                <span className="rounded-full bg-[#6D4EC2]/25 px-1.5 py-0.5 text-[9px] text-[#BFB0E8]">
                   Listening
                 </span>
               )}
@@ -694,8 +694,8 @@ export function VoiceConciergeDock({
             type="button"
             onClick={() => hardStopAudio("Stopped speaking.")}
             data-testid="voice-stop-btn"
-            aria-label="Stop Dewey speaking immediately"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#E05275]/60 bg-[#E05275]/20 px-2.5 py-2 text-[11px] font-bold text-[#FFD5DF] hover:bg-[#E05275]/35"
+            aria-label="Stop Archivist speaking immediately"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#F08CA2]/60 bg-[#B83B56]/25 px-2.5 py-2 text-[11px] font-bold text-[#FFE0E8] hover:bg-[#B83B56]/40"
           >
             <StopCircle size={15} weight="fill" />
             <span>Stop</span>
@@ -706,11 +706,11 @@ export function VoiceConciergeDock({
           type="button"
           onClick={() => void toggleDuplexCall()}
           data-testid="voice-duplex-btn"
-          aria-label={duplexActive ? "End live voice call" : "Start live full-duplex call with Dewey"}
+          aria-label={duplexActive ? "End live voice call" : "Start live full-duplex call with the Archivist"}
           className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
             duplexActive
-              ? "bg-[#E05275] text-[#F4EBDC]"
-              : "border border-[#E86F1F]/55 bg-[#E86F1F]/18 text-[#FFD8B0] hover:bg-[#E86F1F]/30"
+              ? "bg-[#B83B56] text-[#F2E9D8]"
+              : "border border-[#D9641A]/55 bg-[#D9641A]/20 text-[#FFD8B0] hover:bg-[#D9641A]/32"
           }`}
         >
           {duplexActive ? (
@@ -725,11 +725,11 @@ export function VoiceConciergeDock({
           type="button"
           onClick={() => void toggleMic()}
           data-testid="voice-mic-btn"
-          aria-label={listening ? "Stop listening" : "Talk to Dewey by voice"}
+          aria-label={listening ? "Stop listening" : "Talk to the Archivist by voice"}
           className={`rounded-xl p-2 transition ${
             listening && !duplexActive
-              ? "bg-[#E05275] text-[#F4EBDC]"
-              : "bg-[#7E5BEF] text-[#F4EBDC] hover:bg-[#8E6EF5]"
+              ? "bg-[#B83B56] text-[#F2E9D8]"
+              : "bg-[#6D4EC2] text-[#F2E9D8] hover:bg-[#7E5BEF]"
           }`}
         >
           {listening && !duplexActive ? (
@@ -741,9 +741,9 @@ export function VoiceConciergeDock({
       </div>
 
       {expanded && (
-        <div className="space-y-2.5 border-t border-[#D8C8B0]/18 p-3">
+        <div className="space-y-2.5 border-t border-[#F2E9D8]/16 p-3">
           {/* Status bar + hard mute/stop control */}
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#D8C8B0]/20 bg-[#0F0B16]/80 px-2.5 py-2 text-xs text-[#F4EBDC]">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 px-2.5 py-2 text-xs text-[#F2E9D8]">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {duplexActive && (
                 <div className="flex items-end gap-0.5" aria-hidden="true">
@@ -753,7 +753,7 @@ export function VoiceConciergeDock({
                       <span
                         key={idx}
                         className={`w-1 rounded-full transition-all duration-75 ${
-                          speaking ? "bg-[#E86F1F]" : "bg-[#7EB66A]"
+                          speaking ? "bg-[#E87A2E]" : "bg-[#7EB66A]"
                         }`}
                         style={{
                           height: `${Math.max(5, Math.round(5 + activeLvl * 14 * m))}px`,
@@ -768,7 +768,7 @@ export function VoiceConciergeDock({
                   ? "Thinking..."
                   : duplexActive
                     ? speaking
-                      ? "Dewey speaking — interrupt or press Esc/Stop anytime"
+                      ? "Archivist speaking — interrupt or press Esc/Stop anytime"
                       : "Hands-free listening active"
                     : replyText}
               </p>
@@ -782,8 +782,8 @@ export function VoiceConciergeDock({
                 }
                 setMuted((m) => !m);
               }}
-              aria-label={muted ? "Unmute Dewey voice" : "Mute Dewey voice"}
-              className="shrink-0 rounded p-1 text-[#C9BEA8] hover:text-[#F4EBDC]"
+              aria-label={muted ? "Unmute Archivist voice" : "Mute Archivist voice"}
+              className="shrink-0 rounded p-1 text-[#C9BEA8] hover:text-[#F2E9D8]"
             >
               {muted ? <SpeakerSlash size={15} weight="duotone" /> : <SpeakerHigh size={15} weight="duotone" />}
             </button>
@@ -793,25 +793,25 @@ export function VoiceConciergeDock({
           {(messages.length > 0 || interimText) && (
             <div
               data-testid="voice-transcript"
-              className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#D8C8B0]/18 bg-[#0B0812]/90 p-2 text-[11px]"
+              className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#F2E9D8]/16 bg-[#0E0A16]/92 p-2 text-[11px]"
             >
               {messages.map((turn) => (
                 <div
                   key={turn.id}
                   className={`rounded-lg px-2 py-1 leading-snug ${
                     turn.role === "user"
-                      ? "ml-6 bg-[#7E5BEF]/25 text-[#F4EBDC]"
-                      : "mr-6 border border-[#D8C8B0]/18 bg-[#171122] text-[#EADFC9]"
+                      ? "ml-6 bg-[#6D4EC2]/25 text-[#F2E9D8]"
+                      : "mr-6 border border-[#F2E9D8]/16 bg-[#1A1326] text-[#EADFC9]"
                   }`}
                 >
-                  <span className="mr-1 font-bold text-[#E86F1F]">
-                    {turn.role === "user" ? "You:" : "Dewey:"}
+                  <span className="mr-1 font-bold text-[#E87A2E]">
+                    {turn.role === "user" ? "You:" : "Archivist:"}
                   </span>
                   {turn.text}
                 </div>
               ))}
               {interimText && (
-                <div className="ml-6 rounded-lg border border-dashed border-[#7EB66A]/50 bg-[#7EB66A]/10 px-2 py-1 italic text-[#B8E6A6]">
+                <div className="ml-6 rounded-lg border border-dashed border-[#7EB66A]/50 bg-[#7EB66A]/10 px-2 py-1 italic text-[#CBEBC0]">
                   Hearing: {interimText}...
                 </div>
               )}
@@ -826,7 +826,7 @@ export function VoiceConciergeDock({
                 key={chip}
                 type="button"
                 onClick={() => void askDewey(chip)}
-                className="rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/75 px-2.5 py-1 text-[10px] font-medium text-[#C9BEA8] transition hover:border-[#E86F1F]/65 hover:text-[#F4EBDC]"
+                className="rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/80 px-2.5 py-1 text-[10px] font-medium text-[#C9BEA8] transition hover:border-[#E87A2E]/65 hover:text-[#F2E9D8]"
               >
                 {chip}
               </button>
@@ -839,15 +839,15 @@ export function VoiceConciergeDock({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask e.g. 'Why is my bedroom wall cold?'"
-              aria-label="Ask Dewey a question"
+              aria-label="Ask the Archivist a question"
               data-testid="voice-text-input"
-              className="w-full rounded-lg border border-[#D8C8B0]/25 bg-[#0F0B16]/90 px-2.5 py-1.5 text-xs text-[#F4EBDC] placeholder:text-[#C9BEA8]/50"
+              className="w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/90 px-2.5 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/50"
             />
             <button
               type="submit"
               disabled={thinking || !input.trim()}
-              aria-label="Send message to Dewey"
-              className="rounded-lg bg-[#E86F1F] p-2 text-[#0F0B16] hover:brightness-110 disabled:opacity-45"
+              aria-label="Send message to the Archivist"
+              className="rounded-lg bg-[#D9641A] p-2 text-[#120D1A] hover:bg-[#E87A2E] disabled:opacity-45"
             >
               <PaperPlaneTilt size={15} weight="fill" />
             </button>

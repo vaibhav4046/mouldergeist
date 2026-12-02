@@ -2,83 +2,82 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
-  --night: #0f0b16;
-  --folio: #171122;
-  --inset: #120d1b;
-  --kiro-purple: #7e5bef;
-  --lilac: #d3c6ee;
-  --pumpkin: #e86f1f;
-  --sage: #7eb66a;
-  --parchment: #f4ebdc;
-  --sepia: #c9bea8;
-  --crimson: #e05275;
-  --copper-rule: rgba(218, 198, 168, 0.22);
-  --font-sans: "Satoshi", var(--font-sans-fallback), system-ui, sans-serif;
+  --ink: #120d1a;
+  --ink-deep: #1a1326;
+  --vellum: #f2e9d8;
+  --vellum-warm: #e8dcc6;
+  --vellum-ink: #191321;
+  --vellum-muted: #52475a;
+  --plum: #6d4ec2;
+  --plum-soft: #bfb0e8;
+  --ember: #d9641a;
+  --ember-bright: #e87a2e;
+  --sage: #4a7c59;
+  --sage-light: #94c79e;
+  --crimson: #b83b56;
+  --crimson-light: #f08ca2;
+  --brass-rule: rgba(242, 233, 216, 0.22);
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
 }
 
 body {
-  background-color: var(--night);
-  color: var(--parchment);
+  background-color: var(--ink);
+  color: var(--vellum);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" on;
 }
 
-/* Tactile antique folio card with restrained double hairline and warm brass rule */
+/* Warm antique cream vellum manuscript spread */
+.vellum-page {
+  background-color: var(--vellum);
+  color: var(--vellum-ink);
+  background-image:
+    radial-gradient(circle at 14% 10%, rgba(217, 100, 26, 0.06), transparent 44%),
+    radial-gradient(circle at 86% 88%, rgba(109, 78, 194, 0.07), transparent 48%);
+}
+
+/* Embossed dark buckram cloth cover surface */
+.cloth-cover {
+  background-color: var(--ink);
+  color: var(--vellum);
+}
+
+/* Bookish engraved folio card on dark cloth surfaces */
 .folio-card {
-  background: linear-gradient(180deg, rgba(25, 18, 37, 0.94) 0%, rgba(17, 12, 26, 0.96) 100%);
-  border: 1px solid rgba(218, 198, 168, 0.24);
+  background: linear-gradient(180deg, rgba(26, 19, 38, 0.96) 0%, rgba(18, 13, 26, 0.98) 100%);
+  border: 1px solid rgba(242, 233, 216, 0.22);
   box-shadow:
-    inset 0 0 0 1px rgba(126, 91, 239, 0.14),
-    inset 0 1px 0 rgba(244, 235, 220, 0.08),
-    0 14px 32px rgba(6, 4, 12, 0.65);
+    inset 0 0 0 3px rgba(18, 13, 26, 0.65),
+    inset 0 0 0 4px rgba(242, 233, 216, 0.08),
+    0 18px 42px rgba(6, 4, 12, 0.65);
 }
 
-/* Restrained floating HUD pane on 3D canvas */
+/* Engraved bookplate frame on cream vellum */
+.vellum-plate {
+  background: #faf4e8;
+  border: 1px solid rgba(25, 19, 33, 0.22);
+  box-shadow:
+    inset 0 0 0 3px #faf4e8,
+    inset 0 0 0 4px rgba(25, 19, 33, 0.1),
+    0 10px 26px rgba(20, 14, 30, 0.08);
+}
+
+/* Solid tactile floating atlas folio for the 3D cockpit */
 .kiro-glass {
-  background: rgba(20, 14, 31, 0.86);
-  backdrop-filter: blur(14px) saturate(125%);
-  -webkit-backdrop-filter: blur(14px) saturate(125%);
-  border: 1px solid rgba(218, 198, 168, 0.26);
+  background: rgba(19, 14, 29, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(242, 233, 216, 0.24);
   box-shadow:
-    inset 0 0 0 1px rgba(126, 91, 239, 0.16),
-    inset 0 1px 0 rgba(244, 235, 220, 0.08),
-    0 14px 34px rgba(5, 3, 12, 0.68);
+    inset 0 0 0 1px rgba(109, 78, 194, 0.16),
+    0 16px 36px rgba(6, 4, 12, 0.72);
 }
 
-/* Grainient-style subtle tactile parchment film grain */
+/* Tactile antique paper fiber & etching grain */
 .grain-overlay {
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
   mix-blend-mode: overlay;
-}
-
-.maplibregl-ctrl-group {
-  background: rgba(20, 14, 31, 0.88) !important;
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(218, 198, 168, 0.28) !important;
-  box-shadow: 0 8px 24px rgba(5, 3, 12, 0.55) !important;
-}
-
-.maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgba(218, 198, 168, 0.2) !important;
-}
-
-.maplibregl-ctrl-icon {
-  filter: invert(0.88) sepia(0.26) hue-rotate(15deg) saturate(1.2);
-}
-
-.maplibregl-ctrl.maplibregl-ctrl-attrib,
-.maplibregl-ctrl-attrib.maplibregl-compact,
-.maplibregl-ctrl-attrib {
-  background-color: rgba(15, 11, 22, 0.9) !important;
-  color: #c9bea8 !important;
-  border: 1px solid rgba(218, 198, 168, 0.25) !important;
-  border-radius: 999px !important;
-}
-
-.maplibregl-ctrl-attrib-inner,
-.maplibregl-ctrl-attrib a {
-  color: #c9bea8 !important;
 }
 
 .font-mono-num {
@@ -90,61 +89,62 @@ body {
   font-family: var(--font-display), "Fraunces", Georgia, serif;
 }
 
+.font-editorial {
+  font-family: var(--font-editorial), "Cormorant Garamond", Georgia, serif;
+}
+
+.font-book {
+  font-family: var(--font-book), "Newsreader", Georgia, serif;
+}
+
+.maplibregl-ctrl-group {
+  background: rgba(19, 14, 29, 0.92) !important;
+  border: 1px solid rgba(242, 233, 216, 0.26) !important;
+  box-shadow: 0 8px 24px rgba(5, 3, 12, 0.55) !important;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgba(242, 233, 216, 0.18) !important;
+}
+
+.maplibregl-ctrl-icon {
+  filter: invert(0.88) sepia(0.24) hue-rotate(15deg) saturate(1.1);
+}
+
+.maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-attrib.maplibregl-compact,
+.maplibregl-ctrl-attrib {
+  background-color: rgba(18, 13, 26, 0.92) !important;
+  color: #c9bea8 !important;
+  border: 1px solid rgba(242, 233, 216, 0.24) !important;
+  border-radius: 4px !important;
+}
+
+.maplibregl-ctrl-attrib-inner,
+.maplibregl-ctrl-attrib a {
+  color: #c9bea8 !important;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--pumpkin);
+  outline: 2px solid var(--ember-bright);
   outline-offset: 2px;
 }
 
-@keyframes dewey-mist {
+@keyframes pulse-candle {
   0%,
   100% {
-    transform: translateY(0px);
+    opacity: 0.72;
   }
   50% {
-    transform: translateY(-4px);
+    opacity: 1;
   }
 }
 
-@keyframes droplet-fall {
-  0% {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.85;
-  }
-  85% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateY(46px);
-    opacity: 0;
-  }
-}
-
-@keyframes wave-pulse {
-  0%,
-  100% {
-    transform: scaleY(0.4);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-
-.animate-dewey-mist {
-  animation: dewey-mist 4s ease-in-out infinite;
-}
-
-.animate-droplet {
-  animation: droplet-fall 2.6s ease-in infinite;
-}
-
-.animate-wave-bar {
-  animation: wave-pulse 0.7s ease-in-out infinite;
+.animate-candle {
+  animation: pulse-candle 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

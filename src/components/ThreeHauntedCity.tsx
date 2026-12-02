@@ -47,10 +47,14 @@ function projectToStreetCoords(
 
   const placed: Array<{ item: RadarProperty; x: number; z: number }> = [];
   items.forEach((item, idx) => {
-    let x = Math.max(-75, Math.min(75, (item.longitude - anchorLng) * lngM * 0.28));
-    let z = Math.max(-75, Math.min(75, -(item.latitude - anchorLat) * latM * 0.28));
+    let x = Math.max(-72, Math.min(72, (item.longitude - anchorLng) * lngM * 0.28));
+    let z = Math.max(-72, Math.min(72, -(item.latitude - anchorLat) * latM * 0.28));
 
-    // Gentle terrace spacing pass so real neighbours form clean readable blocks
+    // Keep central Victorian cobblestone lane clear (x outside [-7.5, 7.5])
+    if (Math.abs(x) < 8.5) {
+      x = x < 0 ? -9.5 : 9.5;
+    }
+
     for (let pass = 0; pass < 3; pass++) {
       for (const other of placed) {
         const dx = x - other.x;
@@ -58,10 +62,13 @@ function projectToStreetCoords(
         const dist = Math.hypot(dx, dz) || 0.1;
         if (dist < 11.5) {
           const push = (11.5 - dist) * 0.65;
-          const angle = dist > 0.2 ? Math.atan2(dz, dx) : (idx * 2.39996);
+          const angle = dist > 0.2 ? Math.atan2(dz, dx) : idx * 2.39996;
           x += Math.cos(angle) * push;
           z += Math.sin(angle) * push;
         }
+      }
+      if (Math.abs(x) < 8.5) {
+        x = x < 0 ? -9.5 : 9.5;
       }
     }
 
@@ -78,54 +85,121 @@ function riskColors(hauntScore: number): {
 } {
   if (hauntScore >= 70) {
     return {
-      windowColor: 0xff4d84,
-      auraColor: 0xff3b7f,
+      windowColor: 0xe85b7c,
+      auraColor: 0xd9466a,
       badgeText: "High Damp Risk",
-      badgeHex: "#FF8CB4",
+      badgeHex: "#F08CA2",
     };
   }
   if (hauntScore >= 35) {
     return {
-      windowColor: 0xc9b8ff,
-      auraColor: 0xff7a1a,
+      windowColor: 0xe88b3a,
+      auraColor: 0xd9641a,
       badgeText: "Condensation Watch",
-      badgeHex: "#FFB273",
+      badgeHex: "#FFB37A",
     };
   }
   return {
-    windowColor: 0xffb26b,
-    auraColor: 0x7b4dff,
+    windowColor: 0xf4d29a,
+    auraColor: 0x7e5bef,
     badgeText: "Warm & Dry",
-    badgeHex: "#B7E38C",
+    badgeHex: "#94C79E",
   };
 }
 
-function createBrickTexture(): THREE.CanvasTexture | null {
+function createVictorianBrickTexture(): THREE.CanvasTexture | null {
   if (typeof document === "undefined") return null;
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
-  canvas.height = 128;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  ctx.fillStyle = "#261938";
-  ctx.fillRect(0, 0, 128, 128);
+  // Pale weathered lime mortar
+  ctx.fillStyle = "#5c505b";
+  ctx.fillRect(0, 0, 256, 256);
 
   const brickH = 16;
-  const brickW = 32;
-  for (let row = 0; row < 8; row++) {
+  const brickW = 36;
+  for (let row = 0; row < 16; row++) {
     const offset = (row % 2) * (brickW / 2);
-    for (let col = -1; col < 5; col++) {
-      const shade = 28 + ((row * 7 + col * 13) & 15);
-      ctx.fillStyle = `rgb(${shade + 18}, ${shade + 4}, ${shade + 34})`;
-      ctx.fillRect(col * brickW + offset + 1, row * brickH + 1, brickW - 2, brickH - 2);
+    for (let col = -1; col < 8; col++) {
+      const v = (row * 17 + col * 31) % 24;
+      const r = 104 + v;
+      const g = 78 + Math.round(v * 0.7);
+      const b = 86 + Math.round(v * 0.8);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(col * brickW + offset + 1.5, row * brickH + 1.5, brickW - 3, brickH - 3);
+    }
+  }
+
+  // Limestone string-course horizontal band
+  ctx.fillStyle = "#9d9087";
+  ctx.fillRect(0, 124, 256, 8);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1.5, 1.5);
+  return tex;
+}
+
+function createSashWindowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 64;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // Warm illuminated interior pane base
+  const grad = ctx.createLinearGradient(0, 0, 0, 96);
+  grad.addColorStop(0, "#fff2d9");
+  grad.addColorStop(1, "#d9c2a3");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 96);
+
+  // Dark Victorian wooden sash frame & 6-pane mullions
+  ctx.strokeStyle = "#1c1424";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, 58, 90);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(32, 0);
+  ctx.lineTo(32, 96);
+  ctx.moveTo(0, 32);
+  ctx.lineTo(64, 32);
+  ctx.moveTo(0, 64);
+  ctx.lineTo(64, 64);
+  ctx.stroke();
+
+  return new THREE.CanvasTexture(canvas);
+}
+
+function createCobbleTexture(): THREE.CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#181322";
+  ctx.fillRect(0, 0, 256, 256);
+
+  for (let row = 0; row < 16; row++) {
+    const off = (row % 2) * 14;
+    for (let col = -1; col < 10; col++) {
+      const shade = 34 + ((row * 13 + col * 19) % 18);
+      ctx.fillStyle = `rgb(${shade + 4}, ${shade}, ${shade + 12})`;
+      ctx.fillRect(col * 28 + off + 2, row * 16 + 2, 24, 12);
     }
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
+  tex.repeat.set(3, 28);
   return tex;
 }
 
@@ -148,6 +222,7 @@ function createSoftGlowTexture(): THREE.CanvasTexture | null {
 function buildVictorianHouse(
   entry: { item: RadarProperty; x: number; z: number },
   brickTex: THREE.CanvasTexture | null,
+  sashTex: THREE.CanvasTexture | null,
   mistTex: THREE.CanvasTexture | null,
 ): HouseWorldEntry {
   const { item, x, z } = entry;
@@ -156,135 +231,161 @@ function buildVictorianHouse(
 
   const group = new THREE.Group();
   group.position.set(x, 0, z);
+  // Orient front facade neatly toward central street lane
+  group.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
   group.userData = { cert: item.property.certificateNumber };
 
   const width = 6.2;
   const depth = 5.4;
-  const bodyHeight = 5.2 + (item.property.currentScore < 65 ? 0.8 : 0);
+  const bodyHeight = 5.4 + (item.property.currentScore < 65 ? 0.75 : 0);
 
-  // Stone foundation plinth
-  const plinthMat = new THREE.MeshStandardMaterial({
-    color: 0x160f24,
-    roughness: 0.78,
-    metalness: 0.12,
+  // Carved stone foundation plinth + front steps
+  const stoneMat = new THREE.MeshStandardMaterial({
+    color: 0x6b6069,
+    roughness: 0.85,
   });
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.4, 0.7, depth + 0.4), plinthMat);
-  plinth.position.y = 0.35;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.35, 0.75, depth + 0.35), stoneMat);
+  plinth.position.y = 0.375;
   plinth.receiveShadow = true;
   plinth.userData = { cert: item.property.certificateNumber };
   group.add(plinth);
 
-  // Masonry brick walls
+  const step = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.36, 1.1), stoneMat);
+  step.position.set(0, 0.18, depth / 2 + 0.52);
+  group.add(step);
+
+  // Weathered Victorian masonry brick body
   const wallMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2957,
+    color: 0xc2b3a8,
     map: brickTex ?? undefined,
-    roughness: 0.82,
-    metalness: 0.08,
+    roughness: 0.86,
+    metalness: 0.05,
   });
   const body = new THREE.Mesh(new THREE.BoxGeometry(width, bodyHeight, depth), wallMat);
-  body.position.y = 0.7 + bodyHeight / 2;
+  body.position.y = 0.75 + bodyHeight / 2;
   body.castShadow = true;
   body.receiveShadow = true;
   body.userData = { cert: item.property.certificateNumber };
   group.add(body);
 
-  // Pitched dark slate gable roof
+  // Limestone cornice molding beneath roof eaves
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(width + 0.38, 0.28, depth + 0.38), stoneMat);
+  cornice.position.y = 0.75 + bodyHeight + 0.1;
+  group.add(cornice);
+
+  // Pitched slate Victorian gable roof
   const roofMat = new THREE.MeshStandardMaterial({
-    color: 0x1a122e,
+    color: 0x2a2339,
     roughness: 0.65,
-    metalness: 0.2,
+    metalness: 0.18,
   });
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.9, 3.1, 4), roofMat);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.95, 3.1, 4), roofMat);
   roof.rotation.y = Math.PI / 4;
   roof.scale.set(1, 1, depth / width);
-  roof.position.y = 0.7 + bodyHeight + 1.5;
+  roof.position.y = 0.75 + bodyHeight + 1.6;
   roof.castShadow = true;
   roof.userData = { cert: item.property.certificateNumber };
   group.add(roof);
 
-  // Brick chimney stack + twin clay pots
-  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.9), wallMat);
-  chimney.position.set(1.5, 0.7 + bodyHeight + 1.8, -0.6);
-  chimney.castShadow = true;
+  // Brick chimney stack + twin terracotta pots
+  const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.3, 0.92), wallMat);
+  chimney.position.set(1.6, 0.75 + bodyHeight + 1.9, -0.6);
   group.add(chimney);
-  for (const offset of [-0.2, 0.2]) {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.45, 8), plinthMat);
-    pot.position.set(1.5 + offset, 0.7 + bodyHeight + 3.05, -0.6);
+  const potMat = new THREE.MeshStandardMaterial({ color: 0x9b5a3c, roughness: 0.8 });
+  for (const offset of [-0.22, 0.22]) {
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.48, 8), potMat);
+    pot.position.set(1.6 + offset, 0.75 + bodyHeight + 3.2, -0.6);
     group.add(pot);
   }
 
-  // Glowing multi-pane front & back windows
+  // Mullioned 6-pane Victorian sash windows + cream limestone lintels & sills
   const windowMat = new THREE.MeshStandardMaterial({
     color: colors.windowColor,
+    map: sashTex ?? undefined,
     emissive: colors.windowColor,
-    emissiveIntensity: 1.55,
-    roughness: 0.25,
+    emissiveMap: sashTex ?? undefined,
+    emissiveIntensity: 1.15,
+    roughness: 0.3,
   });
+
   const winPositions: Array<[number, number, number]> = [
-    [-1.55, 2.5, depth / 2 + 0.05],
-    [1.55, 2.5, depth / 2 + 0.05],
-    [-1.55, 4.4, depth / 2 + 0.05],
-    [1.55, 4.4, depth / 2 + 0.05],
-    [-1.55, 4.4, -depth / 2 - 0.05],
-    [1.55, 4.4, -depth / 2 - 0.05],
+    [-1.6, 2.65, depth / 2 + 0.05],
+    [1.6, 2.65, depth / 2 + 0.05],
+    [-1.6, 4.65, depth / 2 + 0.05],
+    [1.6, 4.65, depth / 2 + 0.05],
+    [-1.6, 4.65, -depth / 2 - 0.05],
+    [1.6, 4.65, -depth / 2 - 0.05],
   ];
+
   for (const [wx, wy, wz] of winPositions) {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.15, 0.08), windowMat);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.38, 0.08), windowMat);
     win.position.set(wx, wy, wz);
     win.userData = { cert: item.property.certificateNumber };
     group.add(win);
+
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.16, 0.16), stoneMat);
+    lintel.position.set(wx, wy + 0.75, wz);
+    group.add(lintel);
+
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.12, 0.22), stoneMat);
+    sill.position.set(wx, wy - 0.73, wz);
+    group.add(sill);
   }
 
-  // Doorway + warm porch sconce + carved Halloween doorstep pumpkin
+  // Paneled Victorian door + carved stone pediment + doorstep pumpkin
   const door = new THREE.Mesh(
-    new THREE.BoxGeometry(1.05, 1.95, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x120a1f, roughness: 0.6 }),
+    new THREE.BoxGeometry(1.12, 2.1, 0.1),
+    new THREE.MeshStandardMaterial({ color: 0x24192b, roughness: 0.65 }),
   );
-  door.position.set(0, 1.65, depth / 2 + 0.05);
+  door.position.set(0, 1.8, depth / 2 + 0.05);
   group.add(door);
 
+  const pediment = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.2, 0.38), stoneMat);
+  pediment.position.set(0, 2.95, depth / 2 + 0.15);
+  group.add(pediment);
+
   const pumpkinGourd = new THREE.Mesh(
-    new THREE.SphereGeometry(0.42, 10, 8),
+    new THREE.SphereGeometry(0.36, 10, 8),
     new THREE.MeshStandardMaterial({
-      color: 0xe86f1f,
-      emissive: 0x7a2d08,
-      emissiveIntensity: 0.65,
+      color: 0xd9641a,
+      emissive: 0x7c2d06,
+      emissiveIntensity: 0.75,
       roughness: 0.55,
     }),
   );
-  pumpkinGourd.scale.set(1.15, 0.85, 1.1);
-  pumpkinGourd.position.set(1.25, 0.42, depth / 2 + 0.55);
+  pumpkinGourd.scale.set(1.18, 0.84, 1.1);
+  pumpkinGourd.position.set(0.95, 0.58, depth / 2 + 0.72);
   group.add(pumpkinGourd);
 
   const pumpkinStem = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 0.07, 0.22, 6),
-    new THREE.MeshStandardMaterial({ color: 0x5c8c4d, roughness: 0.8 }),
+    new THREE.CylinderGeometry(0.035, 0.06, 0.18, 6),
+    new THREE.MeshStandardMaterial({ color: 0x4a7c59, roughness: 0.8 }),
   );
-  pumpkinStem.position.set(1.25, 0.82, depth / 2 + 0.55);
+  pumpkinStem.position.set(0.95, 0.92, depth / 2 + 0.72);
   group.add(pumpkinStem);
 
-  // Volumetric damp/condensation mist plume rising cleanly above chimney & eaves
+  // Soft rising mist plume above cold brick eaves & chimney
   const auraMat = new THREE.SpriteMaterial({
     map: mistTex ?? undefined,
     color: colors.auraColor,
     transparent: true,
-    opacity: hauntScore >= 35 ? 0.34 + (hauntScore / 100) * 0.42 : 0.1,
+    opacity: hauntScore >= 35 ? 0.28 + (hauntScore / 100) * 0.34 : 0.07,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
   const auraMesh = new THREE.Sprite(auraMat);
-  auraMesh.scale.set(8.5, 4.6 + (hauntScore / 100) * 4.5, 1);
-  auraMesh.position.set(0.6, 7.6, 0);
+  auraMesh.scale.set(7.8, 4.2 + (hauntScore / 100) * 3.8, 1);
+  auraMesh.position.set(0.4, 8.2, 0);
   group.add(auraMesh);
 
-  // Selection beacon ground ring
+  // Engraved brass selection compass ring on ground
   const selectRingMat = new THREE.MeshBasicMaterial({
-    color: 0xff7a1a,
+    color: 0xe87a2e,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0.9,
   });
-  const selectRing = new THREE.Mesh(new THREE.RingGeometry(4.6, 5.25, 32), selectRingMat);
+  const selectRing = new THREE.Mesh(new THREE.RingGeometry(4.8, 5.3, 36), selectRingMat);
   selectRing.rotation.x = -Math.PI / 2;
   selectRing.position.y = 0.06;
   selectRing.visible = false;
@@ -325,9 +426,11 @@ export function ThreeHauntedCity({
   const housesMapRef = useRef<Map<string, HouseWorldEntry>>(new Map());
   const housesGroupRef = useRef<THREE.Group | null>(null);
   const brickTexRef = useRef<THREE.CanvasTexture | null>(null);
+  const sashTexRef = useRef<THREE.CanvasTexture | null>(null);
+  const cobbleTexRef = useRef<THREE.CanvasTexture | null>(null);
   const mistTexRef = useRef<THREE.CanvasTexture | null>(null);
   const desiredTargetRef = useRef<THREE.Vector3 | null>(null);
-  const deweyMeshRef = useRef<THREE.Group | null>(null);
+  const lanternBeaconRef = useRef<THREE.Group | null>(null);
   const roamOffsetRef = useRef(0);
 
   const [sceneReady, setSceneReady] = useState(false);
@@ -348,7 +451,6 @@ export function ThreeHauntedCity({
     [properties],
   );
 
-  // Initialize Three.js WebGL scene once
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
@@ -361,79 +463,87 @@ export function ThreeHauntedCity({
       });
     } catch {
       setWebglError(true);
-      setSceneReady(true);
       return;
     }
 
-    const width = container.clientWidth || 960;
-    const height = container.clientHeight || 640;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.setSize(container.clientWidth || 960, container.clientHeight || 600);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090612);
-    scene.fog = new THREE.FogExp2(0x0b0716, 0.0082);
+    scene.background = new THREE.Color(0x140f1e);
+    scene.fog = new THREE.FogExp2(0x171124, 0.0085);
     sceneRef.current = scene;
 
-    const camera = new THREE.PerspectiveCamera(46, width / height, 0.5, 420);
-    camera.position.set(0, 26, 46);
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      (container.clientWidth || 960) / (container.clientHeight || 600),
+      0.5,
+      360,
+    );
+    camera.position.set(0, 24, 44);
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.075;
-    controls.maxPolarAngle = Math.PI * 0.45;
-    controls.minPolarAngle = 0.2;
-    controls.minDistance = 16;
-    controls.maxDistance = 135;
-    controls.target.set(0, 2.5, 0);
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.minDistance = 14;
+    controls.maxDistance = 120;
+    controls.target.set(0, 3.0, 0);
+    controls.update();
     controlsRef.current = controls;
 
-    // 3-Point Moonlit Lighting Rig
-    scene.add(new THREE.AmbientLight(0x6d4aff, 0.55));
-    const moonLight = new THREE.DirectionalLight(0xd9ccff, 1.4);
-    moonLight.position.set(-28, 52, -36);
+    // Warm gothic twilight illumination (antique harvest moonlight + amber lantern bounce)
+    const ambient = new THREE.AmbientLight(0x6b5c85, 1.35);
+    scene.add(ambient);
+
+    const moonLight = new THREE.DirectionalLight(0xf2e4cc, 2.0);
+    moonLight.position.set(-40, 62, 34);
     moonLight.castShadow = true;
     moonLight.shadow.mapSize.set(1024, 1024);
     scene.add(moonLight);
 
-    const warmBounce = new THREE.HemisphereLight(0x8b6dff, 0x1b102d, 0.65);
+    const warmBounce = new THREE.HemisphereLight(0x9b86c4, 0x3b261d, 0.95);
     scene.add(warmBounce);
 
-    // Glowing Kiroween Moon + Halo
+    // Harvest Moon + Soft Engraved Halo
+    mistTexRef.current = createSoftGlowTexture();
     const moon = new THREE.Mesh(
-      new THREE.SphereGeometry(9, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xede6ff }),
+      new THREE.SphereGeometry(8.2, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xf6ebd8 }),
     );
-    moon.position.set(-55, 68, -120);
+    moon.position.set(-48, 66, -125);
     scene.add(moon);
 
-    const moonHalo = new THREE.Mesh(
-      new THREE.CircleGeometry(18, 32),
-      new THREE.MeshBasicMaterial({
-        color: 0x7b4dff,
+    const moonHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: mistTexRef.current ?? undefined,
+        color: 0xd9c2f0,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.42,
         depthWrite: false,
+        blending: THREE.AdditiveBlending,
       }),
     );
+    moonHalo.scale.set(42, 42, 1);
     moonHalo.position.copy(moon.position);
-    moonHalo.lookAt(0, 0, 0);
     scene.add(moonHalo);
 
-    // Rain-Slick Street Ground Plane + Subtle Kiro-Purple Spectral Grid
+    // Rain-Slick Victorian Cobblestone Lane + Stone Flagstone Pavements (ZERO Tron grid!)
+    cobbleTexRef.current = createCobbleTexture();
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(340, 340),
+      new THREE.PlaneGeometry(360, 360),
       new THREE.MeshStandardMaterial({
-        color: 0x100b1c,
-        roughness: 0.26,
-        metalness: 0.32,
+        color: 0x1a1426,
+        roughness: 0.72,
+        metalness: 0.14,
       }),
     );
     ground.rotation.x = -Math.PI / 2;
@@ -441,11 +551,12 @@ export function ThreeHauntedCity({
     scene.add(ground);
 
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(11, 300),
+      new THREE.PlaneGeometry(10.5, 320),
       new THREE.MeshStandardMaterial({
-        color: 0x17112b,
-        roughness: 0.2,
-        metalness: 0.45,
+        color: 0x8b7e8d,
+        map: cobbleTexRef.current ?? undefined,
+        roughness: 0.34,
+        metalness: 0.36,
       }),
     );
     road.rotation.x = -Math.PI / 2;
@@ -453,44 +564,121 @@ export function ThreeHauntedCity({
     road.receiveShadow = true;
     scene.add(road);
 
-    const grid = new THREE.GridHelper(240, 32, 0x5b36ad, 0x22153f);
-    grid.position.y = 0.03;
-    scene.add(grid);
+    // Raised granite stone sidewalks flanking the cobbled street
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x524858, roughness: 0.8 });
+    for (const sideX of [-6.4, 6.4]) {
+      const pavement = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.24, 320), curbMat);
+      pavement.position.set(sideX, 0.12, 0);
+      pavement.receiveShadow = true;
+      scene.add(pavement);
+    }
 
-    // GPU-Instanced Outer Victorian Street District (320 houses + 80 doorstep pumpkins + 50 autumn trees in 5 draw calls)
+    // Victorian Wrought-Iron Gas Streetlamps casting amber puddles onto wet cobbles
+    const poleMat = new THREE.MeshStandardMaterial({
+      color: 0x1e1829,
+      metalness: 0.7,
+      roughness: 0.35,
+    });
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd28c });
+    for (let i = -5; i <= 5; i++) {
+      const zPos = i * 16;
+      const side = i % 2 === 0 ? -5.6 : 5.6;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.15, 5.4, 8), poleMat);
+      pole.position.set(side, 2.7, zPos);
+      scene.add(pole);
+
+      const lantern = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), bulbMat);
+      lantern.position.set(side, 5.55, zPos);
+      scene.add(lantern);
+
+      const lampHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: mistTexRef.current ?? undefined,
+          color: 0xe87a2e,
+          transparent: true,
+          opacity: 0.55,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      );
+      lampHalo.scale.set(3.8, 3.8, 1);
+      lampHalo.position.set(side, 5.55, zPos);
+      scene.add(lampHalo);
+
+      if (Math.abs(i) <= 2) {
+        const lampLight = new THREE.PointLight(0xe87a2e, 7, 26, 1.5);
+        lampLight.position.set(side, 5.2, zPos);
+        scene.add(lampLight);
+      }
+    }
+
+    // Brass Surveyor's Lantern Beacon (replaces cartoonish purple Dewey egg!)
+    const beaconGroup = new THREE.Group();
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xc9a36a,
+      metalness: 0.72,
+      roughness: 0.28,
+    });
+    const beaconPost = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 2.6, 8), brassMat);
+    beaconPost.position.y = 1.3;
+    beaconGroup.add(beaconPost);
+
+    const beaconLamp = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.42, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffd28c }),
+    );
+    beaconLamp.position.y = 2.85;
+    beaconGroup.add(beaconLamp);
+
+    const beaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 1.45, 28),
+      new THREE.MeshBasicMaterial({
+        color: 0xe87a2e,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.78,
+      }),
+    );
+    beaconRing.rotation.x = -Math.PI / 2;
+    beaconRing.position.y = 0.08;
+    beaconGroup.add(beaconRing);
+    beaconGroup.position.set(0, 0, 8);
+    scene.add(beaconGroup);
+    lanternBeaconRef.current = beaconGroup;
+
+    // GPU-Instanced Outer Victorian Gothic District (320 houses + 64 doorstep pumpkins + 48 cypress trees)
     const dummy = new THREE.Object3D();
     const bgHouseCount = 320;
-    const bgWallGeo = new THREE.BoxGeometry(5.6, 5.2, 4.6);
+    const bgWallGeo = new THREE.BoxGeometry(5.8, 5.4, 4.8);
     const bgWallMat = new THREE.MeshStandardMaterial({
-      color: 0x1a1328,
-      roughness: 0.9,
-      metalness: 0.08,
+      color: 0x332842,
+      roughness: 0.88,
     });
     const bgWalls = new THREE.InstancedMesh(bgWallGeo, bgWallMat, bgHouseCount);
 
-    const bgRoofGeo = new THREE.ConeGeometry(4.3, 2.4, 4);
+    const bgRoofGeo = new THREE.ConeGeometry(4.4, 2.6, 4);
     bgRoofGeo.rotateY(Math.PI / 4);
     const bgRoofMat = new THREE.MeshStandardMaterial({
-      color: 0x110c1c,
+      color: 0x1d162b,
       roughness: 0.72,
     });
     const bgRoofs = new THREE.InstancedMesh(bgRoofGeo, bgRoofMat, bgHouseCount);
 
     for (let i = 0; i < bgHouseCount; i++) {
-      const ring = 44 + ((i * 19) % 120);
+      const ring = 46 + ((i * 19) % 120);
       const theta = ((i * 137.5) % 360) * (Math.PI / 180);
       const bx = Math.cos(theta) * ring;
       const bz = Math.sin(theta) * ring;
-      const scaleH = 0.8 + ((i * 7) % 5) * 0.14;
+      const scaleH = 0.85 + ((i * 7) % 5) * 0.14;
       const yaw = Math.round((theta * 2) / Math.PI) * (Math.PI / 2);
 
-      dummy.position.set(bx, 2.6 * scaleH, bz);
+      dummy.position.set(bx, 2.7 * scaleH, bz);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(1, scaleH, 1);
       dummy.updateMatrix();
       bgWalls.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(bx, 5.2 * scaleH + 1.15, bz);
+      dummy.position.set(bx, 5.4 * scaleH + 1.25, bz);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       bgRoofs.setMatrixAt(i, dummy.matrix);
@@ -500,135 +688,95 @@ export function ThreeHauntedCity({
     scene.add(bgWalls);
     scene.add(bgRoofs);
 
-    // 80 Instanced Glowing Halloween Doorstep Pumpkins across the outer streets
-    const pumpkinCount = 80;
-    const instPumpkinGeo = new THREE.SphereGeometry(0.45, 8, 8);
+    // 64 Instanced Carved Pumpkins tucked neatly along outer terrace walls
+    const pumpkinCount = 64;
+    const instPumpkinGeo = new THREE.SphereGeometry(0.4, 8, 8);
     instPumpkinGeo.scale(1.15, 0.82, 1.1);
     const instPumpkinMat = new THREE.MeshStandardMaterial({
-      color: 0xe86f1f,
-      emissive: 0x8a3408,
-      emissiveIntensity: 0.75,
-      roughness: 0.5,
+      color: 0xd9641a,
+      emissive: 0x7c2d06,
+      emissiveIntensity: 0.7,
+      roughness: 0.52,
     });
     const instPumpkins = new THREE.InstancedMesh(instPumpkinGeo, instPumpkinMat, pumpkinCount);
     for (let i = 0; i < pumpkinCount; i++) {
-      const ring = 26 + ((i * 13) % 92);
-      const theta = ((i * 97.3) % 360) * (Math.PI / 180);
-      dummy.position.set(Math.cos(theta) * ring, 0.38, Math.sin(theta) * ring);
+      const ring = 32 + ((i * 15) % 86);
+      const theta = ((i * 103.3) % 360) * (Math.PI / 180);
+      dummy.position.set(Math.cos(theta) * ring, 0.34, Math.sin(theta) * ring);
       dummy.rotation.set(0, theta, 0);
-      dummy.scale.set(0.9 + (i % 3) * 0.2, 0.9 + (i % 3) * 0.2, 0.9 + (i % 3) * 0.2);
+      dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       instPumpkins.setMatrixAt(i, dummy.matrix);
     }
     instPumpkins.instanceMatrix.needsUpdate = true;
     scene.add(instPumpkins);
 
-    // 50 Instanced Gnarled Autumn Silhouettes & Frankenstein Hilltop Spire
-    const treeCount = 50;
-    const treeGeo = new THREE.ConeGeometry(1.1, 4.6, 5);
-    const treeMat = new THREE.MeshStandardMaterial({ color: 0x161224, roughness: 0.95 });
+    // 48 Instanced Gothic Cypress Silhouettes
+    const treeCount = 48;
+    const treeGeo = new THREE.ConeGeometry(1.05, 5.2, 6);
+    const treeMat = new THREE.MeshStandardMaterial({ color: 0x1c1729, roughness: 0.94 });
     const instTrees = new THREE.InstancedMesh(treeGeo, treeMat, treeCount);
     for (let i = 0; i < treeCount; i++) {
-      const ring = 34 + ((i * 23) % 110);
+      const ring = 36 + ((i * 23) % 108);
       const theta = ((i * 71.1) % 360) * (Math.PI / 180);
-      dummy.position.set(Math.cos(theta) * ring, 2.3, Math.sin(theta) * ring);
+      dummy.position.set(Math.cos(theta) * ring, 2.6, Math.sin(theta) * ring);
       dummy.rotation.set(0, i * 0.5, 0);
-      dummy.scale.set(1, 0.85 + (i % 4) * 0.18, 1);
+      dummy.scale.set(1, 0.85 + (i % 4) * 0.16, 1);
       dummy.updateMatrix();
       instTrees.setMatrixAt(i, dummy.matrix);
     }
     instTrees.instanceMatrix.needsUpdate = true;
     scene.add(instTrees);
 
-    // Distant Frankenstein Condenser Tower silhouette on northern hill
-    const labTower = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.4, 1.3, 18, 6),
-      new THREE.MeshStandardMaterial({ color: 0x221736, roughness: 0.65 }),
+    // Hilltop Gothic Frankenstein Observatory Spire on the northern horizon
+    const towerBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.6, 3.6, 16, 8),
+      new THREE.MeshStandardMaterial({ color: 0x2b223a, roughness: 0.8 }),
     );
-    labTower.position.set(28, 9, -82);
-    scene.add(labTower);
-    const labOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(1.4, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xa78bfa }),
+    towerBase.position.set(22, 8, -88);
+    scene.add(towerBase);
+
+    const towerSpire = new THREE.Mesh(
+      new THREE.ConeGeometry(2.8, 9, 8),
+      new THREE.MeshStandardMaterial({ color: 0x1b1428, roughness: 0.65 }),
     );
-    labOrb.position.set(28, 18.8, -82);
-    scene.add(labOrb);
+    towerSpire.position.set(22, 20.5, -88);
+    scene.add(towerSpire);
 
-    // Victorian Streetlamps casting warm amber pools along the road
-    const postMat = new THREE.MeshStandardMaterial({ color: 0x1f1733, metalness: 0.5, roughness: 0.4 });
-    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffb273 });
-    for (let zPos = -60; zPos <= 60; zPos += 30) {
-      const side = zPos % 60 === 0 ? -6.2 : 6.2;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 5.2, 8), postMat);
-      post.position.set(side, 2.6, zPos);
-      scene.add(post);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), bulbMat);
-      bulb.position.set(side, 5.3, zPos);
-      scene.add(bulb);
-      const lampLight = new THREE.PointLight(0xff9a3d, 6, 22, 1.6);
-      lampLight.position.set(side, 5.1, zPos);
-      scene.add(lampLight);
-    }
-
-    // Floating 3D Dewey Spirit Mascot along the wet street
-    const deweyGroup = new THREE.Group();
-    const deweyBody = new THREE.Mesh(
-      new THREE.SphereGeometry(1.15, 20, 20),
-      new THREE.MeshStandardMaterial({
-        color: 0x8d63ff,
-        emissive: 0x5c2ee0,
-        emissiveIntensity: 0.85,
-        roughness: 0.3,
-      }),
+    const condenserOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(1.1, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xbfb0e8 }),
     );
-    deweyBody.scale.set(1, 1.25, 1);
-    deweyBody.position.y = 2.0;
-    deweyGroup.add(deweyBody);
+    condenserOrb.position.set(22, 25.8, -88);
+    scene.add(condenserOrb);
 
-    const deweyRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.4, 1.85, 24),
-      new THREE.MeshBasicMaterial({
-        color: 0xa8eb42,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.72,
-      }),
-    );
-    deweyRing.rotation.x = -Math.PI / 2;
-    deweyRing.position.y = 0.08;
-    deweyGroup.add(deweyRing);
-    deweyGroup.position.set(0, 0, 8);
-    scene.add(deweyGroup);
-    deweyMeshRef.current = deweyGroup;
-
-    // Drifting Spore & Star Particle Cloud
-    const particleCount = 360;
+    // Soft Drifting Twilight Stars / Mist Motes
+    const particleCount = 260;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 180;
-      positions[i * 3 + 1] = Math.random() * 48 + 0.6;
+      positions[i * 3 + 1] = Math.random() * 48 + 1.5;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 180;
     }
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    mistTexRef.current = createSoftGlowTexture();
-
     const particles = new THREE.Points(
       particleGeo,
       new THREE.PointsMaterial({
         map: mistTexRef.current ?? undefined,
         alphaTest: 0.01,
-        color: 0xc9b8ff,
-        size: 0.72,
+        color: 0xe8d9c0,
+        size: 0.58,
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.65,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       }),
     );
     scene.add(particles);
 
-    brickTexRef.current = createBrickTexture();
+    brickTexRef.current = createVictorianBrickTexture();
+    sashTexRef.current = createSashWindowTexture();
 
     const housesGroup = new THREE.Group();
     scene.add(housesGroup);
@@ -684,8 +832,7 @@ export function ThreeHauntedCity({
     };
 
     const onPointerUp = (ev: PointerEvent) => {
-      const dist = Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y);
-      if (dist > 6) return;
+      if (Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) > 8) return;
       const cert = findHitCert(ev);
       if (cert) {
         selectRef.current(cert);
@@ -697,7 +844,7 @@ export function ThreeHauntedCity({
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
     const resizeObserver = new ResizeObserver(() => {
-      const w = container.clientWidth || 640;
+      const w = container.clientWidth || 960;
       const h = container.clientHeight || 420;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -713,14 +860,13 @@ export function ThreeHauntedCity({
     const animate = () => {
       const elapsed = clock.getElapsedTime();
       if (!reducedMotion) {
-        particles.rotation.y = elapsed * 0.015;
-        if (deweyMeshRef.current) {
-          deweyMeshRef.current.position.y = Math.sin(elapsed * 2.2) * 0.35;
-          deweyMeshRef.current.rotation.y = elapsed * 0.65;
+        particles.rotation.y = elapsed * 0.012;
+        if (lanternBeaconRef.current) {
+          lanternBeaconRef.current.rotation.y = elapsed * 0.4;
         }
         for (const h of housesMapRef.current.values()) {
           if (h.item.vtt.hauntScore >= 35) {
-            h.auraMesh.position.y = 7.4 + Math.sin(elapsed * 1.8 + h.x) * 0.45;
+            h.auraMesh.position.y = 8.1 + Math.sin(elapsed * 1.6 + h.x) * 0.4;
           }
         }
       }
@@ -752,6 +898,8 @@ export function ThreeHauntedCity({
       controls.dispose();
       renderer.dispose();
       brickTexRef.current?.dispose();
+      sashTexRef.current?.dispose();
+      cobbleTexRef.current?.dispose();
       mistTexRef.current?.dispose();
     };
   }, []);
@@ -768,14 +916,19 @@ export function ThreeHauntedCity({
 
     const projected = projectToStreetCoords(properties, postcode.latitude, postcode.longitude);
     for (const entry of projected) {
-      const house = buildVictorianHouse(entry, brickTexRef.current, mistTexRef.current);
+      const house = buildVictorianHouse(
+        entry,
+        brickTexRef.current,
+        sashTexRef.current,
+        mistTexRef.current,
+      );
       housesMapRef.current.set(house.cert, house);
       group.add(house.group);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [propertiesKey, postcode.latitude, postcode.longitude]);
 
-  // Live <5ms updates to glow, mist intensity, and selection highlight when sliders or selection change
+  // Live <5ms updates to sash glow, condensation mist, and brass selection ring
   useEffect(() => {
     for (const item of properties) {
       const house = housesMapRef.current.get(item.property.certificateNumber);
@@ -786,8 +939,8 @@ export function ThreeHauntedCity({
       house.windowMat.emissive.setHex(colors.windowColor);
       house.auraMat.color.setHex(colors.auraColor);
       house.auraMat.opacity =
-        item.vtt.hauntScore >= 35 ? 0.34 + (item.vtt.hauntScore / 100) * 0.42 : 0.1;
-      house.auraMesh.scale.set(8.5, 4.6 + (item.vtt.hauntScore / 100) * 4.5, 1);
+        item.vtt.hauntScore >= 35 ? 0.28 + (item.vtt.hauntScore / 100) * 0.34 : 0.07;
+      house.auraMesh.scale.set(7.8, 4.2 + (item.vtt.hauntScore / 100) * 3.8, 1);
       house.selectRing.visible = selectedCert === item.property.certificateNumber;
     }
 
@@ -795,17 +948,17 @@ export function ThreeHauntedCity({
       const targetHouse = housesMapRef.current.get(selectedCert);
       if (targetHouse) {
         desiredTargetRef.current = new THREE.Vector3(targetHouse.x, 3, targetHouse.z);
-        if (deweyMeshRef.current) {
-          deweyMeshRef.current.position.x = targetHouse.x * 0.45;
-          deweyMeshRef.current.position.z = targetHouse.z + 6;
+        if (lanternBeaconRef.current) {
+          lanternBeaconRef.current.position.x = targetHouse.x < 0 ? -4.5 : 4.5;
+          lanternBeaconRef.current.position.z = targetHouse.z;
         }
       }
     }
   }, [properties, selectedCert]);
 
   function handleResetCamera() {
-    desiredTargetRef.current = new THREE.Vector3(0, 2.5, 0);
-    cameraRef.current?.position.set(0, 26, 46);
+    desiredTargetRef.current = new THREE.Vector3(0, 3.0, 0);
+    cameraRef.current?.position.set(0, 24, 44);
   }
 
   function handleExploreNextStreet() {
@@ -819,77 +972,77 @@ export function ThreeHauntedCity({
     <div
       data-testid="three-haunted-city"
       data-scene-ready={sceneReady ? "true" : "false"}
-      className="relative flex h-full w-full flex-col overflow-hidden bg-[#090612] sm:block"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#120D1A] sm:block"
     >
       <div
         ref={mountRef}
         className="relative h-72 w-full shrink-0 sm:h-full"
-        aria-label="Interactive Three.js 3D UK street scene"
+        aria-label="Interactive Three.js 3D Victorian Gothic UK street atlas"
       />
 
       {webglError && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-          <p className="kiro-glass rounded-xl px-4 py-2 text-xs text-[#C9B8FF]">
-            Interactive 3D view paused in this browser — browse homes directly from the list below.
+          <p className="kiro-glass rounded-xl px-4 py-2 text-xs text-[#C9BEA8]">
+            Interactive 3D view paused in this browser — browse homes directly from the index below.
           </p>
         </div>
       )}
 
-      {/* Plain-English Floating House Hover Tooltip */}
+      {/* Clean Engraved Hover Tooltip */}
       {hoverInfo && (
         <div
           style={{ left: hoverInfo.x + 14, top: Math.max(12, hoverInfo.y - 16) }}
           className="kiro-glass pointer-events-none absolute z-20 hidden max-w-xs rounded-xl px-3 py-2 text-xs shadow-2xl sm:block"
         >
-          <div className="truncate font-bold text-[#F4EFE6]">{hoverInfo.label}</div>
+          <div className="truncate font-bold text-[#F2E9D8]">{hoverInfo.label}</div>
           <div className="mt-0.5 flex items-center gap-2 text-[11px]">
             <span style={{ color: hoverInfo.badgeHex }} className="font-bold">
               {hoverInfo.badgeText}
             </span>
-            <span className="font-mono-num text-[#C9B8FF]">
-              {hoverInfo.epc} · Risk {hoverInfo.hauntScore}/100
+            <span className="font-mono-num text-[#C9BEA8]">
+              {hoverInfo.epc} · Damp Risk {hoverInfo.hauntScore}/100
             </span>
           </div>
         </div>
       )}
 
-      {/* Subtle Antique Compass Rose Watermark */}
+      {/* Antique Cartographer Compass Rose Watermark */}
       <CompassRoseSvg className="pointer-events-none absolute right-4 bottom-4 z-10 hidden h-14 w-14 opacity-50 sm:block" />
 
-      {/* Clean Top-Right Scene Controls */}
+      {/* Clean Top-Right Atlas Controls */}
       <div className="no-print absolute top-3 right-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
         <button
           type="button"
           onClick={handleExploreNextStreet}
           disabled={streaming}
           data-testid="roam-move-north"
-          className="kiro-glass inline-flex items-center gap-1.5 rounded-lg border-[#E86F1F]/55 px-3 py-1.5 text-[11px] font-bold text-[#F4EBDC] transition hover:border-[#E86F1F] disabled:opacity-50"
+          className="kiro-glass inline-flex items-center gap-1.5 rounded-lg border-[#D9641A]/55 px-3 py-1.5 text-[11px] font-bold text-[#F2E9D8] transition hover:border-[#E87A2E] disabled:opacity-50"
         >
-          <Compass size={14} weight="duotone" className="text-[#E86F1F]" aria-hidden="true" />
+          <Compass size={14} weight="duotone" className="text-[#E87A2E]" aria-hidden="true" />
           {streaming ? "Loading street..." : "Explore Next Street"}
         </button>
 
         <button
           type="button"
           onClick={handleResetCamera}
-          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#E86F1F]/65 hover:text-[#F4EBDC]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#E87A2E]/65 hover:text-[#F2E9D8]"
         >
           <ArrowCounterClockwise size={14} weight="duotone" aria-hidden="true" />
-          Reset Camera
+          Reset View
         </button>
 
         <button
           type="button"
           onClick={onSwitchToGeoMap}
           data-testid="switch-to-geo-btn"
-          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#7E5BEF] hover:text-[#F4EBDC]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] hover:border-[#6D4EC2] hover:text-[#F2E9D8]"
         >
-          <GlobeHemisphereWest size={14} weight="duotone" className="text-[#9E7BFF]" aria-hidden="true" />
+          <GlobeHemisphereWest size={14} weight="duotone" className="text-[#BFB0E8]" aria-hidden="true" />
           Compare Geo 3D Map
         </button>
       </div>
 
-      {/* Collapsible Bookish Homes Ledger */}
+      {/* Collapsible Bookish Street Index */}
       {properties.length > 0 && (
         <aside
           aria-label="Scanned homes"
@@ -901,8 +1054,8 @@ export function ThreeHauntedCity({
             className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
           >
             <div className="flex items-center gap-2">
-              <BookOpenText size={15} weight="duotone" className="text-[#E86F1F]" aria-hidden="true" />
-              <span className="text-xs font-bold text-[#F4EBDC]">
+              <BookOpenText size={15} weight="duotone" className="text-[#E87A2E]" aria-hidden="true" />
+              <span className="font-display text-xs font-bold text-[#F2E9D8]">
                 {properties.length} Homes · {postcode.normalized}
               </span>
             </div>
@@ -912,7 +1065,9 @@ export function ThreeHauntedCity({
             </span>
           </button>
 
-          <div className={`${listExpanded ? "max-h-64" : "max-h-36 sm:max-h-44"} space-y-1 overflow-y-auto border-t border-[#7B4DFF]/25 p-2`}>
+          <div
+            className={`${listExpanded ? "max-h-64" : "max-h-36 sm:max-h-44"} space-y-1 overflow-y-auto border-t border-[#F2E9D8]/16 p-2`}
+          >
             {properties.map((item) => {
               const active = selectedCert === item.property.certificateNumber;
               const colors = riskColors(item.vtt.hauntScore);
@@ -924,19 +1079,19 @@ export function ThreeHauntedCity({
                   onClick={() => onSelectProperty(item.property.certificateNumber)}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
                     active
-                      ? "border-[#FF7A1A] bg-[#7B4DFF]/20 text-[#F4EFE6]"
-                      : "border-[#7B4DFF]/25 bg-[#0D0A14]/55 text-[#C9B8FF] hover:border-[#7B4DFF]/70 hover:text-[#F4EFE6]"
+                      ? "border-[#E87A2E] bg-[#D9641A]/18 text-[#F2E9D8]"
+                      : "border-[#F2E9D8]/14 bg-[#120D1A]/65 text-[#C9BEA8] hover:border-[#6D4EC2]/65 hover:text-[#F2E9D8]"
                   }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{item.property.label}</div>
-                    <div className="font-mono-num text-[10px] text-[#C9B8FF]/80">
+                    <div className="font-mono-num text-[10px] text-[#C9BEA8]/80">
                       EPC {item.property.currentBand} · {colors.badgeText}
                     </div>
                   </div>
                   <span
                     style={{ color: colors.badgeHex, borderColor: `${colors.badgeHex}88` }}
-                    className="font-mono-num shrink-0 rounded border bg-[#0D0A14]/85 px-1.5 py-0.5 text-[11px] font-bold"
+                    className="font-mono-num shrink-0 rounded border bg-[#120D1A]/90 px-1.5 py-0.5 text-[11px] font-bold"
                   >
                     {item.vtt.hauntScore}
                   </span>

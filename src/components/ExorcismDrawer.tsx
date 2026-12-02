@@ -12,7 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { DropHalfBottom, HouseLine, ThermometerCold } from "@phosphor-icons/react";
-import { DeweyStage } from "@/components/DeweyStage";
+import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import { ExorcismWaveBanner, ThermalWallCrossSection } from "@/components/SpookyAssets";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
 import { motionTokens } from "@/lib/motion-tokens";
@@ -298,28 +298,28 @@ export function ExorcismDrawer({
     <aside
       data-testid="exorcism-drawer"
       aria-label="Home inspection summary"
-      className="kiro-glass print-panel z-30 flex h-full w-full flex-col overflow-hidden border-y-0 border-r-0 border-l border-[#7B4DFF]/40 shadow-2xl lg:w-[440px]"
+      className="kiro-glass print-panel z-30 flex h-full w-full flex-col overflow-hidden border-y-0 border-r-0 border-l border-[#F2E9D8]/24 shadow-2xl lg:w-[440px]"
     >
       {/* Scrollable Inner Container so top + tabs + body never clip or trap on smaller screens */}
       <div className="flex flex-1 flex-col overflow-y-auto">
-        {/* Header + Living Dewey */}
-        <div className="space-y-3 border-b border-[#7B4DFF]/25 p-4">
+        {/* Bookplate Property Header + Engraved Archivist Portrait */}
+        <div className="space-y-3 border-b border-[#F2E9D8]/18 p-4">
           <div className="flex items-start justify-between gap-2">
-            <div>
-              <h2 className="font-display text-base font-bold text-[#F4EFE6]">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display truncate text-base font-bold text-[#F2E9D8]">
                 {property.label}
               </h2>
-              <p className="font-mono-num text-[11px] text-[#C9B8FF]">
+              <p className="font-mono-num text-[11px] text-[#C9BEA8]">
                 {property.postcode} · EPC Band {property.currentBand}
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span className="font-mono-num rounded border border-[#7B4DFF]/55 bg-[#0D0A14]/75 px-2 py-0.5 text-[11px] font-bold text-[#C9B8FF]">
+                <span className="font-mono-num rounded border border-[#F2E9D8]/24 bg-[#120D1A]/85 px-2 py-0.5 text-[11px] font-bold text-[#F2E9D8]">
                   Energy Score {property.currentScore} (Target C: 69)
                 </span>
                 {property.audit.assumedFields.length > 0 && (
                   <span
                     data-testid="assumed-fabric-badge"
-                    className="inline-flex items-center gap-1 rounded border border-[#FF7A1A]/55 bg-[#0D0A14]/75 px-2 py-0.5 text-[11px] font-bold text-[#FFB273]"
+                    className="inline-flex items-center gap-1 rounded border border-[#D9641A]/55 bg-[#120D1A]/85 px-2 py-0.5 text-[11px] font-bold text-[#FFB37A]"
                   >
                     <AlertTriangle className="h-3 w-3" />
                     Assumed Fabric ({property.audit.assumedFields.length})
@@ -332,21 +332,39 @@ export function ExorcismDrawer({
               type="button"
               onClick={onClose}
               aria-label="Collapse inspection panel"
-              className="no-print inline-flex items-center gap-1 rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/75 px-2 py-1 text-xs text-[#C9B8FF] hover:border-[#7B4DFF] hover:text-[#F4EFE6]"
+              className="no-print shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/80 px-2 py-1 text-xs text-[#C9BEA8] hover:border-[#E87A2E] hover:text-[#F2E9D8]"
             >
               <X className="h-4 w-4" />
               <span className="hidden sm:inline">Hide</span>
             </button>
           </div>
 
-          <DeweyStage
-            state={vtt.mascotState}
-            hauntScore={vtt.hauntScore}
-            surfaceTempC={vtt.surfaceTempC}
-            surfaceRhPct={vtt.surfaceRhPct}
-            indoorTempC={assumptions.indoorTempC}
-            wallDescription={property.walls}
-          />
+          <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-2.5">
+            <ArchivistPortrait
+              variant="creature"
+              state={vtt.mascotState}
+              hauntScore={vtt.hauntScore}
+              speaking={audioPlaying}
+              speechLevel={audioPlaying ? 0.65 : 0}
+            />
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-1">
+                <span className="font-editorial text-[11px] font-bold tracking-[0.12em] text-[#E87A2E] uppercase">
+                  Field Ledger
+                </span>
+                <span className="font-mono-num text-xs font-bold text-[#F2E9D8]">
+                  Risk {vtt.hauntScore}/100
+                </span>
+              </div>
+              <p className="font-book text-xs leading-relaxed text-[#E5DAC7]">
+                At {assumptions.indoorTempC.toFixed(1)}°C indoor warmth, the coldest interior corner
+                drops to{" "}
+                <strong className="text-[#F2E9D8]">{vtt.surfaceTempC.toFixed(1)}°C</strong> (
+                {Math.round(vtt.surfaceRhPct)}% surface humidity).
+              </p>
+              <p className="truncate text-[10px] text-[#C9BEA8]">{property.walls}</p>
+            </div>
+          </div>
 
           <div className="no-print flex items-center justify-between gap-2">
             <button
@@ -354,36 +372,36 @@ export function ExorcismDrawer({
               onClick={playVoiceBrief}
               disabled={audioLoading}
               data-testid="play-voice-brief"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#7B4DFF]/45 bg-[#0D0A14]/75 px-3 py-1.5 text-xs font-bold text-[#F4EFE6] transition hover:border-[#7B4DFF] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#F2E9D8]/28 bg-[#120D1A]/85 px-3 py-1.5 text-xs font-bold text-[#F2E9D8] transition hover:border-[#E87A2E] disabled:opacity-50"
             >
-              <Volume2 className="h-3.5 w-3.5 text-[#FF7A1A]" />
+              <Volume2 className="h-3.5 w-3.5 text-[#E87A2E]" />
               <span>
                 {audioLoading
                   ? "Preparing audio..."
                   : audioPlaying
                     ? "Speaking..."
-                    : "Listen to Plain Summary"}
+                    : "Listen to Field Summary"}
               </span>
             </button>
             {audioNote && (
-              <span className="truncate text-[11px] text-[#C9B8FF]">{audioNote}</span>
+              <span className="truncate text-[11px] text-[#C9BEA8]">{audioNote}</span>
             )}
           </div>
         </div>
 
         {/* Plain-English Navigation Tabs */}
-        <div className="no-print sticky top-0 z-10 grid grid-cols-3 border-b border-[#7B4DFF]/25 bg-[#120D1F]/95 p-1 text-xs backdrop-blur">
+        <div className="no-print sticky top-0 z-10 grid grid-cols-3 border-b border-[#F2E9D8]/18 bg-[#140F1F]/95 p-1 text-xs backdrop-blur">
           <button
             type="button"
             onClick={() => setTab("physics")}
             data-testid="tab-physics"
             className={`rounded-md py-1.5 font-bold transition ${
               tab === "physics"
-                ? "border border-[#7B4DFF]/55 bg-[#7B4DFF]/25 text-[#F4EFE6]"
-                : "text-[#C9B8FF] hover:text-[#F4EFE6]"
+                ? "border border-[#6D4EC2]/65 bg-[#6D4EC2]/25 text-[#F2E9D8]"
+                : "text-[#C9BEA8] hover:text-[#F2E9D8]"
             }`}
           >
-            Why Mould Forms
+            Why It Happens
           </button>
           <button
             type="button"
@@ -391,11 +409,11 @@ export function ExorcismDrawer({
             data-testid="tab-autoresearch"
             className={`rounded-md py-1.5 font-bold transition ${
               tab === "autoresearch"
-                ? "border border-[#FF7A1A]/55 bg-[#FF7A1A]/18 text-[#FFB273]"
-                : "text-[#C9B8FF] hover:text-[#F4EFE6]"
+                ? "border border-[#D9641A]/65 bg-[#D9641A]/20 text-[#FFB37A]"
+                : "text-[#C9BEA8] hover:text-[#F2E9D8]"
             }`}
           >
-            Fix-It Plan
+            Fix Plan
           </button>
           <button
             type="button"
@@ -403,8 +421,8 @@ export function ExorcismDrawer({
             data-testid="tab-legal"
             className={`rounded-md py-1.5 font-bold transition ${
               tab === "legal"
-                ? "border border-[#7FA65A]/55 bg-[#7FA65A]/18 text-[#B7E38C]"
-                : "text-[#C9B8FF] hover:text-[#F4EFE6]"
+                ? "border border-[#4A7C59]/65 bg-[#4A7C59]/22 text-[#CBEBC0]"
+                : "text-[#C9BEA8] hover:text-[#F2E9D8]"
             }`}
           >
             Rights &amp; Letter

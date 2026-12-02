@@ -18,8 +18,8 @@ export const HOTSPOTS = [
 ];
 
 const ROLE_LABELS: Record<PersonaRole, string> = {
-  tenant: "Renter",
-  landlord: "Landlord",
+  tenant: "Household",
+  landlord: "Owner",
   council: "Council",
 };
 
@@ -172,9 +172,9 @@ export function TelemetryHeader({
         </div>
       </div>
 
-      {/* Fast-Travel City Links */}
-      <nav aria-label="UK postcode examples" className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-bold text-[#C9BEA8]/85">Jump to:</span>
+      {/* Sleek Book-Index Fast-Travel Row */}
+      <nav aria-label="UK postcode examples" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-book text-[11px] italic text-[#C9BEA8]">Atlas index:</span>
         {HOTSPOTS.map((spot) => {
           const active =
             currentPostcode.replace(/\s+/g, "").toUpperCase() ===
@@ -188,10 +188,10 @@ export function TelemetryHeader({
                 setQuery(spot.postcode);
                 onSearch(spot.postcode);
               }}
-              className={`font-mono-num rounded-md border px-2 py-0.5 text-[11px] transition ${
+              className={`font-mono-num border-b pb-0.5 text-[11px] transition ${
                 active
-                  ? "border-[#E86F1F] bg-[#E86F1F]/18 text-[#F4EBDC]"
-                  : "border-[#D8C8B0]/20 bg-[#0F0B16]/65 text-[#C9BEA8] hover:border-[#7E5BEF] hover:text-[#F4EBDC]"
+                  ? "border-[#E87A2E] font-bold text-[#F2E9D8]"
+                  : "border-transparent text-[#C9BEA8] hover:border-[#F2E9D8]/45 hover:text-[#F2E9D8]"
               }`}
             >
               {spot.label}

@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+:root {
+  --night: #0d0a14;
+  --crypt: #1a1326;
+  --kiro-purple: #7b4dff;
+  --lilac: #c9b8ff;
+  --pumpkin: #ff7a1a;
+  --moss: #7fa65a;
+  --bone: #f4efe6;
+  --ink: #17121f;
+}
+
+body {
+  background-color: var(--night);
+  color: var(--lilac);
+  font-feature-settings: "tnum" on;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--kiro-purple);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

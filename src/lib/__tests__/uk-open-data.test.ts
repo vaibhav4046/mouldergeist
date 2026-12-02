@@ -84,11 +84,13 @@ describe('fetchUkOpenContext', () => {
     });
 
     expect(result.floods.availableInRegion).toBe(true);
+    expect(result.floods.liveReachable).toBe(true);
     expect(result.floods.activeCount).toBe(1);
     expect(result.floods.rivers).toContain("River Test");
     expect(result.floods.stationsCount).toBe(2);
+    expect(result.ground.soilMoistureM3).toBe(0.3);
     expect(result.ground.soilMoisturePct).toBe(30);
-    expect(result.ground.wetnessLabel).toBe("Damp soil");
+    expect(result.ground.wetnessLabel).toBe("Moist soil");
     expect(result.ground.rainMm).toBe(2.5);
     expect(result.grid.intensityGco2).toBe(150);
     expect(result.grid.cleanEnergyPct).toBe(60);
@@ -97,9 +99,9 @@ describe('fetchUkOpenContext', () => {
   });
 
   // -------------------------------------------------------------------------
-  // Test 2: EA failure, Open-Meteo + Carbon Intensity succeed
+  // Test 2: EA failure, Open-Meteo + Carbon Intensity succeed (never fakes 0 alerts)
   // -------------------------------------------------------------------------
-  it('EA failure degrades gracefully; ground and grid still resolve', async () => {
+  it('EA failure degrades gracefully without faking 0 alerts; ground and grid still resolve', async () => {
     const mockFetch = vi.fn((url: string) => {
       if (url.includes('environment.data.gov.uk')) {
         return Promise.reject(new Error('timeout'));
@@ -119,16 +121,17 @@ describe('fetchUkOpenContext', () => {
       lng: -1.0,
       postcode: "SO15 2AB",
       isEnglandOrWales: true,
+      country: "England",
     });
 
-    expect(result.floods.activeCount).toBe(0);
-    expect(typeof result.ground.soilMoisturePct).toBe('number');
+    expect(result.floods.liveReachable).toBe(false);
+    expect(result.floods.activeCount).toBeNull();
+    expect(result.ground.soilMoistureM3).toBe(0.3);
     expect(typeof result.grid.intensityGco2).toBe('number');
-    // No thrown error — the whole call resolved
   });
 
   // -------------------------------------------------------------------------
-  // Test 3: Scotland/NI boundary honesty
+  // Test 3: Scotland/NI & Wales boundary honesty (EA is England-only)
   // -------------------------------------------------------------------------
   it('Scotland/NI: floods unavailable, EA never called', async () => {
     const mockFetch = makeFetch({
@@ -142,12 +145,36 @@ describe('fetchUkOpenContext', () => {
       lng: -4.25,
       postcode: "G2 1DH",
       isEnglandOrWales: false,
+      country: "Scotland",
     });
 
     expect(result.floods.availableInRegion).toBe(false);
-    expect(result.floods.activeCount).toBe(0);
+    expect(result.floods.activeCount).toBeNull();
     expect(result.floods.rivers).toHaveLength(0);
     expect(result.floods.note).toContain("Scotland/NI");
+    expect(mockFetch).not.toHaveBeenCalledWith(
+      expect.stringContaining('environment.data.gov.uk'),
+      expect.anything()
+    );
+  });
+
+  it('Wales: skips England-only EA API and labels NRW Wales honestly', async () => {
+    const mockFetch = makeFetch({
+      'open-meteo.com': METEO_RESPONSE,
+      'carbonintensity.org.uk': GRID_RESPONSE,
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 51.486,
+      lng: -3.168,
+      postcode: "CF24 4AJ",
+      isEnglandOrWales: true,
+      country: "Wales",
+    });
+
+    expect(result.floods.availableInRegion).toBe(false);
+    expect(result.floods.severityLabel).toBe("NRW Wales");
     expect(mockFetch).not.toHaveBeenCalledWith(
       expect.stringContaining('environment.data.gov.uk'),
       expect.anything()
@@ -224,10 +251,11 @@ describe('fetchUkOpenContext failure surfacing', () => {
     });
 
     expect(result.ground.available).toBe(false);
+    expect(result.ground.soilMoistureM3).toBeNull();
     expect(result.ground.soilMoisturePct).toBeNull();
     expect(result.ground.rainMm).toBeNull();
     expect(result.ground.windKmh).toBeNull();
-    expect(result.ground.wetnessLabel).toBe("Unknown");
+    expect(result.ground.wetnessLabel).toBe("Unavailable");
     // A failed fetch must not poison the cache with nulls.
     expect(cacheSet).not.toHaveBeenCalled();
   });
@@ -252,7 +280,8 @@ describe('fetchUkOpenContext failure surfacing', () => {
     });
 
     expect(result.ground.available).toBe(true);
+    expect(result.ground.soilMoistureM3).toBe(0.38);
     expect(result.ground.soilMoisturePct).toBe(38);
-    expect(result.ground.wetnessLabel).toBe("Soggy ground");
+    expect(result.ground.wetnessLabel).toBe("Moist soil");
   });
 });

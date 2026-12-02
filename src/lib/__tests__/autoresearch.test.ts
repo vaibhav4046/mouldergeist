@@ -2,6 +2,7 @@
 import {
   runAutoresearchRatchet,
   RETROFIT_CATALOG,
+  isInterventionEligible,
   detectAlreadyPresentMeasures,
   RESIDUAL_HAUNT_FLOOR,
 } from "@/lib/autoresearch";
@@ -134,6 +135,43 @@ describe("RETROFIT_CATALOG shape", () => {
     expect(byId["double-glazing"].costGBP).toBe(5200);
     expect(byId["smart-trv-balancing"].costGBP).toBe(650);
     expect(byId["draught-proofing"].costGBP).toBe(450);
+  });
+
+  it("building-physics guards: solid brick NEVER gets cavity wall fill", async () => {
+    const result = await runAutoresearchRatchet({
+      ...BASE_PARAMS,
+      wallDescription: "Solid brick, as built, no insulation (assumed)",
+      roofDescription: "Pitched, 270 mm loft insulation",
+      windowDescription: "Fully double glazed",
+    });
+    const proposedIds = result.iterations.map((it) => it.interventionId);
+    expect(proposedIds).not.toContain("cavity-wall-insulation");
+    expect(proposedIds).not.toContain("loft-insulation-270mm");
+    expect(proposedIds).not.toContain("double-glazing");
+    for (const it of result.iterations) {
+      if (it.decision === "KEEP") {
+        expect(it.deltaHaunt).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+
+  it("building-physics guards: glazing NEVER degrades wall U-value and draught-proofing never falsely lowers RH", () => {
+    const byId = Object.fromEntries(RETROFIT_CATALOG.map((c) => [c.id, c]));
+    expect(byId["double-glazing"].newWallUValue).toBeUndefined();
+    expect(byId["draught-proofing"].deltaRhPct).toBeGreaterThanOrEqual(0);
+    expect(
+      isInterventionEligible(byId["cavity-wall-insulation"], {
+        wallDescription: "Cavity wall, as built, no insulation",
+        currentWallUValue: 1.5,
+      }).eligible,
+    ).toBe(true);
+    expect(
+      isInterventionEligible(byId["loft-insulation-270mm"], {
+        wallDescription: "Solid brick, no insulation",
+        roofDescription: "(another dwelling above)",
+        currentWallUValue: 2.1,
+      }).eligible,
+    ).toBe(false);
   });
 });
 

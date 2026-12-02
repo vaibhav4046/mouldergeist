@@ -64,13 +64,19 @@ export function HygrothermalHud({
             <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#FFFFFF]">
               <Waves size={12} weight="duotone" className="text-[#BFB0E8]" />
               {ukContext
-                ? ukContext.floods.availableInRegion
-                  ? `${ukContext.floods.activeCount} Alerts`
-                  : "Regional"
+                ? !ukContext.floods.availableInRegion
+                  ? ukContext.floods.severityLabel
+                  : ukContext.floods.liveReachable && ukContext.floods.activeCount !== null
+                    ? `${ukContext.floods.activeCount} Alerts`
+                    : "EA Offline"
                 : "..."}
             </div>
             <div className="truncate text-[10px] text-[#DDD3C0]">
-              {ukContext ? ukContext.floods.rivers[0] ?? "EA Rivers" : "Floods"}
+              {ukContext
+                ? !ukContext.floods.availableInRegion
+                  ? "Regional"
+                  : ukContext.floods.rivers[0] ?? "EA Rivers"
+                : "Floods"}
             </div>
           </div>
 
@@ -78,15 +84,15 @@ export function HygrothermalHud({
             <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#94C79E]">
               <Plant size={12} weight="duotone" />
               {ukContext
-                ? ukContext.ground.wetnessLabel.replace(" ground", "").replace(" soil", "")
+                ? ukContext.ground.wetnessLabel.replace(" soil", "")
                 : "..."}
             </div>
             <div className="text-[10px] text-[#DDD3C0]">
               {ukContext
-                ? ukContext.ground.soilMoisturePct !== null
-                  ? `Soil ${ukContext.ground.soilMoisturePct}%`
-                  : "Soil unavailable"
-                : "Ground"}
+                ? ukContext.ground.soilMoistureM3 !== null
+                  ? `${ukContext.ground.soilMoistureM3.toFixed(2)} m³/m³`
+                  : "Offline"
+                : "Topsoil"}
             </div>
           </div>
 

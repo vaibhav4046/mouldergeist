@@ -17,6 +17,8 @@ const HourlyWeatherPointSchema = z.object({
 
 const BodySchema = z.object({
   wallDescription: z.string().min(1).max(200),
+  roofDescription: z.string().max(200).optional(),
+  windowDescription: z.string().max(200).optional(),
   currentWallUValue: z.number().min(0.1).max(5).optional(),
   epcScore: z.number().min(1).max(100),
   epcBand: z.string().min(1).max(1),
@@ -54,6 +56,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
   const {
     wallDescription,
+    roofDescription,
+    windowDescription,
     currentWallUValue,
     epcScore,
     epcBand,
@@ -70,6 +74,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const result = await runAutoresearchRatchet({
       wallDescription,
+      roofDescription,
+      windowDescription,
       currentWallUValue,
       epcScore,
       epcBand,

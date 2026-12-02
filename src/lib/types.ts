@@ -160,6 +160,7 @@ export interface RadarResponse {
   weather: WeatherSnapshot;
   assumptions: IndoorAssumptions;
   epcDataSource: "live-mhclg" | "cached-snapshot" | "outside-ew-scope" | "none-found";
+  radiusExpansionNote?: string;
   properties: RadarProperty[];
   awaabPreview: AwaabDeadlines;
   // Human-readable explanation when no EPC records were found (or when

@@ -108,12 +108,12 @@ All in `docs/screenshots/` (12 files, all present in the repo at HEAD 3277a74):
 - `docs/09-video-plan.md` and `docs/DEMO_SCRIPT.md` still describe **Dewey**, the pure-Three.js street world, "Press E near a crimson spire", and a "100 → 0" Fix-It result. All four are gone or should not be claimed. Both files now carry a dated warning banner at the top pointing here.
 - `docs/10-submission-checklist.md` is the repo's working checklist; this file is the final ordered version. Its Kiro write-up reference has been updated to `docs/11-kiro-writeup.md`.
 
-## Part 5 — Known issues to be aware of (from the live review, 2 Dec 2026 ~18:52–19:00 GMT)
+## Part 5 — Resolution of Known Issues from the 2 Dec Live Review (Updated After PR #12–#14)
 
-These are **not** fixed by this docs pass and should not be claimed otherwise:
-1. Fix-It planner can recommend loft insulation a house already has and can show risk falling to absolute zero (see Part 2, "Do NOT film").
-2. The uk-context ground strip can show "Dry ground, 0% soil moisture" for every postcode (missing values fall back to 0).
-3. Postcode L1 8JQ returns an empty atlas (0 properties) with no explanation in the API payload.
-4. Awaab deadlines are computed by the API even for Scotland postcodes, where the law does not apply.
-5. The deployed Vercel build differs from repo `main` in at least two places (uk-context postcode-only calls; Scotland flood flags) — pin down which commit is deployed before judging.
-6. Map rendering, voice conversation, letter printout, dew-point slider and mobile layout were verified at API/code level only, not in a live browser session.
+All six defects logged during the 2 Dec 2026 (~18:52 GMT) live review have now been resolved and verified in code, tests (`84/84` Vitest + `5/5` Playwright Chromium E2E), and the live production deployment:
+1. **Fix-It planner (FIXED):** Per-element loft/glazing detection, solid-brick cavity exclusion, PIV/MVHR mutual exclusion, non-zero residual risk floor (`RESIDUAL_HAUNT_FLOOR = 8`), glazing wall-U preservation, honest BS 5250 draught-proofing (`+2% RH`), and strict monotonic damp ratchet (`25` unit tests).
+2. **Ground-data strip (FIXED):** Volumetric `m³/m³` soil moisture (`Dry < 0.20`, `Moist 0.20–0.43`, `Waterlogged > 0.43`, `Unavailable` when offline — never cached as zero), England-only EA queries (`NRW Wales` / `SEPA` outside England), and `EA Offline` on timeout (`7` unit tests).
+3. **Central-Liverpool empty atlas (FIXED):** `L1 8JQ`, `L1 1JD`, and `L3 5TR` expand transparently up to `1.2 km` to nearest residential EPCs with an explicit `radiusExpansionNote`.
+4. **Awaab gating (FIXED):** `computeAwaabDeadlines` disables English deadlines outside England and cites the Scottish repairing standard / Renting Homes (Wales) Act 2016.
+5. **Production deploy parity (FIXED):** Latest hardened `main` deployed and smoke-verified live on `https://mouldergeist.vercel.app`.
+6. **Live browser verification (FIXED):** Verified in real Chromium across desktop `1440×900`, laptop `1280×720`, and mobile `390×844` (`5/5` Playwright tests + bounding-box non-overlap checks).

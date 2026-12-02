@@ -26,6 +26,7 @@ interface RadarMapProps {
   properties: RadarProperty[];
   selectedCert: string | null;
   discoveredPostcodesCount?: number;
+  radiusExpansionNote?: string;
   streaming?: boolean;
   onSelectProperty: (certNo: string) => void;
   onRoamStream?: (lat: number, lng: number) => void;
@@ -34,7 +35,7 @@ interface RadarMapProps {
 const LIBERTY_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const ESRI_CLARITY_TILES =
   "https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
-const ESRI_WORLD_ULTRA_TILES =
+const ESRI_WORLD_IMAGERY_TILES =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const AWS_TERRARIUM_DEM_TILES =
   "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
@@ -111,9 +112,9 @@ function buildUnifiedSatelliteStyle(
       maxzoom: 18,
       attribution: "© Esri · © OpenFreeMap / OSM",
     },
-    "uk-satellite-ultra": {
+    "uk-satellite-world": {
       type: "raster",
-      tiles: [ESRI_WORLD_ULTRA_TILES],
+      tiles: [ESRI_WORLD_IMAGERY_TILES],
       tileSize: 256,
       minzoom: 18,
       maxzoom: 19,
@@ -320,9 +321,9 @@ function buildUnifiedSatelliteStyle(
         },
       },
       {
-        id: "uk-satellite-ultra-layer",
+        id: "uk-satellite-world-layer",
         type: "raster",
-        source: "uk-satellite-ultra",
+        source: "uk-satellite-world",
         minzoom: 18,
         paint: {
           "raster-opacity": ["interpolate", ["linear"], ["zoom"], 18.0, 0, 18.6, 1],
@@ -369,6 +370,7 @@ export function RadarMap({
   properties,
   selectedCert,
   discoveredPostcodesCount = 1,
+  radiusExpansionNote,
   streaming = false,
   onSelectProperty,
   onRoamStream,
@@ -469,7 +471,7 @@ export function RadarMap({
           rawStyle = (await res.json()) as maplibregl.StyleSpecification;
         }
       } catch {
-        // Fallback style includes Esri Clarity + World Imagery (high-zoom) satellite + Carto labels
+        // Fallback style includes Esri Clarity + Esri World Imagery + Carto labels
       }
 
       if (cancelled || !el) return;
@@ -662,11 +664,11 @@ export function RadarMap({
     });
   }, [is3D, mapReady]);
 
-  // Toggle Daylight Satellite vs Gothic Dusk Satellite across BOTH Clarity + z19 high-zoom layers
+  // Toggle Daylight Satellite vs Gothic Dusk Satellite across BOTH Clarity + z19 World Imagery layers
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    const rasterIds = ["uk-satellite-layer", "uk-satellite-ultra-layer"];
+    const rasterIds = ["uk-satellite-layer", "uk-satellite-world-layer"];
     try {
       for (const layerId of rasterIds) {
         if (!map.getLayer(layerId)) continue;
@@ -1045,9 +1047,15 @@ export function RadarMap({
               </span>
             </div>
             <span className="font-mono-num text-[#BFB0E8]">
-              {zoomLevel >= 18.4 ? `High-zoom z${zoomLevel.toFixed(1)}` : `z${zoomLevel.toFixed(1)}`}
+              {zoomLevel >= 18.4 ? `z${zoomLevel.toFixed(1)} HD` : `z${zoomLevel.toFixed(1)}`}
             </span>
           </div>
+
+          {radiusExpansionNote && (
+            <p className="mt-1.5 rounded border border-[#D9641A]/45 bg-[#120D1A]/85 px-2 py-1 text-[10px] leading-snug text-[#FFB37A]">
+              {radiusExpansionNote}
+            </p>
+          )}
 
           {showList && (
             <div className="mt-2 max-h-32 space-y-1 overflow-y-auto pr-0.5 xl:max-h-48">

@@ -167,9 +167,8 @@ export function ExorcismDrawer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           wallDescription: property.walls,
-          // EPC fabric evidence: the roofs string is what records loft
-          // insulation (e.g. "Pitched, 270 mm loft insulation"), so the
-          // planner can skip measures already installed.
+          roofDescription: property.roofs,
+          windowDescription: property.windows,
           fabricNotes: [property.roofs, property.floors, property.windows]
             .filter(Boolean)
             .join(" | "),

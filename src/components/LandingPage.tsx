@@ -189,8 +189,10 @@ export function LandingPage() {
               building physics.
             </p>
 
-            {/* Tactile Postcode Launcher */}
+            {/* Tactile Postcode Launcher — works both with JS and progressive GET without JS */}
             <form
+              action="/radar"
+              method="get"
               onSubmit={(e) => {
                 e.preventDefault();
                 launchRadar();
@@ -202,6 +204,7 @@ export function LandingPage() {
               </label>
               <input
                 id="landing-postcode-input"
+                name="postcode"
                 data-testid="landing-postcode-input"
                 type="text"
                 value={postcode}
@@ -223,17 +226,14 @@ export function LandingPage() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#C9BEA8]">
               <span className="font-book italic">Open immediately:</span>
               {QUICK_POSTCODES.map((item) => (
-                <button
+                <Link
                   key={item.code}
-                  type="button"
-                  onClick={() => {
-                    setPostcode(item.code);
-                    launchRadar(item.code);
-                  }}
+                  href={`/radar?postcode=${encodeURIComponent(item.code)}`}
+                  onClick={() => handleStopVoice()}
                   className="border-b border-[#F2E9D8]/30 pb-0.5 font-medium text-[#F2E9D8] transition hover:border-[#E87A2E] hover:text-[#FFB37A]"
                 >
                   {item.city} ({item.code})
-                </button>
+                </Link>
               ))}
             </div>
           </div>

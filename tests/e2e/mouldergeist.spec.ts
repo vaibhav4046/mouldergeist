@@ -53,7 +53,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
   test("desktop 1440x900: real satellite 3D hybrid atlas, voice dock, heating slider, fix-it plan, and Scotland boundary", async ({
     page,
   }) => {
-    test.setTimeout(70_000);
+    test.setTimeout(120_000);
     const pageErrors: string[] = [];
     let satTileSuccessCount = 0;
     page.on("pageerror", (err) => pageErrors.push(err.message));

@@ -29,10 +29,8 @@ interface MoulderGeistCockpitProps {
   initialPostcode?: string;
   initialRole?: PersonaRole;
   skipTourDefault?: boolean;
-  // Radar payload fetched server-side by /radar so the first paint already
-  // shows real KPIs instead of "Loading…" and zeroed counts. The client
-  // still re-fetches on search; this is only the first-paint seed.
   initialRadar?: RadarResponse | null;
+  initialUkContext?: UkOpenContext | null;
 }
 
 function bandFromScore(score: number | null): string {
@@ -51,16 +49,19 @@ export function MoulderGeistCockpit({
   initialRole = "tenant",
   skipTourDefault = false,
   initialRadar = null,
+  initialUkContext = null,
 }: MoulderGeistCockpitProps) {
   const [radar, setRadar] = useState<RadarResponse | null>(initialRadar);
   const [loading, setLoading] = useState(!initialRadar);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<PersonaRole>(initialRole);
-  const [selectedCert, setSelectedCert] = useState<string | null>(null);
+  const [selectedCert, setSelectedCert] = useState<string | null>(
+    initialRadar?.properties[0]?.property.certificateNumber ?? null,
+  );
   const [forcedTab, setForcedTab] = useState<DrawerTab | undefined>(undefined);
   const [runPlanSignal, setRunPlanSignal] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
-  const [ukContext, setUkContext] = useState<UkOpenContext | null>(null);
+  const [ukContext, setUkContext] = useState<UkOpenContext | null>(initialUkContext);
 
   const [assumptions, setAssumptions] = useState<IndoorAssumptions>({
     indoorTempC: 19,
@@ -178,32 +179,40 @@ export function MoulderGeistCockpit({
     }
   }, []);
 
+  const initialHydratedRef = useRef(Boolean(initialRadar));
+
   useEffect(() => {
-    if (initialRadar) return; // Server-side seed already present; no flash of zeroed KPIs.
+    if (initialHydratedRef.current) {
+      initialHydratedRef.current = false;
+      if (initialRadar) {
+        const nextSet = new Set<string>([initialRadar.postcode.normalized]);
+        for (const item of initialRadar.properties) {
+          if (item.property.postcode) nextSet.add(item.property.postcode);
+        }
+        discoveredPostcodesRef.current = nextSet;
+        setDiscoveredPostcodesCount(nextSet.size);
+        if (typeof window !== "undefined" && window.innerWidth < 1024) {
+          setSelectedCert(null);
+        }
+      }
+      return;
+    }
     void scanPostcode(initialPostcode);
   }, [scanPostcode, initialPostcode, initialRadar]);
 
-  // Seed derived state from the server-side radar payload (selection,
-  // discovered postcodes) so the first paint matches a post-fetch state.
-  useEffect(() => {
-    if (!initialRadar) return;
-    const nextSet = new Set<string>([initialRadar.postcode.normalized]);
-    for (const item of initialRadar.properties) {
-      if (item.property.postcode) nextSet.add(item.property.postcode);
-    }
-    discoveredPostcodesRef.current = nextSet;
-    setDiscoveredPostcodesCount(nextSet.size);
-    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
-      setSelectedCert(initialRadar.properties[0]?.property.certificateNumber ?? null);
-    }
-  }, [initialRadar]);
-
   useEffect(() => {
     if (!radar?.postcode) return;
+    if (
+      initialUkContext &&
+      radar.postcode.normalized === initialRadar?.postcode.normalized &&
+      ukContext === initialUkContext
+    ) {
+      return;
+    }
     const ac = new AbortController();
-    const { latitude, longitude, normalized, isEnglandOrWales } = radar.postcode;
+    const { latitude, longitude, normalized, isEnglandOrWales, country } = radar.postcode;
     fetch(
-      `/api/uk-context?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}&postcode=${encodeURIComponent(normalized)}&england=${isEnglandOrWales ? "true" : "false"}`,
+      `/api/uk-context?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}&postcode=${encodeURIComponent(normalized)}&england=${isEnglandOrWales ? "true" : "false"}&country=${encodeURIComponent(country)}`,
       { signal: ac.signal },
     )
       .then((r) => (r.ok ? r.json() : null))
@@ -214,7 +223,7 @@ export function MoulderGeistCockpit({
         // Non-blocking surrounding context
       });
     return () => ac.abort();
-  }, [radar?.postcode]);
+  }, [radar?.postcode, initialRadar?.postcode.normalized, initialUkContext, ukContext]);
 
   const liveProperties: RadarProperty[] = useMemo(() => {
     if (!radar) return [];
@@ -424,6 +433,7 @@ export function MoulderGeistCockpit({
             properties={liveProperties}
             selectedCert={selectedCert}
             discoveredPostcodesCount={discoveredPostcodesCount}
+            radiusExpansionNote={radar?.radiusExpansionNote}
             streaming={streaming}
             onSelectProperty={handleSelectProperty}
             onRoamStream={handleRoamStream}

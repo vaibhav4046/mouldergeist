@@ -1,14 +1,15 @@
 export const runtime = "nodejs";
 
-import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
-import { fetchUkOpenContext } from '@/lib/uk-open-data';
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { fetchUkOpenContext } from "@/lib/uk-open-data";
 
 const QuerySchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lng: z.coerce.number().min(-180).max(180),
   postcode: z.string().min(2).max(12),
   england: z.enum(["true", "false"]).default("true"),
+  country: z.string().max(40).optional(),
 });
 
 // UK postcode shape (area + district + sector + unit). This checks the
@@ -27,15 +28,16 @@ const UK_LNG_MAX = 2;
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const parsed = QuerySchema.safeParse({
-    lat: searchParams.get('lat'),
-    lng: searchParams.get('lng'),
-    postcode: searchParams.get('postcode'),
-    england: searchParams.get('england') ?? "true",
+    lat: searchParams.get("lat"),
+    lng: searchParams.get("lng"),
+    postcode: searchParams.get("postcode"),
+    england: searchParams.get("england") ?? "true",
+    country: searchParams.get("country") ?? undefined,
   });
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { lat, lng, postcode, england } = parsed.data;
+  const { lat, lng, postcode, england, country } = parsed.data;
 
   const compactPostcode = postcode.trim().toUpperCase().replace(/\s+/g, '');
   if (!UK_POSTCODE_RE.test(postcode.trim())) {
@@ -55,6 +57,7 @@ export async function GET(req: NextRequest) {
   // 400, not return 200 with null-filled ground/flood data. Fail open if
   // the lookup itself errors — a postcodes.io outage must not block real
   // postcodes.
+  let resolvedCountry = country;
   try {
     const lookup = await fetch(
       `https://api.postcodes.io/postcodes/${encodeURIComponent(compactPostcode)}`,
@@ -66,6 +69,10 @@ export async function GET(req: NextRequest) {
         { status: 400 },
       );
     }
+    if (lookup.ok && !resolvedCountry) {
+      const json = (await lookup.json()) as { result?: { country?: string } };
+      if (json?.result?.country) resolvedCountry = json.result.country;
+    }
   } catch {
     // Lookup unavailable — proceed with the supplied coordinates.
   }
@@ -75,6 +82,7 @@ export async function GET(req: NextRequest) {
     lng,
     postcode,
     isEnglandOrWales: england === "true",
+    country: resolvedCountry,
   });
   return NextResponse.json({ context });
 }

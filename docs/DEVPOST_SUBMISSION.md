@@ -1,68 +1,65 @@
 # Devpost Submission Draft — MoulderGeist (Kiroween 2026)
 
-**Category:** Frankenstein *(Target Bonus: Best Student Project — Frankenstein, Best Demo)*
+**Category:** Frankenstein *(Bonus Eligibility: Best Student Project — solo MSc entrant, University of Liverpool)*  
+**Live App:** https://mouldergeist.vercel.app  
+**Repository:** https://github.com/vaibhav4046/mouldergeist (MIT License)
 
 > **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.
 
 ---
 
 ## Inspiration
-Every winter, tenants across Britain who report black mould hear the same dismissive line: *"It's your lifestyle — open a window."* Meanwhile, cold snaps and energy affordability force households to turn heating down below 18 °C, driving cold-corner condensation on uninsulated solid-brick Victorian walls. With **Awaab's Law** (damp and mould duties in force for England social housing since 27 October 2025, Phase 2 from 30 November 2026) and the **1 October 2030 EPC-C MEES** deadline approaching, renters, landlords, and councils need transparent building physics — not blame.
+Every winter, tenants across Britain who report black mould hear the same dismissive line: *"It's your lifestyle — open a window."* Meanwhile, cold snaps and energy affordability push indoor temperatures below 18 °C, driving cold-corner condensation on uninsulated solid-brick Victorian walls. With **Awaab's Law** (Phase 1 damp and mould duties in force for England social housing since 27 October 2025; Phase 2 in force 30 November 2026) and the **1 October 2030 EPC-C MEES** deadline ahead, families, homeowners, landlords, and councils need transparent building physics — not blame.
 
 ## What It Does
-- **Kiroween 3D Landing Page (`/`) & Guided 4-Step Onboarding:** Introduces renters, landlords, and councils in plain English with an atmospheric Three.js gothic roofline (`HeroThreeScene`), an instant UK postcode launcher (`→ /radar`), 3 persona entry cards, interactive cold-snap preview controls, and a **`Hear the Archivist`** spoken audio introduction (ElevenLabs).
-- **Real UK Satellite 3D Terrain Atlas (`/radar`):** A live satellite hybrid atlas — MapLibre GL + Esri World Imagery Clarity/Ultra + OpenFreeMap Liberty labels + AWS Terrarium 3D DEM — with toggleable **3D Roofs** (real OSM building volumes), Gothic Dusk mode, and an embedded Three.js WebGL layer (`src/lib/three-satellite-layer.ts`) painting physics-driven condensation mist plumes, a brass surveyor halo and live weather motes over real rooftops. Stream adjacent streets live via `Explore Next Street` (`/api/radar/nearby`), or toggle in one click to the optional Google Photorealistic 3D Tiles engine (`GoogleSpooky3DMap`).
-- **Full-Duplex Voice Concierge (`Whisper STT + Groq Qwen 3.8 + ElevenLabs TTS`):** Speak or type plain commands like *"Check Manchester M14 6PR"*, *"Drop heating to 14°C"*, or *"Run Fix-It Plan"*. Audio is transcribed via Groq `whisper-large-v3-turbo`, parsed into validated UI actions by `qwen/qwen3.8-27b`, and spoken back by the Archivist with voice-activity barge-in and multi-turn history.
-- **Zero-Jargon Plain-English Simulator (<5 ms):** Dragging the indoor warmth slider down from `19 °C` to `14 °C` recalculates VTT Mould Index (`0–6`), ISO 13788 corner surface temperature, the **3D Corner Thermal Bridge Cutaway** (`ThermalWallCrossSection`), and every 72-hour condensation point instantaneously client-side.
-- **£10k Fix-It Planner (`Karpathy Autoresearch + Groq qwen/qwen3.8-27b`):** Runs 5 rapid `Propose → Deterministic VTT Evaluate → KEEP/DISCARD` iterations within the £10,000 MEES cap, refusing any LLM-invented numbers — the physics engine, not the model, scores every proposal.
-- **Awaab's Law Phase 2 Working-Day Clock & Evidence Pack:** Computes exact England & Wales working-day deadlines (skipping 2026/2027 bank holidays) and exports a printable A4 / Markdown evidence pack.
-- **Production Scalability & Radical Data Honesty:** Hybrid Redis (`ioredis`) + bounded LRU cache across Docker Compose and Kubernetes HPA manifests; Scotland/NI postcodes trigger a Regional Boundary Honesty Notice with zero fabricated EPCs; `(assumed)` EPC fabric fields are explicitly badged.
+- **1818 Mary Shelley Book-Atlas Landing (`/`) with Progressive No-JS Support:** Opens on a clothbound gothic hero over a bespoke copperplate street engraving, leading into cream vellum editorial spreads with an interactive room-warmth experiment, three audience views (Families & Tenants, Homeowners & Landlords, Councils & Researchers), and spoken Archivist audio — with full native `GET /radar?postcode=...` submission even without JS.
+- **SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (`/radar`):** Stitches real aerial photography (**Esri World Imagery Clarity** cross-fading to **Esri World Imagery** at `z18–z19`), **OpenFreeMap** street labels & toggleable **3D Roofs**, **AWS Terrarium 3D DEM** terrain, and an embedded **Three.js `CustomLayerInterface`** rendering real-time physics-driven rooftop condensation mist plumes, a 3D brass surveyor halo, and weather motes. Hydrates real EPCs and KPIs directly on the server (including a `<noscript>` street risk ledger) and supports central-city postcodes like `L1 1JD` via transparent 1.2 km residential terrace expansion.
+- **Full-Duplex Archivist Voice Guide (`Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS`):** Ask plain questions or commands (*"Check Manchester M14 6PR"*, *"Drop temp to 15 degrees"*, *"Run Fix-It Plan"*) and interrupt naturally mid-sentence with voice-activity barge-in.
+- **Instant Client-Side Thermal Simulator:** Dragging indoor warmth from `19 °C` to `14 °C` recalculates ISO 13788 interior corner surface temperatures, the simplified VTT-inspired mould risk index (`0–6`), the 3D corner thermal-bridge cutaway (`ThermalWallCrossSection`), and rooftop mist plumes live in the browser.
+- **Fabric-Guarded £10k Fix-It Planner (`Karpathy-Style Autoresearch + Groq qwen/qwen3.8-27b`):** Evaluates real retrofits inside the £10,000 MEES cap while enforcing strict building-physics guards: solid brick never receives cavity fill, 270 mm lofts and mid-floor flats skip loft wool, double-glazed homes skip glazing, PIV and MVHR are never combined, glazing never degrades wall U-values, draught-proofing honestly adds `+2%` indoor RH (BS 5250 airtightness), non-fabric EPC gain is capped, residual risk never falsely drops to absolute zero, and any measure that raises damp risk is discarded.
+- **Awaab's Law Phase 2 Working-Day Clock & Evidence Pack:** Computes exact England working-day deadlines (skipping 2026/2027 bank holidays; gated strictly to England so Scotland and Wales show their respective regimes honestly) and exports a printable A4 / Markdown evidence pack.
+- **Radical Data Honesty:** Scotland/NI postcodes (`EH1 1YZ`) trigger a Regional Boundary Honesty Notice with zero fabricated EPCs; Wales postcodes (`CF24 4AJ`) report **NRW Wales** rather than querying England-only Environment Agency gauges; offline flood gauges display **EA Offline** instead of `"0 Alerts"`; soil wetness is displayed honestly in volumetric `m³/m³`; and `(assumed)` EPC fabric fields carry an explicit audit badge.
 
 ## Frankenstein Architecture
-We stitched 8 disparate systems into one cohesive instrument:
-1. Real satellite 3D terrain atlas — MapLibre GL + Esri World Imagery Clarity/Ultra + OpenFreeMap Liberty + AWS Terrarium DEM, with an embedded Three.js WebGL layer (`src/lib/three-satellite-layer.ts`)
-2. Finnish VTT mould growth index & ISO 13788 surface condensation physics (`src/lib/vtt-engine.ts`)
-3. GOV.UK MHCLG Beta EPC API (`/api/domestic/search` + `/api/certificate`)
-4. Postcodes.io + Open-Meteo 72-hour hygrothermal forecast
-5. England & Wales statutory working-day holiday calendar + 2030 MEES cap engine
-6. Karpathy-inspired `autoresearch` ratchet loop orchestrated by Groq `qwen/qwen3.8-27b`
-7. ElevenLabs `eleven_flash_v2_5` British voice synthesis
-8. Antigravity connected directly to Kiro Crew (`v0.14.0`) via a custom stdio MCP server
+We stitched 8 disparate live systems into one cohesive street atlas:
+1. Real satellite 3D terrain atlas — MapLibre GL + Esri World Imagery Clarity / Esri World Imagery + OpenFreeMap Liberty + AWS Terrarium DEM, with an embedded Three.js WebGL layer (`src/lib/three-satellite-layer.ts`)
+2. ISO 13788 thermal-bridge physics & simplified VTT-inspired mould risk engine (`src/lib/vtt-engine.ts`)
+3. GOV.UK MHCLG Beta EPC API (`/api/domestic/search` + `/api/certificate`, UPRN deduplicated)
+4. Postcodes.io + Open-Meteo 72-hour hygrothermal & volumetric soil moisture (`m³/m³`) telemetry
+5. Environment Agency Flood Monitoring API (England) + UK National Grid Carbon Intensity API
+6. England statutory working-day holiday calendar + 2030 MEES £10k cap engine
+7. Fabric-guarded Karpathy-style KEEP/DISCARD retrofit loop orchestrated by Groq `qwen/qwen3.8-27b`
+8. ElevenLabs `eleven_flash_v2_5` British voice synthesis + Kiro Crew (`v0.14.0`) MCP bridge
 
-A ghost-story interface, Finnish wood science, English housing law, live government registers, satellite mapping and voice AI — stitched together at the postcode. That unlikely combination is the Frankenstein.
+A gothic book-atlas interface, building physics, English housing law, live government registers, satellite mapping, and voice AI — stitched together at the postcode. That unlikely combination is the Frankenstein.
 
 ## Data Sources (All Live, All Sourced)
-- **EPC certificates:** GOV.UK MHCLG "Get Energy Performance Data" API, England & Wales. The register holds ~30.4 million domestic certificates covering 20.4 million homes (MHCLG register file, 13 Oct 2026).
+- **EPC certificates:** GOV.UK MHCLG "Get Energy Performance Data" API, England & Wales (~30.4 million domestic certificates covering 20.4 million homes; MHCLG register file, 13 Oct 2026).
 - **Geocoding:** Postcodes.io.
-- **Weather, dew point, soil wetness:** Open-Meteo (CC BY 4.0).
-- **Flood alerts & river gauges:** Environment Agency Flood Monitoring API — 1,400 river gauging stations + 1,800 river-level-only sites in England (3,200 total).
+- **Weather, dew point, soil wetness:** Open-Meteo (CC BY 4.0), volumetric `m³/m³`.
+- **Flood alerts & river gauges:** Environment Agency Flood Monitoring API — England only (1,400 river gauging stations + 1,800 river-level-only sites; 3,200 total). Wales = NRW; Scotland = SEPA.
 - **Grid carbon intensity:** National Grid ESO Carbon Intensity API.
-- **Map tiles:** Esri World Imagery, OpenFreeMap Liberty, AWS Terrarium DEM.
+- **Map tiles:** Esri World Imagery Clarity, Esri World Imagery, OpenFreeMap Liberty, AWS Terrarium DEM.
 - **AI:** Groq `qwen/qwen3.8-27b`; ElevenLabs `eleven_flash_v2_5`.
-- **Physics:** VTT mould-growth model (Hukka & Viitanen 1999) + ISO 13788, implemented in TypeScript during the hackathon.
+- **Physics:** ISO 13788 thermal-bridge model + simplified VTT-inspired risk index (Hukka & Viitanen 1999 `RH_crit`), implemented fresh in TypeScript.
 - **Problem evidence:** English Housing Survey 2024–25 — damp in 6% of homes (~1.4 million households); 11% of private renters.
 
 ## Awaab's Law in 30 Seconds
-Named for two-year-old Awaab Ishak, who died in December 2020 after prolonged mould exposure. Phase 1 (27 October 2025) put emergency-hazard and damp-and-mould duties on England's social landlords. Phase 2 (30 November 2026) extends them to excess cold and heat, falls, structural collapse, fire, electrical hazards and domestic hygiene. The clocks: emergency make-safe within 24 hours; significant-hazard investigation within 10 working days; written summary +3 working days; safety work +5 working days; preventative work to start within 5 working days (12-week backstop). Awaab's Law does **not** yet apply to private renting — the government consultation on extending it closes 11:59pm on 18 December 2026. Separately, since 22 June 2026 councils can fine up to £7,000 for a Category 1 hazard not removed when reasonably practicable. Sources: GOV.UK Phase 2 guidance, GOV.UK consultation, GOV.UK £7k fines news, Shelter England.
+Named for two-year-old Awaab Ishak, who died in December 2020 after prolonged mould exposure. Phase 1 (27 October 2025) placed emergency-hazard and damp-and-mould duties on England's social landlords. Phase 2 (30 November 2026) extends them to excess cold and heat, falls, structural collapse, fire, electrical hazards, and domestic hygiene. Clocks: emergency make-safe within 24 hours; significant-hazard investigation within 10 working days; written summary +3 working days; safety work +5 working days; preventative work to start within 5 working days (12-week backstop). Awaab's Law does **not** yet apply to private renting — the government consultation closes at 11:59pm on 18 December 2026. Separately, since 22 June 2026 councils can fine up to £7,000 for a Category 1 hazard not removed when reasonably practicable.
 
-## How We Built It (Kiro Crew + Antigravity)
-To keep our Kiro usage genuine and auditable, we built a stdio MCP bridge (`kirocrew`) connecting Antigravity directly to **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** across 7 conductor/worker runs alongside `.kiro/specs/`, `.kiro/steering/`, `.kiro/hooks/`, `.kiro/agents/`, and `.kiro/settings/mcp.json`:
-- **Kiro Crew Conductor (`chat-2-1796171588`)** authored `.kiro/steering/{product,tech}.md` and the EARS specs in `.kiro/specs/mouldergeist/`.
-- **Kiro Crew Conductor + Worker (`chat-4-1796172383` → `chat-5-1796172463`)** built `vtt-engine.ts`, `awaab-clock.ts`, and `mees-2030.ts`.
-- **Kiro Crew Conductor (`chat-6-1796172678`)** built `autoresearch.ts`, `/api/autoresearch`, and 14 passing unit tests.
-- **Kiro Crew Conductor (`chat-7-1796173224`)** audited our React components against `.kiro/steering/legal-tone.md`, caught a truncated disclaimer in the Markdown export, and patched it.
-- **Kiro Crew Conductor (`chat-8-1796175337`)** built `lookupNearbyPostcodes`, `/api/radar/nearby`, `src/lib/radar-builder.ts`, and 9 nearby-stream unit tests.
-- **Kiro Crew Conductor + Worker (`chat-9-1796177022` → `chat-10-1796177167`)** wired the `GoogleSpooky3DMap` dual-engine switcher into `RadarMap.tsx` and expanded `physics.pbt.test.ts` to 10 `fast-check` invariants.
-- **Kiro Crew Conductor (`chat-5-1796218062`)** engineered `src/lib/cache.ts` (Redis + LRU fallback), `docker-compose.yml` Redis, `k8s/redis.yaml`, `/api/voice/assistant`, `/api/voice/transcribe` (Whisper STT), and 25 unit tests.
-- **Antigravity** implemented the Kiroween Three.js landing page (`HeroThreeScene`, `LandingPage`), the real satellite hybrid 3D terrain atlas (`RadarMap`, `three-satellite-layer.ts`, dual-zoom z19 ultra satellite, 3D roofs, hover cards), Web Audio speech sync (`speech-sync.ts`, `VoiceConciergeDock`), 4-step `GuidedTour`, dual Geo 3D engine (`GoogleSpooky3DMap`, `MapLibre`), Vercel deployment, and Playwright E2E visual verification. (Build history: the earlier pure-Three.js blocky street world and the Dewey mascot were replaced/removed in PR #7–#8 on 2 Dec 2026; the current build is the satellite atlas above.)
+## How We Built It (Honest Kiro Crew + Antigravity Split)
+We built MoulderGeist using Kiro's native primitives (`.kiro/specs/`, `.kiro/steering/`, `.kiro/hooks/`, `.kiro/agents/`, `.kiro/settings/mcp.json`) and a custom stdio MCP bridge (`kirocrew`) driving **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)**, alongside **Antigravity** for visual design, geospatial 3D rendering, hardening, and deployment:
+- **Kiro Crew Conductor & Workers (recorded sessions `chat-2` through `chat-10`, `chat-5-1796218062`, `chat-5-1796220389`, `chat-7-1796221146`):**
+  - Authored `.kiro/steering/{product,tech}.md` and `.kiro/specs/mouldergeist/`.
+  - Built `vtt-engine.ts`, `awaab-clock.ts`, `mees-2030.ts`, `autoresearch.ts` scaffold, `radar-builder.ts` + `/api/radar/nearby`, `uk-open-data.ts` scaffold, hybrid Redis/LRU `cache.ts` + `k8s/redis.yaml`, `/api/voice/assistant`, `/api/voice/transcribe`, and expanded `physics.pbt.test.ts` to 10 `fast-check` invariants.
+  - Audited React components against `.kiro/steering/legal-tone.md` and caught a truncated disclaimer in the Markdown export.
+- **Antigravity (orchestration, visual craft, final judge hardening & deployment):**
+  - Built the 1818 Frankenstein book-atlas landing page (`LandingPage.tsx`, `HeroThreeScene.tsx`, copperplate plates), unified MapLibre satellite + Three.js `CustomLayerInterface` (`RadarMap.tsx`, `three-satellite-layer.ts`), `GoogleSpooky3DMap.tsx`, full-duplex voice UI (`VoiceConciergeDock.tsx`, `speech-sync.ts`), and `GuidedTour.tsx`.
+  - Executed `.kiro/specs/first-place-hardening/`: Fix-It physical fabric guards, central-Liverpool `radar-service.ts` 1.2 km fallback, England-only EA / Wales NRW / volumetric `m³/m³` soil strip, `/radar` direct SSR hydration + `<noscript>` ledger, 87% hero-art compression (`4.3 MB → 578.8 KB`), `.kiro/` hook/steering path repairs, Playwright E2E verification, and Vercel production deployment.
 
-## Real Bug Caught by Property-Based Testing
-Our `fast-check` PBT suite (`src/lib/__tests__/physics.pbt.test.ts`, Property #4) tested dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load and surfaced a real counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` at `100%` *before* subtracting the cold-temperature `rhCrit` curve masked liquid condensation severity. Computing excess against `rawSurfaceRhPct` while clamping only the display value resolved the bug across all 120 property runs.
-
-## Accomplishments & Verification
-- **70 Vitest tests** (including 10 property invariants × 100–120 runs each, 31 voice/duplex/cache tests, 14 autoresearch tests, 9 nearby-stream tests, and 4 UK open-data tests)
-- **5 Playwright E2E tests** (4 scenario tests + 1 smoke test) written against the production build with real MHCLG EPC, Environment Agency flood gauges, Open-Meteo weather/soil, National Grid carbon intensity, and Groq `qwen/qwen3.8-27b` responses
-- **Production-ready Docker standalone + Redis + Kubernetes HPA (2–10 replicas)** manifests validated
+## Real Bugs Caught by Testing & Adversarial Review
+1. **Condensation Clamping Bug (`fast-check` PBT #4):** Dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load surfaced counterexample `rhAt20 = 49.51%, Tout = 0 °C` where clamping `surfaceRhPct` at `100%` *before* subtracting `RH_crit` masked liquid condensation severity. Scoring against unclamped `rawSurfaceRhPct` resolved it across all 120 runs.
+2. **Adversarial Building-Physics & Data-Honesty Audit:** Independent review caught cavity fill offered on solid brick, duplicate loft/glazing recommendations, PIV+MVHR stacking, glazing overwriting wall U-value, draught-proofing reducing RH, absolute-zero risk claims, central-Liverpool postcodes (`L1 1JD`, `L1 8JQ`) returning empty atlases, Awaab deadlines showing outside England, England-only EA queries firing on Cardiff, volumetric `m³/m³` soil shown as `"% Soggy"`, and two `.kiro/` hooks pointing at a non-existent `src/engine/` directory. Every defect was fixed with regression tests in `.kiro/specs/first-place-hardening/`.
 
 ## Pre-Existing Code Disclosure (Kiroween Rules)
-All application code in this repository was written on 1–2 December 2026, inside the Kiroween Submission Period (30 October – 4 December 2026). The only pre-existing elements are standard open-source frameworks and libraries (Next.js 15, React 19, MapLibre GL, Three.js, Tailwind CSS, fast-check, Vitest, Playwright, ioredis — see `package.json`), the published science the physics engine implements (VTT mould-growth model, Hukka & Viitanen 1999; ISO 13788 — implemented fresh in TypeScript during the hackathon, no third-party VTT port used), and live public data accessed through the APIs listed above. The first commit (1 December 2026) is a starter kit of docs, `.kiro` steering/specs and crew briefs created for this project inside the Submission Period. No other pre-existing application code, template project, or earlier project was incorporated.
+All application code in this repository was written on 1–2 December 2026, inside the Kiroween Submission Period (30 October – 4 December 2026). The only pre-existing elements are standard open-source frameworks and libraries (Next.js 15, React 19, MapLibre GL, Three.js, Tailwind CSS, fast-check, Vitest, Playwright, ioredis — see `package.json`), the published science the physics engine implements (ISO 13788 + Hukka & Viitanen 1999 `RH_crit` — implemented fresh in TypeScript during the hackathon, no third-party VTT port used), and live public data accessed through the APIs listed above. The first commit (1 December 2026) is a starter kit of docs, `.kiro` steering/specs and crew briefs created for this project inside the Submission Period. No other pre-existing application code, template project, or earlier project was incorporated.

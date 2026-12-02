@@ -5,7 +5,7 @@
       "name": "engine-tests-on-save",
       "description": "Run unit and property-based tests whenever a core physics, radar, or UK open-data engine file under src/lib/ is saved.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service)\\.ts$",
+      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|uk-grants|council-triage|radar-builder|radar-service)\\.ts$",
       "action": { "type": "command", "command": "npx vitest run src/lib/__tests__ tests/engine" },
       "timeout": 120,
       "enabled": true

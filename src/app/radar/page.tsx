@@ -83,9 +83,17 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
               {initialRadar.postcode.adminDistrict})
             </h1>
             <p className="mt-2 text-xs text-[#DDD3C0]">
-              JavaScript is disabled. Showing live server-rendered GOV.UK EPC and Open-Meteo
-              condensation estimates ({initialRadar.weather.current.tempC.toFixed(1)}°C outside,{" "}
-              {Math.round(initialRadar.weather.current.rhPct)}% outdoor RH).
+              JavaScript is disabled. Showing live server-rendered GOV.UK EPC, ONS geography, and
+              Open-Meteo condensation estimates ({initialRadar.weather.current.tempC.toFixed(1)}°C
+              outside, {Math.round(initialRadar.weather.current.rhPct)}% outdoor RH
+              {initialRadar.postcode.adminWard ? `, Ward: ${initialRadar.postcode.adminWard}` : ""}
+              {initialRadar.postcode.imdDecile
+                ? `, ${initialRadar.postcode.imdScaleName ?? "IMD"} Decile ${initialRadar.postcode.imdDecile}/10`
+                : ""}
+              {initialRadar.postcode.nhsHealthBoard
+                ? `, ${initialRadar.postcode.nhsHealthBoard}`
+                : ""}
+              ).
             </p>
             {initialRadar.properties.length > 0 ? (
               <ul className="mt-4 space-y-2">

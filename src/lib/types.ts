@@ -9,8 +9,17 @@ export interface PostcodeInfo {
   longitude: number;
   country: string;
   adminDistrict: string;
+  adminDistrictCode?: string;
   region: string;
   adminWard?: string;
+  lsoa?: string;
+  lsoaCode?: string;
+  parliamentaryConstituency?: string;
+  nhsHealthBoard?: string;
+  imdRank?: number;
+  imdScaleTotal?: number;
+  imdDecile?: number;
+  imdScaleName?: string;
   isEnglandOrWales: boolean;
 }
 

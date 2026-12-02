@@ -140,14 +140,29 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(scaleBox.x + 2);
     }
 
-    // Check Rights & Letter tab renders cleanly with Awaab's Law deadlines & printable actions
+    // Check Rights & Letter tab renders cleanly with Awaab's Law deadlines, UK Grants & printable actions
     await page.getByTestId("tab-legal").click();
     await expect(drawer.getByText("Awaab's Law Repair Deadlines (England)")).toBeVisible();
+    await expect(drawer.getByTestId("uk-grants-card")).toBeVisible();
+    await expect(page.getByTestId("hud-air-quality")).toBeVisible();
+    await expect(page.getByTestId("hud-imd-badge")).toBeVisible();
     await page.waitForTimeout(350);
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-legal.png"),
       fullPage: false,
     });
+
+    // Switch to Council persona -> verify Street Priority Triage + CSV export button
+    await page.getByTestId("role-council").click();
+    await expect(drawer.getByTestId("council-triage-panel")).toBeVisible();
+    await expect(drawer.getByTestId("export-council-csv")).toBeVisible();
+    expect(await drawer.getByTestId("triage-row").count()).toBeGreaterThan(0);
+    await page.waitForTimeout(350);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-council-triage.png"),
+      fullPage: false,
+    });
+    await page.getByTestId("role-tenant").click();
     await page.getByTestId("tab-physics").click();
 
     // Test Gothic Dusk satellite toggle & screenshot
@@ -205,6 +220,22 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       path: path.join(SCREENSHOT_DIR, "desktop-autoresearch.png"),
       fullPage: false,
     });
+
+    // Switch to Cardiff CF24 4AJ -> Wales statutory accuracy (Renting Homes Wales Act, NOT England Awaab's Law)
+    const cardiffRadarRes = page.waitForResponse(
+      (res) => res.url().includes("/api/radar") && res.url().includes("CF24"),
+      { timeout: 25_000 },
+    );
+    await page.getByTestId("hotspot-chip-CF244AJ").click();
+    await cardiffRadarRes;
+    await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({ timeout: 20_000 });
+    await page.getByTestId("property-pin-btn").first().click();
+    await page.getByTestId("tab-legal").click();
+    await expect(
+      drawer.getByText("Renting Homes (Wales) Act 2016", { exact: true }),
+    ).toBeVisible();
+    await expect(drawer.getByText("Awaab's Law Repair Deadlines (England)")).toHaveCount(0);
+    await expect(drawer.getByText("Welsh Government Warm Homes Nest")).toBeVisible();
 
     // Switch to Edinburgh EH1 1YZ -> Scotland Regional Boundary Honesty Banner, 0 EPC rows
     await page.getByTestId("hotspot-chip-EH11YZ").click();

@@ -1,6 +1,7 @@
 // src/lib/uk-open-data.ts
 // UK open-data context: EA flood monitoring (England only), Open-Meteo volumetric soil moisture/rain/wind,
-// and National Grid Carbon Intensity. Never fabricates "0 Alerts" or "0% Dry" on API timeout.
+// Open-Meteo live outdoor air quality (PM2.5/NO2/EAQI), and National Grid Carbon Intensity.
+// Never fabricates "0 Alerts", "0% Dry", or "0 PM2.5" on API timeout.
 
 import { z } from "zod";
 import { cacheGet, cacheSet } from "@/lib/cache";
@@ -12,6 +13,7 @@ const FloodsSchema = z.object({
   severityLabel: z.string(),
   areas: z.array(z.string()),
   stationsCount: z.number(),
+  nearestStationName: z.string().nullable().optional(),
   rivers: z.array(z.string()),
   note: z.string(),
 });
@@ -32,14 +34,39 @@ const GridSchema = z.object({
   cleanEnergyPct: z.number().nullable(),
 });
 
+const AirQualitySchema = z.object({
+  available: z.boolean(),
+  europeanAqi: z.number().nullable(),
+  pm25UgM3: z.number().nullable(),
+  pm10UgM3: z.number().nullable(),
+  no2UgM3: z.number().nullable(),
+  band: z.enum(["Good", "Fair", "Moderate", "Poor", "Very Poor", "Unavailable"]),
+  windowAdvice: z.string(),
+});
+
 export const UkOpenContextSchema = z.object({
   floods: FloodsSchema,
   ground: GroundSchema,
   grid: GridSchema,
+  airQuality: AirQualitySchema,
   sourcesUsed: z.array(z.string()),
 });
 
 export type UkOpenContext = z.infer<typeof UkOpenContextSchema>;
+
+// source: EEA European Air Quality Index (EAQI) standard bands, status: VERIFIED
+function classifyEaqi(eaqi: number | null): z.infer<typeof AirQualitySchema>["band"] {
+  if (eaqi === null || !Number.isFinite(eaqi)) return "Unavailable";
+  if (eaqi <= 20) return "Good";
+  if (eaqi <= 40) return "Fair";
+  if (eaqi <= 60) return "Moderate";
+  if (eaqi <= 80) return "Poor";
+  return "Very Poor";
+}
+
+// source: WHO Global Air Quality Guidelines (2021) 24-hour guideline values (PM2.5: 15 ug/m3, NO2: 25 ug/m3), status: VERIFIED
+const WHO_PM25_24H_UGM3 = 15;
+const WHO_NO2_24H_UGM3 = 25;
 
 export async function fetchUkOpenContext(params: {
   lat: number;
@@ -53,14 +80,12 @@ export async function fetchUkOpenContext(params: {
     ? params.country.toLowerCase() === "england"
     : params.isEnglandOrWales;
 
-  // Note: cache key scopes by postcode + region (TTL 600s) and ignores minor
-  // lat/lng jitter for the same postcode so surrounding river/soil/grid context
-  // stays hot across repeated radar visits.
-  const cacheKey = `uk-ctx-v3:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
+  // Cache key scopes by postcode + region (TTL 600s) and ignores minor lat/lng jitter
+  const cacheKey = `uk-ctx-v4:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as UkOpenContext;
 
-  const [floodRaw, stationRaw, meteoRaw, gridRaw] = await Promise.all([
+  const [floodRaw, stationRaw, meteoRaw, gridRaw, aqRaw] = await Promise.all([
     isEnglandOnly
       ? fetch(
           `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${params.lat}&long=${params.lng}&dist=15`,
@@ -80,7 +105,7 @@ export async function fetchUkOpenContext(params: {
           .catch(() => null)
       : Promise.resolve(null),
 
-    // Open-Meteo volumetric soil wetness (m³/m³), rain, wind (with hourly fallback if current omitted)
+    // Open-Meteo volumetric soil wetness (m3/m3), rain, wind (with hourly fallback if current omitted)
     fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${params.lat}&longitude=${params.lng}&current=precipitation,rain,soil_moisture_0_to_1cm,wind_speed_10m&hourly=soil_moisture_0_to_1cm&forecast_days=1`,
       { signal: AbortSignal.timeout(4000) },
@@ -97,14 +122,24 @@ export async function fetchUkOpenContext(params: {
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
     })(),
+
+    // Open-Meteo live outdoor air quality (PM2.5, PM10, NO2, EAQI across all 4 UK nations)
+    fetch(
+      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${params.lat}&longitude=${params.lng}&current=european_aqi,pm2_5,pm10,nitrogen_dioxide`,
+      { signal: AbortSignal.timeout(3000) },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
   ]);
 
-  // 3. Parse floods honestly (never report 0 alerts when EA request failed)
+  // 1. Parse floods honestly (never report 0 alerts when EA request failed)
   const floodItems: Array<{ severity?: string; floodAreaID?: string; floodArea?: { riverOrSea?: string } }> | null =
     Array.isArray(floodRaw?.items) ? floodRaw.items : null;
-  const stationItems: unknown[] | null = Array.isArray(stationRaw?.items)
+  const stationItems: Array<{ label?: string }> | null = Array.isArray(stationRaw?.items)
     ? stationRaw.items
     : null;
+  const nearestStationName =
+    stationItems?.find((s) => typeof s?.label === "string" && s.label.trim().length > 0)?.label ?? null;
 
   const countryLabel = params.country ?? (params.isEnglandOrWales ? "England" : "Scotland/NI");
   const floods: z.infer<typeof FloodsSchema> = isEnglandOnly
@@ -116,6 +151,7 @@ export async function fetchUkOpenContext(params: {
           severityLabel: floodItems[0]?.severity ?? "None",
           areas: floodItems.map((f) => f.floodAreaID ?? "").filter(Boolean),
           stationsCount: stationItems?.length ?? 0,
+          nearestStationName,
           rivers: floodItems.map((f) => f.floodArea?.riverOrSea ?? "").filter(Boolean),
           note: "Live Environment Agency flood-monitoring feed (England).",
         }
@@ -126,6 +162,7 @@ export async function fetchUkOpenContext(params: {
           severityLabel: "Feed unavailable",
           areas: [],
           stationsCount: stationItems?.length ?? 0,
+          nearestStationName,
           rivers: [],
           note: "Environment Agency flood API did not respond in time; zero alerts not assumed.",
         }
@@ -136,6 +173,7 @@ export async function fetchUkOpenContext(params: {
         severityLabel: countryLabel === "Wales" ? "NRW Wales" : "Regional",
         areas: [],
         stationsCount: 0,
+        nearestStationName: null,
         rivers: [],
         note:
           countryLabel === "Wales"
@@ -143,8 +181,8 @@ export async function fetchUkOpenContext(params: {
             : "Environment Agency flood sensors cover England rivers; Scotland/NI alerts are published via SEPA / NI Direct.",
       };
 
-  // 4. Parse volumetric soil moisture (m³/m³, 0–1 cm surface layer) honestly
-  // source: Open-Meteo ERA5/ECMWF volumetric soil moisture m³/m³ field capacity thresholds, status: VERIFIED
+  // 2. Parse volumetric soil moisture (m3/m3, 0-1 cm surface layer) honestly
+  // source: Open-Meteo ERA5/ECMWF volumetric soil moisture m3/m3 field capacity thresholds, status: VERIFIED
   const meteoOk = meteoRaw !== null && typeof meteoRaw === "object";
   const currentSoil = meteoRaw?.current?.soil_moisture_0_to_1cm;
   const hourlySoil: unknown = meteoRaw?.hourly?.soil_moisture_0_to_1cm;
@@ -163,8 +201,8 @@ export async function fetchUkOpenContext(params: {
   const hasSoil = rawSoil !== null;
   const soilMoistureM3 = hasSoil ? Math.round(rawSoil * 100) / 100 : null;
   const soilMoisturePct = hasSoil ? Math.round(Math.min(100, Math.max(0, rawSoil * 100))) : null;
-  const dryThresholdM3 = 0.2; // source: sandy/loam dry topsoil threshold (m³/m³), status: VERIFIED
-  const waterloggedThresholdM3 = 0.43; // source: UK loam saturation/waterlogged threshold (m³/m³), status: VERIFIED
+  const dryThresholdM3 = 0.2; // source: sandy/loam dry topsoil threshold (m3/m3), status: VERIFIED
+  const waterloggedThresholdM3 = 0.43; // source: UK loam saturation/waterlogged threshold (m3/m3), status: VERIFIED
 
   const wetnessLabel: z.infer<typeof GroundSchema>["wetnessLabel"] = !hasSoil
     ? "Unavailable"
@@ -188,7 +226,7 @@ export async function fetchUkOpenContext(params: {
     available: groundAvailable,
   };
 
-  // 5. Parse National Grid Carbon Intensity
+  // 3. Parse National Grid Carbon Intensity
   const generationMix: Array<{ fuel: string; perc: number }> =
     gridRaw?.data?.[0]?.data?.[0]?.generationmix ?? [];
   const cleanFuels = new Set(["wind", "solar", "hydro", "nuclear"]);
@@ -208,9 +246,40 @@ export async function fetchUkOpenContext(params: {
     cleanEnergyPct: cleanPct,
   };
 
+  // 4. Parse live outdoor air quality honestly (never fabricate 0 on failure)
+  const rawEaqi = aqRaw?.current?.european_aqi;
+  const rawPm25 = aqRaw?.current?.pm2_5;
+  const rawPm10 = aqRaw?.current?.pm10;
+  const rawNo2 = aqRaw?.current?.nitrogen_dioxide;
+  const europeanAqi = typeof rawEaqi === "number" && Number.isFinite(rawEaqi) ? Math.round(rawEaqi) : null;
+  const pm25UgM3 = typeof rawPm25 === "number" && Number.isFinite(rawPm25) ? Math.round(rawPm25 * 10) / 10 : null;
+  const pm10UgM3 = typeof rawPm10 === "number" && Number.isFinite(rawPm10) ? Math.round(rawPm10 * 10) / 10 : null;
+  const no2UgM3 = typeof rawNo2 === "number" && Number.isFinite(rawNo2) ? Math.round(rawNo2 * 10) / 10 : null;
+  const aqAvailable = europeanAqi !== null || pm25UgM3 !== null || no2UgM3 !== null;
+  const aqBand = aqAvailable ? classifyEaqi(europeanAqi) : "Unavailable";
+
+  const elevatedNo2 = no2UgM3 !== null && no2UgM3 > WHO_NO2_24H_UGM3;
+  const elevatedPm25 = pm25UgM3 !== null && pm25UgM3 > WHO_PM25_24H_UGM3;
+  const windowAdvice = !aqAvailable
+    ? "Outdoor air quality feed unavailable; check DEFRA UK-AIR before relying on street-side windows."
+    : elevatedNo2 || elevatedPm25
+      ? `Outdoor pollution exceeds WHO 24h guideline (${elevatedNo2 ? `NO2 ${no2UgM3} ug/m3` : ""}${elevatedNo2 && elevatedPm25 ? ", " : ""}${elevatedPm25 ? `PM2.5 ${pm25UgM3} ug/m3` : ""}). Opening street-facing windows brings traffic air and cold moisture inside; filtered PIV or continuous extraction is preferred.`
+      : `Outdoor air quality is ${aqBand} (PM2.5 ${pm25UgM3 ?? "n/a"} ug/m3, NO2 ${no2UgM3 ?? "n/a"} ug/m3). Short purge ventilation works when outdoor air is drier than indoors, but cold solid walls still need insulation or extraction.`;
+
+  const airQuality: z.infer<typeof AirQualitySchema> = {
+    available: aqAvailable,
+    europeanAqi,
+    pm25UgM3,
+    pm10UgM3,
+    no2UgM3,
+    band: aqBand,
+    windowAdvice,
+  };
+
   const sourcesUsed = [
     ...(isEnglandOnly && floodItems !== null ? ["Environment Agency Flood Monitoring API"] : []),
     ...(groundAvailable ? ["Open-Meteo"] : []),
+    ...(aqAvailable ? ["Open-Meteo Air Quality API"] : []),
     ...(grid.intensityGco2 !== null ? ["UK National Grid Carbon Intensity API"] : []),
   ];
 
@@ -218,6 +287,7 @@ export async function fetchUkOpenContext(params: {
     floods,
     ground,
     grid,
+    airQuality,
     sourcesUsed,
   };
 

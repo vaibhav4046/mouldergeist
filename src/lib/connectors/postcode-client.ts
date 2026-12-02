@@ -8,6 +8,35 @@ interface CachedEntry {
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const postcodeCache = new Map<string, CachedEntry>();
 
+// Verified official LSOA/DataZone counts used by ONS Postcode Directory (Postcodes.io)
+// source: MHCLG IMD 2019 (32,844 England LSOAs), Welsh Govt WIMD 2019 (1,909),
+// Scottish Govt SIMD 2020 (6,976), NISRA NIMDM 2017 (890), status: VERIFIED
+const IMD_DENOMINATORS: Record<string, { total: number; scaleName: string }> = {
+  england: { total: 32844, scaleName: "England IMD" },
+  wales: { total: 1909, scaleName: "Wales WIMD" },
+  scotland: { total: 6976, scaleName: "Scotland SIMD" },
+  "northern ireland": { total: 890, scaleName: "NI NIMDM" },
+};
+
+export function computeImdSummary(
+  rank: number | null | undefined,
+  country: string,
+): { imdRank: number; imdScaleTotal: number; imdDecile: number; imdScaleName: string } | null {
+  if (typeof rank !== "number" || !Number.isFinite(rank) || rank < 1) {
+    return null;
+  }
+  const meta = IMD_DENOMINATORS[country.trim().toLowerCase()];
+  if (!meta) return null;
+  const total = Math.max(meta.total, Math.round(rank));
+  const decile = Math.min(10, Math.max(1, Math.ceil((rank / total) * 10)));
+  return {
+    imdRank: Math.round(rank),
+    imdScaleTotal: total,
+    imdDecile: decile,
+    imdScaleName: meta.scaleName,
+  };
+}
+
 export function normalizeUkPostcode(raw: string): string {
   const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (cleaned.length >= 5) {
@@ -39,12 +68,30 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
         longitude?: number;
         country?: string;
         admin_district?: string;
-        region?: string;
+        admin_ward?: string;
+        region?: string | null;
+        lsoa?: string | null;
+        lsoa21?: string | null;
+        parliamentary_constituency?: string | null;
+        parliamentary_constituency_2024?: string | null;
+        icb?: string | null;
+        nhs_ha?: string | null;
+        index_of_multiple_deprivation?: number | null;
+        codes?: {
+          admin_district?: string | null;
+          lsoa?: string | null;
+          lsoa21?: string | null;
+        };
       };
     };
     const r = json.result;
     if (r && typeof r.latitude === "number" && typeof r.longitude === "number") {
       const country = r.country ?? "Unknown";
+      const imd = computeImdSummary(r.index_of_multiple_deprivation, country);
+      const nhsHealthBoard =
+        country === "England" && r.icb && r.icb !== "England"
+          ? r.icb
+          : (r.nhs_ha ?? undefined);
       const info: PostcodeInfo = {
         query: rawQuery.trim(),
         normalized: r.postcode ?? normalized,
@@ -52,7 +99,18 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
         longitude: r.longitude,
         country,
         adminDistrict: r.admin_district ?? "Unknown",
+        adminDistrictCode: r.codes?.admin_district ?? undefined,
         region: r.region ?? country,
+        adminWard: r.admin_ward ?? undefined,
+        lsoa: r.lsoa21 ?? r.lsoa ?? undefined,
+        lsoaCode: r.codes?.lsoa21 ?? r.codes?.lsoa ?? undefined,
+        parliamentaryConstituency:
+          r.parliamentary_constituency_2024 ?? r.parliamentary_constituency ?? undefined,
+        nhsHealthBoard,
+        imdRank: imd?.imdRank,
+        imdScaleTotal: imd?.imdScaleTotal,
+        imdDecile: imd?.imdDecile,
+        imdScaleName: imd?.imdScaleName,
         isEnglandOrWales: country === "England" || country === "Wales",
       };
       postcodeCache.set(normalized, { expiresAt: Date.now() + CACHE_TTL_MS, value: info });

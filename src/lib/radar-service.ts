@@ -89,7 +89,7 @@ export async function buildRadarData(params: {
 }): Promise<RadarResponse> {
   const indoorTempC = params.indoorTempC ?? 19;
   const indoorRhPct = params.indoorRhPct ?? 62;
-  const cacheKey = `radar-v3:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
+  const cacheKey = `radar-v4:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as RadarResponse;
 

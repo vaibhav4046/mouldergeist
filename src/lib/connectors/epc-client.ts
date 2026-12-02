@@ -321,6 +321,29 @@ const SNAPSHOT_FALLBACKS: Record<string, EpcProperty[]> = {
       "cached-snapshot",
     ),
   ],
+  "CF24 4AJ": [
+    mapCertificateData(
+      "1900-3002-0722-1597-3263",
+      {
+        uprn: 100100029447,
+        postcode: "CF24 4AJ",
+        post_town: "CARDIFF",
+        current_energy_efficiency_band: "C",
+        energy_rating_current: 75,
+        potential_energy_efficiency_band: "C",
+        energy_rating_potential: 80,
+        total_floor_area: 140,
+        registration_date: "2026-02-13",
+        walls: [{ description: { value: "Sandstone, as built, no insulation (assumed)" } }],
+        roofs: [{ description: { value: "Pitched, 200 mm loft insulation" } }],
+        floors: [{ description: { value: "Suspended, no insulation (assumed)" } }],
+        window: { description: { value: "Fully double glazed" } },
+        main_heating: { description: { value: "Boiler and radiators, mains gas" } },
+      },
+      { certificateNumber: "1900-3002-0722-1597-3263", addressLine1: "CF24 4AJ Cathays Terrace", council: "Cardiff" },
+      "cached-snapshot",
+    ),
+  ],
 };
 
 export async function fetchEpcForPostcode(

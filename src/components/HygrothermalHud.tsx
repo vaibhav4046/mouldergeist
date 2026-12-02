@@ -1,12 +1,13 @@
 "use client";
 
-import { DropHalfBottom, Lightning, Plant, ThermometerCold, Waves } from "@phosphor-icons/react";
-import type { IndoorAssumptions, WeatherSnapshot } from "@/lib/types";
+import { DropHalfBottom, Lightning, MapPinArea, Plant, ThermometerCold, Waves, Wind } from "@phosphor-icons/react";
+import type { IndoorAssumptions, PostcodeInfo, WeatherSnapshot } from "@/lib/types";
 import type { UkOpenContext } from "@/lib/uk-open-data";
 
 interface HygrothermalHudProps {
   weather: WeatherSnapshot;
   assumptions: IndoorAssumptions;
+  postcode?: PostcodeInfo;
   ukContext?: UkOpenContext | null;
   onIndoorTempChange: (tempC: number) => void;
   onIndoorRhChange: (rhPct: number) => void;
@@ -15,10 +16,16 @@ interface HygrothermalHudProps {
 export function HygrothermalHud({
   weather,
   assumptions,
+  postcode,
   ukContext,
   onIndoorTempChange,
   onIndoorRhChange,
 }: HygrothermalHudProps) {
+  const aq = ukContext?.airQuality;
+  const elevatedAir =
+    aq?.available &&
+    ((aq.no2UgM3 !== null && aq.no2UgM3 > 25) || (aq.pm25UgM3 !== null && aq.pm25UgM3 > 15));
+  const imdPriority = typeof postcode?.imdDecile === "number" && postcode.imdDecile <= 2;
   return (
     <section
       aria-label="Outside weather, UK open context, and home warmth simulator"
@@ -104,6 +111,61 @@ export function HygrothermalHud({
                 : ukContext?.grid.index ?? "..."}
             </div>
             <div className="text-[10px] text-[#DDD3C0]">UK Grid</div>
+          </div>
+        </div>
+
+        {/* Live Outdoor Air Quality (NO2 / PM2.5) + ONS IMD Deprivation Strip */}
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-center">
+          <div
+            data-testid="hud-air-quality"
+            title={aq?.windowAdvice ?? "Live Open-Meteo outdoor air quality"}
+            className={`rounded-lg border bg-[#120D1A]/85 p-1.5 ${
+              elevatedAir ? "border-[#D9641A]/55" : "border-[#F2E9D8]/14"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-center gap-1 whitespace-nowrap text-[10.5px] font-bold ${
+                elevatedAir ? "text-[#FFB37A]" : "text-[#94C79E]"
+              }`}
+            >
+              <Wind size={12} weight="duotone" className="shrink-0" />
+              {aq?.available
+                ? aq.no2UgM3 !== null
+                  ? `NO2 ${Math.round(aq.no2UgM3)} · ${aq.band === "Moderate" ? "Mod" : aq.band === "Very Poor" ? "V.Poor" : aq.band}`
+                  : aq.band
+                : "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {aq?.available && aq.pm25UgM3 !== null
+                ? `PM2.5 ${aq.pm25UgM3.toFixed(1)} ug/m3`
+                : "Outdoor Air"}
+            </div>
+          </div>
+
+          <div
+            data-testid="hud-imd-badge"
+            title={
+              postcode?.imdRank
+                ? `${postcode.imdScaleName}: Rank ${postcode.imdRank.toLocaleString("en-GB")} / ${postcode.imdScaleTotal?.toLocaleString("en-GB")}${postcode.nhsHealthBoard ? ` | ${postcode.nhsHealthBoard}` : ""}`
+                : "ONS Index of Multiple Deprivation"
+            }
+            className={`rounded-lg border bg-[#120D1A]/85 p-1.5 ${
+              imdPriority ? "border-[#B83B56]/60" : "border-[#F2E9D8]/14"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-center gap-1 text-[10.5px] font-bold ${
+                imdPriority ? "text-[#F08CA2]" : "text-[#BFB0E8]"
+              }`}
+            >
+              <MapPinArea size={12} weight="duotone" />
+              {postcode?.imdDecile
+                ? `Decile ${postcode.imdDecile}/10`
+                : postcode?.adminWard ?? postcode?.adminDistrict ?? "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {postcode?.imdScaleName ?? "ONS Ward"}
+            </div>
           </div>
         </div>
 

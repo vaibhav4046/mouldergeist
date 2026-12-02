@@ -17,19 +17,21 @@ Every winter, tenants across Britain who report black mould hear the same dismis
 - **Full-Duplex Archivist Voice Guide (`Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS`):** Ask plain questions or commands (*"Check Manchester M14 6PR"*, *"Drop temp to 15 degrees"*, *"Run Fix-It Plan"*) and interrupt naturally mid-sentence with voice-activity barge-in.
 - **Instant Client-Side Thermal Simulator:** Dragging indoor warmth from `19 °C` to `14 °C` recalculates ISO 13788 interior corner surface temperatures, the simplified VTT-inspired mould risk index (`0–6`), the 3D corner thermal-bridge cutaway (`ThermalWallCrossSection`), and rooftop mist plumes live in the browser.
 - **Fabric-Guarded £10k Fix-It Planner (`Karpathy-Style Autoresearch + Groq qwen/qwen3.8-27b`):** Evaluates real retrofits inside the £10,000 MEES cap while enforcing strict building-physics guards: solid brick never receives cavity fill, 270 mm lofts and mid-floor flats skip loft wool, double-glazed homes skip glazing, PIV and MVHR are never combined, glazing never degrades wall U-values, draught-proofing honestly adds `+2%` indoor RH (BS 5250 airtightness), non-fabric EPC gain is capped, residual risk never falsely drops to absolute zero, and any measure that raises damp risk is discarded.
-- **Awaab's Law Phase 2 Working-Day Clock & Evidence Pack:** Computes exact England working-day deadlines (skipping 2026/2027 bank holidays; gated strictly to England so Scotland and Wales show their respective regimes honestly) and exports a printable A4 / Markdown evidence pack.
+- **Awaab's Law Phase 2 Working-Day Clock, UK Grant Signposting & Evidence Pack:** Computes exact England working-day deadlines (skipping 2026/2027 bank holidays; gated strictly to England so Wales displays **Renting Homes (Wales) Act 2016** and Scotland displays the **Scottish Repairing Standard**), surfaces indicative nation-gated UK retrofit schemes (**Warm Homes: Local Grant**, **Warm Homes: Social Housing Fund**, **Boiler Upgrade Scheme**, **Warm Homes Nest Wales**, **Home Energy Scotland**), and exports a printable A4 / Markdown evidence pack.
+- **Council & UK Government Street Priority Triage (`Council` Mode):** Ranks every scanned home on a street (`Immediate / Priority / Monitor`) with ONS Local Authority GSS code, Ward, LSOA21, 2024 Parliamentary Constituency, official **IMD/WIMD/SIMD Deprivation Decile**, **NHS Integrated Care Board / Health Board**, live outdoor `NO2` / `PM2.5` air quality (evaluating "just open a window" against WHO 2021 guidelines), and one-click RFC-4180 formula-safe **Council CSV Export**.
 - **Radical Data Honesty:** Scotland/NI postcodes (`EH1 1YZ`) trigger a Regional Boundary Honesty Notice with zero fabricated EPCs; Wales postcodes (`CF24 4AJ`) report **NRW Wales** rather than querying England-only Environment Agency gauges; offline flood gauges display **EA Offline** instead of `"0 Alerts"`; soil wetness is displayed honestly in volumetric `m³/m³`; and `(assumed)` EPC fabric fields carry an explicit audit badge.
 
 ## Frankenstein Architecture
-We stitched 8 disparate live systems into one cohesive street atlas:
+We stitched 9 disparate live systems into one cohesive street atlas:
 1. Real satellite 3D terrain atlas - MapLibre GL + Esri World Imagery Clarity / Esri World Imagery + OpenFreeMap Liberty + AWS Terrarium DEM, with an embedded Three.js WebGL layer (`src/lib/three-satellite-layer.ts`)
 2. ISO 13788 thermal-bridge physics & simplified VTT-inspired mould risk engine (`src/lib/vtt-engine.ts`)
 3. GOV.UK MHCLG Beta EPC API (`/api/domestic/search` + `/api/certificate`, UPRN deduplicated)
-4. Postcodes.io + Open-Meteo 72-hour hygrothermal & volumetric soil moisture (`m³/m³`) telemetry
-5. Environment Agency Flood Monitoring API (England) + UK National Grid Carbon Intensity API
-6. England statutory working-day holiday calendar + 2030 MEES £10k cap engine
-7. Fabric-guarded Karpathy-style KEEP/DISCARD retrofit loop orchestrated by Groq `qwen/qwen3.8-27b`
-8. ElevenLabs `eleven_flash_v2_5` British voice synthesis + Kiro Crew (`v0.14.0`) MCP bridge
+4. Postcodes.io + ONS Geographies (Ward, LSOA21, Local Authority GSS, 2024 Parliamentary Constituency, official IMD/WIMD/SIMD Deprivation Deciles, NHS ICB / Health Board)
+5. Open-Meteo 72-hour hygrothermal weather, volumetric soil wetness (`m³/m³`), and live outdoor air quality (`NO2`, `PM2.5`, EAQI)
+6. Environment Agency Flood Monitoring API (England) + UK National Grid Carbon Intensity API
+7. Nation-accurate UK statutory housing clocks (England Awaab's Law Phase 2 / Renting Homes Wales Act 2016 / Scottish Repairing Standard) + 2030 MEES £10k cap + UK Grant Signposting + Council CSV Triage
+8. Fabric-guarded Karpathy-style KEEP/DISCARD retrofit loop orchestrated by Groq `qwen/qwen3.8-27b`
+9. ElevenLabs `eleven_flash_v2_5` British voice synthesis + committed Kiro Crew (`v0.14.0`) MCP bridge (`kirocrew-mcp/server.py`)
 
 A gothic book-atlas interface, building physics, English housing law, live government registers, satellite mapping, and voice AI - stitched together at the postcode. That unlikely combination is the Frankenstein.
 

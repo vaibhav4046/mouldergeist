@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Fraunces, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
@@ -25,10 +25,40 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-mono",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#120D1A",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://mouldergeist.vercel.app"),
   title: "MoulderGeist: Gothic 3D Street Atlas of British Home Damp",
   description:
-    "A bookish 3D Victorian street atlas built from England and Wales home energy records, weather, river gauges, and clean grid data.",
+    "Live UK 3D satellite street atlas stitching 30M+ GOV.UK EPCs, ISO 13788 condensation physics, Awaab's Law Phase 2 clocks, ONS deprivation deciles, NHS boards, and NO2/PM2.5 air quality.",
+  openGraph: {
+    type: "website",
+    locale: "en_GB",
+    url: "https://mouldergeist.vercel.app",
+    siteName: "MoulderGeist",
+    title: "MoulderGeist: British Satellite Street Atlas of Damp & Home Warmth",
+    description:
+      "Mould is building physics, not blame. Inspect any England & Wales postcode with live EPCs, 72h weather, outdoor air quality, Awaab's Law deadlines, and Council CSV triage.",
+    images: [
+      {
+        url: "/art/gothic-street-plate.jpg",
+        width: 1200,
+        height: 675,
+        alt: "MoulderGeist 1818 gothic copperplate street atlas of British home damp",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MoulderGeist: Gothic 3D Street Atlas of British Home Damp",
+    description:
+      "Nine live UK public subsystems bound into one real-time 3D satellite building-physics atlas.",
+    images: ["/art/gothic-street-plate.jpg"],
+  },
 };
 
 export default function RootLayout({

@@ -21,3 +21,6 @@ video/renders/
 CLAUDE.md
 tsconfig.tsbuildinfo
 
+
+.vercel
+.env*

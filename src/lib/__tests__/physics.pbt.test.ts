@@ -11,6 +11,7 @@ import {
   deduplicateByLatestRegistration,
   fetchEpcForPostcode,
 } from "@/lib/connectors/epc-client";
+import { buildRadarProperty } from "@/lib/radar-builder";
 import type { RawEpcSearchRow } from "@/lib/types";
 
 describe("MoulderGeist Physics & Statutory PBT Suite", () => {
@@ -223,6 +224,109 @@ describe("MoulderGeist Physics & Statutory PBT Suite", () => {
         },
       ),
       { numRuns: 100 },
+    );
+  });
+
+  it("9. buildRadarProperty keeps coordinate jitter within 0.003 deg of postcode anchor", () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: 49.0, max: 61.0, noNaN: true }),
+        fc.double({ min: -8.0, max: 2.0, noNaN: true }),
+        fc.integer({ min: 0, max: 50 }),
+        fc.string({ minLength: 4, maxLength: 16 }),
+        (anchorLat, anchorLng, index, uprn) => {
+          const built = buildRadarProperty(
+            {
+              certificateNumber: `cert-${uprn}`,
+              uprn,
+              label: "Test Home",
+              postcode: "L15 3JA",
+              postTown: "Liverpool",
+              council: "Liverpool",
+              registrationDate: "2024-01-15",
+              currentBand: "D",
+              currentScore: 60,
+              potentialBand: "C",
+              potentialScore: 76,
+              totalFloorAreaSqm: 82,
+              walls: "Solid brick, no insulation",
+              roofs: "Pitched, 150 mm loft insulation",
+              floors: "Suspended, no insulation (assumed)",
+              windows: "Fully double glazed",
+              heating: "Boiler and radiators, mains gas",
+              enriched: true,
+              audit: auditAssumedFabric({
+                walls: "Solid brick, no insulation",
+                roofs: "Pitched, 150 mm loft insulation",
+                floors: "Suspended, no insulation (assumed)",
+                windows: "Fully double glazed",
+                heating: "Boiler and radiators, mains gas",
+              }),
+              dataSource: "live-mhclg",
+            },
+            anchorLat,
+            anchorLng,
+            index,
+            { indoorTempC: 19, indoorRhPct: 62 },
+            {
+              latitude: anchorLat,
+              longitude: anchorLng,
+              fetchedAt: "2026-12-01T12:00:00Z",
+              current: {
+                tempC: 7,
+                rhPct: 85,
+                dewPointC: 4.6,
+                precipitationMm: 0,
+                windSpeedKmh: 12,
+                surfacePressureHpa: 1012,
+              },
+              hourly: [],
+              dataSource: "live-open-meteo",
+            },
+          );
+          expect(Number.isFinite(built.latitude)).toBe(true);
+          expect(Number.isFinite(built.longitude)).toBe(true);
+          expect(Math.abs(built.latitude - anchorLat)).toBeLessThan(0.003);
+          expect(Math.abs(built.longitude - anchorLng)).toBeLessThan(0.003);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
+
+  it("10. assessVttRisk handles arbitrary hourlyForecast lengths (0..12) and extreme outdoor temps (-10..25C) keeping vttIndex finite in [0,6] and hauntScore integer in [0,100]", () => {
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            time: fc.constant("1970-01-01T00:00:00.000Z"),
+            tempC: fc.double({ min: -10, max: 25, noNaN: true }),
+            rhPct: fc.double({ min: 30, max: 100, noNaN: true }),
+            dewPointC: fc.double({ min: -20, max: 25, noNaN: true }),
+            precipitationMm: fc.double({ min: 0, max: 50, noNaN: true }),
+          }),
+          { minLength: 0, maxLength: 12 },
+        ),
+        fc.double({ min: -10, max: 25, noNaN: true }),
+        fc.double({ min: 15, max: 24, noNaN: true }),
+        fc.double({ min: 40, max: 85, noNaN: true }),
+        (hourlyForecast, outdoorTempC, indoorTempC, indoorRhPct) => {
+          const res = assessVttRisk({
+            wallDescription: "Solid brick",
+            indoor: { indoorTempC, indoorRhPct },
+            outdoorTempC,
+            outdoorRhPct: 80,
+            hourlyForecast,
+          });
+          expect(Number.isFinite(res.vttIndex)).toBe(true);
+          expect(res.vttIndex).toBeGreaterThanOrEqual(0);
+          expect(res.vttIndex).toBeLessThanOrEqual(6);
+          expect(Number.isInteger(res.hauntScore)).toBe(true);
+          expect(res.hauntScore).toBeGreaterThanOrEqual(0);
+          expect(res.hauntScore).toBeLessThanOrEqual(100);
+        },
+      ),
+      { numRuns: 150 },
     );
   });
 });

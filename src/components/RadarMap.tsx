@@ -16,6 +16,8 @@ import {
 import { DeweyDoodle } from "@/components/DeweyDoodle";
 import { GtaMinimap } from "@/components/SpookyAssets";
 import type { MascotState, PostcodeInfo, RadarProperty } from "@/lib/types";
+import { GoogleSpooky3DMap } from "@/components/GoogleSpooky3DMap";
+import { Satellite } from "lucide-react";
 
 interface RadarMapProps {
   postcode: PostcodeInfo;
@@ -28,6 +30,7 @@ interface RadarMapProps {
 }
 
 const LIBERTY_3D_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() ?? "";
 
 function scoreColor(hauntScore: number): string {
   if (hauntScore >= 70) return "#FF3B7F";
@@ -363,6 +366,15 @@ export function RadarMap({
   const [orbiting, setOrbiting] = useState(false);
   const [roamEnabled, setRoamEnabled] = useState(true);
   const [bearingDeg, setBearingDeg] = useState(-24);
+
+  const [mapEngine, setMapEngine] = useState<"google-3d" | "kiro-3d">(
+    googleMapsApiKey.length > 0 ? "google-3d" : "kiro-3d"
+  );
+  const [showGoogleKeyHint, setShowGoogleKeyHint] = useState(false);
+  const [googleFallbackNote, setGoogleFallbackNote] = useState<string | null>(null);
+
+  const effectiveReady =
+    mapEngine === "google-3d" && googleMapsApiKey.length > 0 ? true : mapReady;
 
   const [deweyPos, setDeweyPos] = useState<{
     lat: number;
@@ -798,14 +810,37 @@ export function RadarMap({
   return (
     <div
       data-testid="radar-map-container"
-      data-map-ready={mapReady ? "true" : "false"}
+      data-map-ready={effectiveReady ? "true" : "false"}
       className="relative flex h-full w-full flex-col overflow-hidden bg-[#0D0A14] sm:block"
     >
       <div
-        ref={containerRef}
         className="relative h-64 w-full shrink-0 sm:h-full"
         aria-label="Interactive 3D GTA Roam UK mould risk map"
-      />
+      >
+        <div
+          className={`${mapEngine === "google-3d" && googleMapsApiKey.length > 0 ? "hidden" : ""} h-full w-full`}
+        >
+          <div ref={containerRef} className="h-full w-full" />
+        </div>
+        {mapEngine === "google-3d" && googleMapsApiKey.length > 0 && (
+          <GoogleSpooky3DMap
+            apiKey={googleMapsApiKey}
+            postcode={postcode}
+            properties={properties}
+            selectedCert={selectedCert}
+            deweyPos={deweyPos}
+            is3D={is3D}
+            orbiting={orbiting}
+            onSelectProperty={onSelectProperty}
+            onGlideTo={(lat, lng) => glideDeweyTo(lat, lng, true)}
+            onHeadingChange={setBearingDeg}
+            onFallbackToVector={(reason) => {
+              setGoogleFallbackNote(reason);
+              setMapEngine("kiro-3d");
+            }}
+          />
+        )}
+      </div>
 
       {/* Atmospheric Kiro-purple skyline twilight vignette */}
       <div
@@ -815,6 +850,28 @@ export function RadarMap({
 
       {/* Top-Right 3D Camera & GTA Roam Controls */}
       <div className="no-print absolute top-3 right-14 z-10 flex flex-wrap items-center justify-end gap-1.5">
+        {/* Map engine toggle */}
+        <button
+          type="button"
+          data-testid="map-engine-toggle"
+          onClick={() => {
+            if (googleMapsApiKey.length > 0) {
+              setMapEngine((prev) => (prev === "google-3d" ? "kiro-3d" : "google-3d"));
+              setGoogleFallbackNote(null);
+            } else {
+              setShowGoogleKeyHint((prev) => !prev);
+            }
+          }}
+          aria-pressed={mapEngine === "google-3d"}
+          className={`kiro-glass inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+            mapEngine === "google-3d"
+              ? "border-[#7FA65A]/80 text-[#B7E38C]"
+              : "text-[#C9B8FF] hover:border-[#7B4DFF]"
+          }`}
+        >
+          <Satellite className="h-3.5 w-3.5" aria-hidden="true" />
+          {mapEngine === "google-3d" ? "Google 3D Sat" : "Kiro 3D Vector"}
+        </button>
         <button
           type="button"
           onClick={() => setRoamEnabled((prev) => !prev)}
@@ -940,6 +997,27 @@ export function RadarMap({
           <p className="kiro-glass rounded-lg px-3 py-1.5 text-xs text-[#C9B8FF]">
             3D WebGL view unavailable in this browser context
           </p>
+        </div>
+      )}
+
+      {(showGoogleKeyHint || googleFallbackNote) && (
+        <div className="kiro-glass no-print absolute top-14 right-14 z-20 flex max-w-xs items-start gap-2 rounded-xl px-3 py-2 text-xs text-[#F4EFE6] shadow-lg">
+          <span className="flex-1">
+            {googleFallbackNote
+              ? `Switched to Kiro 3D Vector: ${googleFallbackNote}`
+              : "Add NEXT_PUBLIC_GOOGLE_MAPS_API_KEY for Photorealistic 3D Satellite"}
+          </span>
+          <button
+            type="button"
+            aria-label="Dismiss hint"
+            onClick={() => {
+              setShowGoogleKeyHint(false);
+              setGoogleFallbackNote(null);
+            }}
+            className="shrink-0 font-bold text-[#C9B8FF] hover:text-[#F4EFE6]"
+          >
+            x
+          </button>
         </div>
       )}
 

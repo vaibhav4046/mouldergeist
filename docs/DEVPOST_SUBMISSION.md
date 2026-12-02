@@ -27,12 +27,14 @@ We stitched 7 disparate systems into one cohesive instrument:
 7. Antigravity connected directly to Kiro Crew (`v0.14.0`) via a custom stdio MCP server
 
 ## How We Built It (Kiro Crew + Antigravity)
-To keep our Kiro usage genuine and auditable, we built a stdio MCP bridge (`kirocrew`) connecting Antigravity directly to **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)**:
+To keep our Kiro usage genuine and auditable, we built a stdio MCP bridge (`kirocrew`) connecting Antigravity directly to **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** across 6 conductor/worker runs alongside `.kiro/specs/`, `.kiro/steering/`, `.kiro/hooks/`, `.kiro/agents/`, and `.kiro/settings/mcp.json`:
 - **Kiro Crew Conductor (`chat-2-1796171588`)** authored `.kiro/steering/{product,tech}.md` and the EARS specs in `.kiro/specs/mouldergeist/`.
 - **Kiro Crew Conductor + Worker (`chat-4-1796172383` → `chat-5-1796172463`)** built `vtt-engine.ts`, `awaab-clock.ts`, and `mees-2030.ts`.
 - **Kiro Crew Conductor (`chat-6-1796172678`)** built `autoresearch.ts`, `/api/autoresearch`, and 14 passing unit tests.
 - **Kiro Crew Conductor (`chat-7-1796173224`)** audited our React components against `.kiro/steering/legal-tone.md`, caught a truncated disclaimer in the Markdown export, and patched it.
-- **Antigravity** built the live API connectors, 3D Kiro-purple MapLibre radar + extruded spires, frosted glass cockpit, procedural eye-tracking SVG `DeweyDoodle`, ElevenLabs route, Docker/Kubernetes scaling manifests, and Playwright E2E suite.
+- **Kiro Crew Conductor (`chat-8-1796175337`)** built `lookupNearbyPostcodes`, `/api/radar/nearby`, `src/lib/radar-builder.ts`, and 9 nearby-stream unit tests.
+- **Kiro Crew Conductor + Worker (`chat-9-1796177022` → `chat-10-1796177167`)** wired the `GoogleSpooky3DMap` dual-engine switcher into `RadarMap.tsx` and expanded `physics.pbt.test.ts` to 10 `fast-check` invariants.
+- **Antigravity** implemented Google Maps Photorealistic 3D Satellite (`@vis.gl/react-google-maps/3d`), 3D Kiro-purple MapLibre fallback, Pixar-lit 3D SVG assets (`DeweyDoodle`, `ThermalWallCrossSection`, `ExorcismWaveBanner`, `GtaMinimap`), ElevenLabs voice synthesis, Docker/Kubernetes manifests, and Playwright E2E visual verification.
 
 ## Real Bug Caught by Property-Based Testing
 Our `fast-check` PBT suite (`src/lib/__tests__/physics.pbt.test.ts`, Property #4) tested dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load and surfaced a real counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`). Clamping `surfaceRhPct` at `100%` *before* subtracting the cold-temperature `rhCrit` curve masked liquid condensation severity. Computing excess against `rawSurfaceRhPct` while clamping only the display value resolved the bug across all 120 property runs.

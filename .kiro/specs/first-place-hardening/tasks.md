@@ -6,4 +6,4 @@
 - [x] FPH-4. Compress `public/art/*.jpg` by 87% (`4.3 MB → 578.7 KB`), hydrate `/radar` via Next.js Server Component SSR with `<noscript>` ledger, and add progressive GET form + lazy image loading on `/`.
 - [x] FPH-5. Remove invented `"Esri World Imagery Ultra"` and overstated `"pure Finnish VTT"` naming across code and docs.
 - [x] FPH-6. Repair `.kiro/hooks/engine-quality.json`, `.kiro/steering/science.md`, and `.kiro/agents/building-physicist.md` to match real `src/lib/` paths and rewrite `README.md`, `docs/DEVPOST_SUBMISSION.md`, `docs/DEMO_SCRIPT.md`, and `docs/kiro-proof/judge-panel-audit.md` with honest attribution and the 10 named Kiroween 2026 judges.
-- [ ] FPH-7. Verify locally (`tsc`, `guard`, `vitest`, `next build`, `playwright e2e`, raw SSR curl) and verify live production after PR merge and Vercel deploy.
+- [x] FPH-7. Verify locally (`tsc`, `guard`, `vitest`, `next build`, `playwright e2e`, raw SSR curl) and verify live production after PR merge and Vercel deploy.

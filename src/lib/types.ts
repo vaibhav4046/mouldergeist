@@ -119,6 +119,10 @@ export interface AwaabDeadlines {
   preventativeStart5wdIso: string;
   preventativeBackstop12wIso: string;
   statutoryStatusNote: string;
+  // Awaab's Law is England social-housing law. False for Scotland, Wales
+  // and Northern Ireland, where the dates above are NOT statutory deadlines
+  // (the ISO fields are then empty strings — see computeAwaabDeadlines).
+  appliesInEngland: boolean;
 }
 
 export interface Mees2030Assessment {
@@ -159,6 +163,12 @@ export interface RadarResponse {
   radiusExpansionNote?: string;
   properties: RadarProperty[];
   awaabPreview: AwaabDeadlines;
+  // Human-readable explanation when no EPC records were found (or when
+  // the properties shown came from nearby postcodes, not the queried one).
+  message?: string;
+  // Postcodes the properties actually came from, when they differ from the
+  // queried postcode (adjacent-postcode enrichment).
+  adjacentPostcodes?: string[];
   kpis: {
     scannedCount: number;
     avgEpcScore: number | null;
@@ -201,7 +211,9 @@ export interface AutoresearchIteration {
 }
 
 export interface AutoresearchResult {
-  reasoner: "groq/qwen3.8-27b" | "deterministic-fallback";
+  // Real Groq model id (qwen/qwen3.8-27b). "groq/..." was a wrong prefix:
+  // Groq is the provider, not part of the model id.
+  reasoner: "qwen/qwen3.8-27b" | "deterministic-fallback";
   budgetCapGBP: number;
   baseline: {
     hauntScore: number;

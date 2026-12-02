@@ -125,7 +125,12 @@ export async function buildRadarData(params: {
     epcDataSource,
     ...(radiusExpansionNote ? { radiusExpansionNote } : {}),
     properties,
-    awaabPreview: computeAwaabDeadlines(fetchedAt),
+    awaabPreview: computeAwaabDeadlines(
+      fetchedAt,
+      undefined,
+      postcode.country === "England",
+      postcode.country,
+    ),
     kpis: {
       scannedCount,
       avgEpcScore,

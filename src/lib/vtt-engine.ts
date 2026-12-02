@@ -6,6 +6,11 @@ import type {
   MascotState,
 } from "@/lib/types";
 
+// Honesty note: this is an ISO 13788 surface-condensation model with a
+// simplified VTT-inspired 0–6 risk index calibrated to the Hukka & Viitanen
+// (1999) critical humidity curve. It is NOT a full multi-month timber
+// differential-equation solver and must not be called "Pure Finnish VTT".
+
 /**
  * Saturation vapour pressure over liquid water (Magnus-Tetens form, Pa).
  * // source: Alduchov & Eskridge (1996) Eq. 21, status: VERIFIED

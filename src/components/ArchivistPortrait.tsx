@@ -10,6 +10,10 @@ interface ArchivistPortraitProps {
   speechLevel?: number;
   compact?: boolean;
   className?: string;
+  // True only for the above-the-fold hero portrait: its image may be
+  // fetch-prioritised. Every other plate on the page lazy-loads instead,
+  // so the browser does not preload ~3 MB of hero art up front.
+  priority?: boolean;
 }
 
 function resolveRiskTone(hauntScore: number, state: MascotState) {
@@ -49,6 +53,7 @@ export function ArchivistPortrait({
   speechLevel = 0,
   compact = false,
   className = "",
+  priority = false,
 }: ArchivistPortraitProps) {
   const tone = resolveRiskTone(hauntScore, state);
   const src =
@@ -77,6 +82,9 @@ export function ArchivistPortrait({
         <img
           src={src}
           alt={alt}
+          fetchPriority={priority ? "high" : "auto"}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
           className="h-full w-full object-cover object-top"
         />
         {speaking && (
@@ -110,6 +118,9 @@ export function ArchivistPortrait({
         <img
           src={src}
           alt={alt}
+          fetchPriority={priority ? "high" : "auto"}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
           className="h-full w-full object-cover object-top transition-transform duration-500"
           style={{
             transform: speaking

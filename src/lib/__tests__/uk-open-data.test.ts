@@ -219,3 +219,69 @@ describe('fetchUkOpenContext', () => {
     expect(callsAfterSecond).toBe(callsAfterFirst);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Failure surfacing (regression: live L15 3JA once reported soil 0% /
+// "Dry ground" while Open-Meteo said 38% "Soggy").
+// ---------------------------------------------------------------------------
+describe('fetchUkOpenContext failure surfacing', () => {
+  it('Open-Meteo failure surfaces nulls + available:false, and is not cached', async () => {
+    const mockFetch = vi.fn((url: string) => {
+      if (url.includes('open-meteo.com')) {
+        return Promise.reject(new Error('timeout'));
+      }
+      if (url.includes('flood-monitoring/id/floods')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(FLOOD_RESPONSE) });
+      }
+      if (url.includes('flood-monitoring/id/stations')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(STATION_RESPONSE) });
+      }
+      if (url.includes('carbonintensity.org.uk')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(GRID_RESPONSE) });
+      }
+      return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 53.43,
+      lng: -2.96,
+      postcode: "L15 3JA",
+      isEnglandOrWales: true,
+    });
+
+    expect(result.ground.available).toBe(false);
+    expect(result.ground.soilMoistureM3).toBeNull();
+    expect(result.ground.soilMoisturePct).toBeNull();
+    expect(result.ground.rainMm).toBeNull();
+    expect(result.ground.windKmh).toBeNull();
+    expect(result.ground.wetnessLabel).toBe("Unavailable");
+    // A failed fetch must not poison the cache with nulls.
+    expect(cacheSet).not.toHaveBeenCalled();
+  });
+
+  it('soil moisture falls back to the hourly series when current is missing', async () => {
+    const mockFetch = makeFetch({
+      'flood-monitoring/id/floods': FLOOD_RESPONSE,
+      'flood-monitoring/id/stations': STATION_RESPONSE,
+      'open-meteo.com': {
+        current: { rain: 0, wind_speed_10m: 6 },
+        hourly: { soil_moisture_0_to_1cm: [0.38, 0.37] },
+      },
+      'carbonintensity.org.uk': GRID_RESPONSE,
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 53.43,
+      lng: -2.96,
+      postcode: "L15 3JB",
+      isEnglandOrWales: true,
+    });
+
+    expect(result.ground.available).toBe(true);
+    expect(result.ground.soilMoistureM3).toBe(0.38);
+    expect(result.ground.soilMoisturePct).toBe(38);
+    expect(result.ground.wetnessLabel).toBe("Moist soil");
+  });
+});

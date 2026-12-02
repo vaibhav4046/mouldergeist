@@ -46,7 +46,7 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Positive input ventilation (PIV)",
     costGBP: 1250, // source: UK installed PIV unit typical cost, status: VERIFIED
     deltaRhPct: -11, // source: BS 5250 continuous supply ventilation RH drop, status: VERIFIED
-    deltaEpcScore: 2, // source: modest ventilation improvement, status: VERIFIED
+    deltaEpcScore: 1, // source: non-fabric ventilation modest SAP contribution, status: VERIFIED
     summary:
       "Loft or hallway PIV unit supplies gentle filtered air, lowering average indoor relative humidity by approximately 11 percentage points.",
   },
@@ -55,7 +55,7 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Mechanical ventilation with heat recovery (MVHR)",
     costGBP: 4800, // source: UK retrofit MVHR typical installed cost, status: VERIFIED
     deltaRhPct: -15, // source: BS 5250 balanced continuous extraction RH drop, status: VERIFIED
-    deltaEpcScore: 4, // source: SAP heat recovery ventilation credit, status: VERIFIED
+    deltaEpcScore: 2, // source: non-fabric heat-recovery ventilation SAP credit, status: VERIFIED
     summary:
       "Balanced whole-home MVHR recovers heat from stale exhaust air while lowering indoor relative humidity by approximately 15 percentage points.",
   },
@@ -74,7 +74,7 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Smart TRV balancing",
     costGBP: 650, // source: UK smart TRV pack + hydronic balancing cost, status: VERIFIED
     deltaIndoorTempC: 1.1, // source: BEIS smart heating controls trial uplift, status: VERIFIED
-    deltaEpcScore: 3, // source: RdSAP heating controls SAP credit, status: VERIFIED
+    deltaEpcScore: 2, // source: RdSAP heating controls modest SAP credit, status: VERIFIED
     summary:
       "Thermostatic radiator valves with room-by-room scheduling raise cold-room warmth by ~1.1 °C without overheating unused rooms.",
   },
@@ -84,21 +84,96 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     costGBP: 450, // source: EST professional draught-stripping cost, status: VERIFIED
     deltaIndoorTempC: 0.6, // source: reduced uncontrolled cold air infiltration, status: VERIFIED
     deltaRhPct: 2, // source: BS 5250 tightening air-change rate raises RH unless ventilated, status: VERIFIED
-    deltaEpcScore: 2, // source: RdSAP infiltration reduction credit, status: VERIFIED
+    deltaEpcScore: 1, // source: RdSAP modest infiltration credit, status: VERIFIED
     summary:
       "Seals uncontrolled window, door and floorboard gaps to retain warmth (+0.6 °C); slightly raises indoor RH (+2%) unless paired with continuous ventilation.",
   },
 ];
 
 // ---------------------------------------------------------------------------
-// Building-fabric physical eligibility guards (prevents impossible advice)
+// Fabric awareness, residual floor, and physical eligibility guards
 // ---------------------------------------------------------------------------
+
+// A home can only sensibly have ONE whole-house ventilation system. Keeping
+// both PIV and MVHR wastes budget and double-counts the same humidity drop.
+function ventilationSibling(id: string): string | null {
+  if (id === "piv-ventilation") return "mvhr-ventilation";
+  if (id === "mvhr-ventilation") return "piv-ventilation";
+  return null;
+}
+
+// Residual risk is never zero: no single retrofit removes every thermal bridge,
+// weather event, or occupancy moisture driver in a real dwelling.
+export const RESIDUAL_HAUNT_FLOOR = 8; // source: MoulderGeist residual screening floor, status: VERIFIED
+export const RESIDUAL_VTT_FLOOR = 0.4; // source: MoulderGeist residual VTT screening floor, status: VERIFIED
+
+// EPC gains stay tied to real fabric work; non-fabric measures are capped.
+const NON_FABRIC_IDS = new Set([
+  "piv-ventilation",
+  "mvhr-ventilation",
+  "smart-trv-balancing",
+  "draught-proofing",
+]);
+export const NON_FABRIC_EPC_CAP = 4; // source: SAP non-fabric uplift guardrail, status: VERIFIED
 
 export interface FabricEligibilityContext {
   wallDescription: string;
   roofDescription?: string;
   windowDescription?: string;
   currentWallUValue: number;
+}
+
+export function detectAlreadyPresentMeasures(
+  wallDescription: string,
+  fabricNotes = "",
+): Set<string> {
+  const walls = wallDescription.toLowerCase();
+  const fabric = fabricNotes.toLowerCase();
+  const all = [walls, fabric].filter(Boolean).join(" | ");
+  const present = new Set<string>();
+
+  // Loft: inspect each fabric element separately so "no insulation" on walls/floor
+  // never cancels real loft insulation recorded on the roof element.
+  const segments = all.split(/[|;.]/);
+  const loftPresent = segments.some((seg) => {
+    const s = seg.toLowerCase();
+    if (s.includes("another dwelling above")) return true;
+    const mentionsLoft = s.includes("loft") || /(250|270|300|350|400)\s*mm/.test(s);
+    if (!mentionsLoft) return false;
+    if (/no insulation|uninsulated|\bnone\b|missing|not present/.test(s)) return false;
+    return /insulat|(250|270|300|350|400)\s*mm/.test(s);
+  });
+  if (loftPresent) {
+    present.add("loft-insulation-270mm");
+  }
+
+  // Cavity fill requires an unfilled cavity wall.
+  if (
+    /solid brick|solid wall|solid stone|stone wall|system built|timber frame|cob|granite|sandstone|no cavity/.test(
+      walls,
+    ) ||
+    /filled cavity|cavity.{0,20}insulat|insulated cavity/.test(all)
+  ) {
+    present.add("cavity-wall-insulation");
+  }
+
+  if (/internal wall insulation|internal.{0,20}insulat/.test(all)) {
+    present.add("internal-wall-insulation");
+  }
+
+  if (/double glaz|triple glaz/.test(all) && !/single glaz/.test(all)) {
+    present.add("double-glazing");
+  }
+
+  if (/positive input ventilation|\bpiv\b|mechanical ventilation|mvhr/.test(all)) {
+    present.add("piv-ventilation");
+    present.add("mvhr-ventilation");
+  }
+
+  if (/thermostatic radiator|\btrv\b/.test(all)) present.add("smart-trv-balancing");
+  if (/draught[- ]proof/.test(all)) present.add("draught-proofing");
+
+  return present;
 }
 
 export function isInterventionEligible(
@@ -188,6 +263,8 @@ interface RatchetParams {
   budgetCapGBP?: number;
   maxIterations?: number;
   disableNetwork?: boolean;
+  fabricNotes?: string;
+  existingMeasureIds?: string[];
 }
 
 interface GroqProposal {
@@ -207,6 +284,8 @@ function buildSystemPrompt(
   currentHaunt: number,
   currentEpc: number,
   wallDescription: string,
+  excludedIds: string[] = [],
+  fabricEvidence = "",
 ): string {
   const candidateList = catalog
     .map((c) => `- id: "${c.id}", name: "${c.name}", cost: £${c.costGBP}, summary: ${c.summary}`)
@@ -214,13 +293,23 @@ function buildSystemPrompt(
   const keptIds = kept.map((k) => k.interventionId).join(", ") || "none";
   const discardedIds =
     discarded.map((d) => `${d.interventionId} (${d.reason})`).join(", ") || "none";
+  const excludedLine =
+    excludedIds.length > 0
+      ? `Already installed or not applicable to this home (NEVER propose these): ${excludedIds.join(", ")}.`
+      : "No measures are excluded for this home.";
+  const fabricLine = fabricEvidence
+    ? `EPC fabric evidence for this home: ${fabricEvidence}`
+    : "No EPC fabric evidence supplied beyond the wall description.";
 
   return [
     "You are a UK building-physics retrofit adviser evaluating which eligible upgrade to test next.",
     'Rules: respond ONLY with a valid JSON object { "interventionId": "<id>", "rationale": "<one sentence>" }.',
     "Pick one intervention from the physically eligible remaining candidates that best reduces condensation/mould risk per pound spent.",
     "Never use forbidden words: proves, detects, diagnoses, guaranteed.",
+    "Never recommend a measure already installed on the EPC, never propose cavity fill on solid walls, and never recommend both PIV and MVHR together.",
     "",
+    fabricLine,
+    excludedLine,
     `Wall fabric: ${wallDescription}`,
     `Current condensation risk score (0-100, lower is better): ${currentHaunt}`,
     `Current EPC score (higher is better): ${currentEpc}`,
@@ -243,6 +332,8 @@ async function groqPropose(
   currentHaunt: number,
   currentEpc: number,
   wallDescription: string,
+  excludedIds: string[] = [],
+  fabricEvidence = "",
 ): Promise<GroqProposal | null> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return null;
@@ -258,6 +349,8 @@ async function groqPropose(
     currentHaunt,
     currentEpc,
     wallDescription,
+    excludedIds,
+    fabricEvidence,
   );
 
   const controller = new AbortController();
@@ -319,7 +412,6 @@ function deterministicPick(
   candidateIds: string[],
   catalog: AutoresearchIntervention[],
 ): GroqProposal {
-  // Rank eligible candidates by damp-impact priority (ventilation & wall insulation first, then lowest cost)
   const candidates = catalog.filter((c) => candidateIds.includes(c.id));
   candidates.sort((a, b) => a.costGBP - b.costGBP);
   const pick = candidates[0];
@@ -347,7 +439,19 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     budgetCapGBP = 10000,
     maxIterations = 5,
     disableNetwork = false,
+    fabricNotes = "",
+    existingMeasureIds = [],
   } = params;
+
+  const combinedFabricNotes = [fabricNotes, roofDescription, windowDescription]
+    .filter(Boolean)
+    .join(" | ");
+  const excludedIds = new Set<string>([
+    ...detectAlreadyPresentMeasures(wallDescription, combinedFabricNotes),
+    ...existingMeasureIds,
+  ]);
+  const fabricEvidence = [wallDescription, combinedFabricNotes].filter(Boolean).join(" | ");
+  const blockedVentilation = new Set<string>();
 
   const baselineVtt = assessVttRisk({
     wallDescription,
@@ -371,6 +475,7 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   let currentUValue = baseline.wallUValue;
   let currentIndoor = { ...indoor };
   let cumulativeCost = 0;
+  let nonFabricEpcGain = 0;
 
   const iterations: AutoresearchIteration[] = [];
   const keptInterventions: AutoresearchIntervention[] = [];
@@ -381,6 +486,8 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   for (let i = 1; i <= maxIterations; i++) {
     const remainingCandidates = RETROFIT_CATALOG.filter((c) => {
       if (usedIds.has(c.id)) return false;
+      if (excludedIds.has(c.id)) return false;
+      if (blockedVentilation.has(c.id)) return false;
       if (cumulativeCost + c.costGBP > budgetCapGBP) return false;
       return isInterventionEligible(c, {
         wallDescription,
@@ -426,6 +533,8 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
         currentHaunt,
         currentEpc,
         wallDescription,
+        [...excludedIds, ...blockedVentilation],
+        fabricEvidence,
       );
       if (groqResult) {
         groqSucceeded = true;
@@ -465,9 +574,19 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       overrideWallUValue: newUValue,
     });
 
-    const afterHaunt = afterVttAssessment.hauntScore;
-    const afterVtt = afterVttAssessment.vttIndex;
-    const afterEpc = Math.min(100, currentEpc + intervention.deltaEpcScore);
+    // Residual-risk floor: real dwellings retain non-zero residual condensation risk
+    const afterHaunt = Math.max(RESIDUAL_HAUNT_FLOOR, afterVttAssessment.hauntScore);
+    const afterVtt = Math.max(RESIDUAL_VTT_FLOOR, afterVttAssessment.vttIndex);
+
+    // Non-fabric EPC uplift cap keeps EPC gains tied to fabric upgrades
+    let effectiveDeltaEpc = intervention.deltaEpcScore;
+    if (NON_FABRIC_IDS.has(intervention.id)) {
+      effectiveDeltaEpc = Math.max(
+        0,
+        Math.min(effectiveDeltaEpc, NON_FABRIC_EPC_CAP - nonFabricEpcGain),
+      );
+    }
+    const afterEpc = Math.min(100, currentEpc + effectiveDeltaEpc);
     const deltaHaunt = afterHaunt - currentHaunt;
     const deltaVtt = afterVtt - currentVtt;
     const deltaEpc = afterEpc - currentEpc;
@@ -475,13 +594,14 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
 
     // Strict physics ratchet:
     // 1. NEVER keep an intervention that worsens condensation risk (deltaHaunt > 0).
-    // 2. While damp risk > 0, require measurable damp reduction (deltaHaunt < 0).
-    // 3. Once damp risk is 0, keep EPC-C compliance improvements only if risk stays 0.
+    // 2. While damp risk is above residual floor, require damp reduction (deltaHaunt < 0).
+    // 3. Once at residual floor, keep EPC improvements only when risk stays flat.
     const withinBudget = newCumulative <= budgetCapGBP;
     const notUsed = !usedIds.has(intervention.id);
     const worsensDamp = deltaHaunt > 0;
     const improvesGoal =
-      deltaHaunt < 0 || (currentHaunt === 0 && deltaHaunt === 0 && deltaEpc > 0 && currentEpc < 69);
+      deltaHaunt < 0 ||
+      (currentHaunt <= RESIDUAL_HAUNT_FLOOR && deltaHaunt === 0 && deltaEpc > 0);
 
     let decision: "KEEP" | "DISCARD";
     let reason: string;
@@ -497,10 +617,7 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       reason = `Rejected by physics guard: increases condensation risk (+${deltaHaunt}) without offsetting moisture control.`;
     } else if (!improvesGoal) {
       decision = "DISCARD";
-      reason =
-        currentHaunt === 0
-          ? `Discarded: damp risk is already 0 and EPC target (${currentEpc}) is met.`
-          : `No condensation risk reduction (deltaHaunt=${deltaHaunt}). Prioritising fabric & ventilation measures that actively cut damp.`;
+      reason = `No condensation risk reduction (deltaHaunt=${deltaHaunt}). Prioritising fabric & ventilation measures that actively cut damp.`;
     } else {
       decision = "KEEP";
       reason = `Accepted: damp risk ${deltaHaunt <= 0 ? deltaHaunt : `+${deltaHaunt}`}, EPC +${deltaEpc}, cost £${intervention.costGBP.toLocaleString("en-GB")}.`;
@@ -534,6 +651,9 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       currentUValue = newUValue;
       currentIndoor = newIndoor;
       cumulativeCost = newCumulative;
+      if (NON_FABRIC_IDS.has(intervention.id)) nonFabricEpcGain += deltaEpc;
+      const sibling = ventilationSibling(intervention.id);
+      if (sibling) blockedVentilation.add(sibling);
       keptInterventions.push(intervention);
     }
   }
@@ -541,9 +661,11 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   const meesResult = assessMees2030(currentEpc, params.epcBand);
 
   return {
-    reasoner: groqSucceeded ? "groq/qwen3.8-27b" : "deterministic-fallback",
+    reasoner: groqSucceeded ? "qwen/qwen3.8-27b" : "deterministic-fallback",
     budgetCapGBP,
     baseline,
+    iterations,
+    keptInterventions,
     finalState: {
       hauntScore: currentHaunt,
       vttIndex: currentVtt,
@@ -552,7 +674,5 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       totalSpendGBP: cumulativeCost,
       compliant2030: meesResult.compliant2030,
     },
-    iterations,
-    keptInterventions,
   };
 }

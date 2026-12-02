@@ -249,6 +249,7 @@ export function LandingPage() {
                 hauntScore={speaking ? 58 : 22}
                 speaking={speaking}
                 speechLevel={speechLevel}
+                priority
               />
 
               <div className="space-y-2">

@@ -3,6 +3,8 @@ import {
   runAutoresearchRatchet,
   RETROFIT_CATALOG,
   isInterventionEligible,
+  detectAlreadyPresentMeasures,
+  RESIDUAL_HAUNT_FLOOR,
 } from "@/lib/autoresearch";
 import type { AutoresearchResult } from "@/lib/types";
 
@@ -170,5 +172,98 @@ describe("RETROFIT_CATALOG shape", () => {
         currentWallUValue: 2.1,
       }).eligible,
     ).toBe(false);
+  });
+});
+
+describe("fabric awareness (regression: 331 Smithdown Road review)", () => {
+  // EPC 73/C, solid brick uninsulated, 270 mm loft insulation already present.
+  const SMITHDOWN_PARAMS = {
+    wallDescription: "Solid brick, no insulation. Loft insulation 270mm.",
+    currentWallUValue: 2.1,
+    epcScore: 73,
+    epcBand: "C",
+    indoor: { indoorTempC: 19, indoorRhPct: 62 },
+    outdoorTempC: 7.5,
+    outdoorRhPct: 82,
+    hourlyForecast: [],
+    budgetCapGBP: 10000,
+    maxIterations: 5,
+    disableNetwork: true,
+    fabricNotes: "Pitched, 270 mm loft insulation | Suspended, no insulation (assumed) | Fully double glazed",
+  } as const;
+
+  it("never recommends loft insulation the EPC already lists as present", async () => {
+    const result = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
+    const keptIds = result.keptInterventions.map((k) => k.id);
+    expect(keptIds).not.toContain("loft-insulation-270mm");
+    expect(keptIds).not.toContain("double-glazing");
+  });
+
+  it("never recommends cavity fill for a solid-brick wall (no cavity to fill)", async () => {
+    const result = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
+    const keptIds = result.keptInterventions.map((k) => k.id);
+    expect(keptIds).not.toContain("cavity-wall-insulation");
+  });
+
+  it("never keeps both PIV and MVHR ventilation systems", async () => {
+    const result = await runAutoresearchRatchet(BASE_PARAMS);
+    const keptIds = result.keptInterventions.map((k) => k.id);
+    expect(keptIds.includes("piv-ventilation") && keptIds.includes("mvhr-ventilation")).toBe(false);
+    const smithdown = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
+    const kept2 = smithdown.keptInterventions.map((k) => k.id);
+    expect(kept2.includes("piv-ventilation") && kept2.includes("mvhr-ventilation")).toBe(false);
+  });
+
+  it("never reports absolute-zero mould risk after an intervention", async () => {
+    const result = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
+    expect(result.finalState.hauntScore).toBeGreaterThan(0);
+    expect(result.finalState.hauntScore).toBeGreaterThanOrEqual(RESIDUAL_HAUNT_FLOOR);
+    expect(result.finalState.vttIndex).toBeGreaterThan(0);
+    for (const iter of result.iterations) {
+      if (iter.decision === "KEEP") {
+        expect(iter.afterHaunt).toBeGreaterThan(0);
+        expect(iter.afterVtt).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("EPC cannot climb steeply from non-fabric measures alone", async () => {
+    const result = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
+    // 73 -> at most 89 with the fabric route (internal wall insulation);
+    // the old planner reached 96 with no wall U-value improvement.
+    expect(result.finalState.epcScore).toBeLessThanOrEqual(90);
+    expect(result.finalState.epcScore).toBeGreaterThanOrEqual(result.baseline.epcScore);
+  });
+});
+
+describe("detectAlreadyPresentMeasures", () => {
+  it("detects 270 mm loft insulation from the roofs string", () => {
+    const present = detectAlreadyPresentMeasures(
+      "Solid brick, no insulation",
+      "Pitched, 270 mm loft insulation",
+    );
+    expect(present.has("loft-insulation-270mm")).toBe(true);
+  });
+
+  it("does not treat 'no insulation' on the walls as negating loft insulation", () => {
+    const present = detectAlreadyPresentMeasures(
+      "Solid brick, no insulation",
+      "Pitched, 270 mm loft insulation",
+    );
+    expect(present.has("loft-insulation-270mm")).toBe(true);
+    expect(present.has("cavity-wall-insulation")).toBe(true);
+  });
+
+  it("does not detect loft insulation when the roof has none", () => {
+    const present = detectAlreadyPresentMeasures(
+      "Solid brick, no insulation",
+      "Pitched, no insulation (assumed)",
+    );
+    expect(present.has("loft-insulation-270mm")).toBe(false);
+  });
+
+  it("treats solid brick as having no cavity to fill", () => {
+    const present = detectAlreadyPresentMeasures("Solid brick, no insulation", "");
+    expect(present.has("cavity-wall-insulation")).toBe(true);
   });
 });

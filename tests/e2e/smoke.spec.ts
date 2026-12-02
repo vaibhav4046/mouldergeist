@@ -34,8 +34,11 @@ test("home landing, real satellite radar route, and health endpoints respond", a
   expect(l1Json.properties.length).toBeGreaterThan(0);
 
   // Verify Wales UK-context reports NRW Wales instead of England-only EA
-  const walesRes = await request.get("/api/uk-context?lat=51.4816&lng=-3.1791&country=Wales");
+  const walesRes = await request.get(
+    "/api/uk-context?lat=51.4816&lng=-3.1791&postcode=CF24+4AJ&england=true&country=Wales",
+  );
   expect(walesRes.ok()).toBe(true);
   const walesJson = await walesRes.json();
-  expect(walesJson.flood.regionAgency).toBe("NRW Wales");
+  expect(walesJson.context.floods.availableInRegion).toBe(false);
+  expect(walesJson.context.floods.severityLabel).toBe("NRW Wales");
 });

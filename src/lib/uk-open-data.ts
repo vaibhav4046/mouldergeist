@@ -22,6 +22,7 @@ const GroundSchema = z.object({
   rainMm: z.number().nullable(),
   windKmh: z.number().nullable(),
   wetnessLabel: z.enum(["Dry soil", "Moist soil", "Waterlogged", "Unavailable"]),
+  available: z.boolean(),
 });
 
 const GridSchema = z.object({
@@ -52,7 +53,7 @@ export async function fetchUkOpenContext(params: {
     ? params.country.toLowerCase() === "england"
     : params.isEnglandOrWales;
 
-  const cacheKey = `uk-ctx-v2:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
+  const cacheKey = `uk-ctx-v3:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as UkOpenContext;
 
@@ -66,17 +67,19 @@ export async function fetchUkOpenContext(params: {
           .catch(() => null)
       : Promise.resolve(null),
 
+    // EA Stations (England only, 25 km radius so Mersey/estuary gauges are captured)
     isEnglandOnly
       ? fetch(
-          `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${params.lat}&long=${params.lng}&dist=10&_limit=4`,
+          `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${params.lat}&long=${params.lng}&dist=25&_limit=10`,
           { signal: AbortSignal.timeout(4500) },
         )
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null)
       : Promise.resolve(null),
 
+    // Open-Meteo volumetric soil wetness (m³/m³), rain, wind (with hourly fallback if current omitted)
     fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${params.lat}&longitude=${params.lng}&current=precipitation,rain,soil_moisture_0_to_1cm,wind_speed_10m&forecast_days=1`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${params.lat}&longitude=${params.lng}&current=precipitation,rain,soil_moisture_0_to_1cm,wind_speed_10m&hourly=soil_moisture_0_to_1cm&forecast_days=1`,
       { signal: AbortSignal.timeout(4000) },
     )
       .then((r) => (r.ok ? r.json() : null))
@@ -139,8 +142,22 @@ export async function fetchUkOpenContext(params: {
 
   // 4. Parse volumetric soil moisture (m³/m³, 0–1 cm surface layer) honestly
   // source: Open-Meteo ERA5/ECMWF volumetric soil moisture m³/m³ field capacity thresholds, status: VERIFIED
-  const rawSoil = meteoRaw?.current?.soil_moisture_0_to_1cm;
-  const hasSoil = typeof rawSoil === "number" && Number.isFinite(rawSoil);
+  const meteoOk = meteoRaw !== null && typeof meteoRaw === "object";
+  const currentSoil = meteoRaw?.current?.soil_moisture_0_to_1cm;
+  const hourlySoil: unknown = meteoRaw?.hourly?.soil_moisture_0_to_1cm;
+  const firstHourlySoil = Array.isArray(hourlySoil)
+    ? hourlySoil.find((v) => typeof v === "number" && Number.isFinite(v))
+    : undefined;
+  const rawSoil: number | null =
+    typeof currentSoil === "number" && Number.isFinite(currentSoil)
+      ? currentSoil
+      : typeof firstHourlySoil === "number"
+        ? firstHourlySoil
+        : typeof meteoRaw?.current?.soil_moisture_0_to_7cm === "number"
+          ? meteoRaw.current.soil_moisture_0_to_7cm
+          : null;
+
+  const hasSoil = rawSoil !== null;
   const soilMoistureM3 = hasSoil ? Math.round(rawSoil * 100) / 100 : null;
   const soilMoisturePct = hasSoil ? Math.round(Math.min(100, Math.max(0, rawSoil * 100))) : null;
   const dryThresholdM3 = 0.2; // source: sandy/loam dry topsoil threshold (m³/m³), status: VERIFIED
@@ -154,6 +171,8 @@ export async function fetchUkOpenContext(params: {
         ? "Moist soil"
         : "Waterlogged";
 
+  const groundAvailable =
+    meteoOk && (hasSoil || typeof meteoRaw?.current?.wind_speed_10m === "number");
   const ground: z.infer<typeof GroundSchema> = {
     soilMoistureM3,
     soilMoisturePct,
@@ -163,6 +182,7 @@ export async function fetchUkOpenContext(params: {
         ? meteoRaw.current.wind_speed_10m
         : null,
     wetnessLabel,
+    available: groundAvailable,
   };
 
   // 5. Parse National Grid Carbon Intensity
@@ -187,7 +207,7 @@ export async function fetchUkOpenContext(params: {
 
   const sourcesUsed = [
     ...(isEnglandOnly && floodItems !== null ? ["Environment Agency Flood Monitoring API"] : []),
-    ...(hasSoil ? ["Open-Meteo"] : []),
+    ...(groundAvailable ? ["Open-Meteo"] : []),
     ...(grid.intensityGco2 !== null ? ["UK National Grid Carbon Intensity API"] : []),
   ];
 
@@ -198,6 +218,9 @@ export async function fetchUkOpenContext(params: {
     sourcesUsed,
   };
 
-  await cacheSet(cacheKey, result, 600);
+  // Only cache when ground telemetry succeeded so transient outages never poison the cache
+  if (ground.available) {
+    await cacheSet(cacheKey, result, 600);
+  }
   return result;
 }

@@ -169,6 +169,9 @@ export function ExorcismDrawer({
           wallDescription: property.walls,
           roofDescription: property.roofs,
           windowDescription: property.windows,
+          fabricNotes: [property.roofs, property.floors, property.windows]
+            .filter(Boolean)
+            .join(" | "),
           epcScore: property.currentScore,
           epcBand: property.currentBand,
           indoorTempC: assumptions.indoorTempC,
@@ -269,7 +272,7 @@ export function ExorcismDrawer({
       `- Preventative Backstop (12 weeks): ${awaab.preventativeBackstop12wIso.slice(0, 10)}`,
       ``,
       `## 2030 EPC-C MEES Readiness`,
-      `- Compliant by 1 Oct 2030: ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
+      `- 2030 EPC-C readiness (indicative, single-metric check — the confirmed regime is dual-metric under the Home Energy Model and still awaits legislation): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
       `- Cap: £${mees.effectiveCapGBP.toLocaleString("en-GB")} (proposed Energy Independence Bill max penalty £30,000)`,
     ].join("\n");
 
@@ -736,7 +739,7 @@ export function ExorcismDrawer({
                 <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
                   <div className="flex items-center justify-between">
                     <span className="font-display text-xs font-bold text-[#94C79E]">
-                      2030 EPC-C Legal Requirement
+                      2030 EPC-C Readiness (indicative)
                     </span>
                     <span className="font-mono-num text-[11px] text-[#C9BEA8]">
                       1 Oct 2030

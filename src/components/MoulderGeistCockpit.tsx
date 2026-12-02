@@ -491,6 +491,15 @@ export function MoulderGeistCockpit({
               {error}
             </div>
           )}
+
+          {radar?.message && !loading && (
+            <div
+              role="status"
+              className="kiro-glass absolute top-4 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
+            >
+              {radar.message}
+            </div>
+          )}
         </div>
 
         {selectedProperty && (
@@ -519,7 +528,7 @@ export function MoulderGeistCockpit({
         onClose={closeTour}
       />
 
-      <KpiStrip kpis={liveKpis} />
+      <KpiStrip kpis={liveKpis} loading={loading && !radar} />
     </div>
   );
 }

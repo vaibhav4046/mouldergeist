@@ -13,20 +13,22 @@ MoulderGeist stitches live UK government EPC certificates, postcode geolocation,
 
 ```mermaid
 flowchart LR
-  User["User Roaming in 3D Cockpit (WASD / Click / D-Pad)"] --> Radar["GET /api/radar & /api/radar/nearby (Live Chunk Stream)"]
+  Landing["Kiroween Landing (/) + HeroThreeScene + Voice Intro"] -->|Postcode / Role| RadarUI["/radar — Three.js 3D Haunted Street World + Geo 3D Map Toggle"]
+  Voice["Voice Concierge (Whisper STT + Groq Qwen Intent + ElevenLabs TTS Lip-Sync)"] --> RadarUI
+  RadarUI --> Radar["GET /api/radar & /api/radar/nearby (Redis Cache + Live Chunk Stream)"]
   Radar --> Postcodes["Postcodes.io (Forward + Reverse Geocode Blocks)"]
   Radar --> Weather["Open-Meteo (Live + 72h T, RH, Dew Pt)"]
   Radar --> EPC["GOV.UK MHCLG Beta EPC API (UPRN Dedup + Assumed Audit)"]
   Postcodes -->|Outside England & Wales| Honesty["Regional Boundary Honesty Banner (Zero Fake EPCs)"]
   Weather --> VTT["Pure VTT + ISO 13788 Engine (<5ms client recalculation)"]
   EPC --> VTT
-  VTT --> UI["3D Kiro-Purple MapLibre Roam + Heatmap + 3-Tier Spires + GTA Minimap + Pixar Dewey + 3D Thermal Wall"]
-  UI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (KEEP/DISCARD Ratchet)"]
+  VTT --> RadarUI
+  RadarUI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (KEEP/DISCARD Fix-It Plan)"]
   Auto --> VTT
-  UI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]
+  RadarUI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]
 
   AG["Antigravity (Architect & UI Lead)"] <-->|stdio MCP: kiro_run_task| KC["Kiro Crew Conductor + Workers (v0.14.0)"]
-  KC -->|Specs, Physics, Autoresearch, Audit| Repo[".kiro/ + src/lib/"]
+  KC -->|Specs, Physics, Autoresearch, Cache, Voice AI, Audit| Repo[".kiro/ + src/lib/ + src/app/api/"]
 ```
 
 ---
@@ -85,9 +87,9 @@ node scripts/wording-check.mjs
 Multi-stage standalone container and autoscaling Kubernetes manifests are included:
 
 ```bash
-# Docker Compose
+# Docker Compose (App + Redis 7 Cache)
 docker compose up --build
 
-# Kubernetes (Deployment + ClusterIP Service + HPA 2-10 replicas)
-kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
+# Kubernetes (Redis + Deployment + ClusterIP Service + HPA 2-10 replicas)
+kubectl apply -f k8s/redis.yaml -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
 ```

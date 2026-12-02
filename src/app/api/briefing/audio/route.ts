@@ -4,9 +4,9 @@ import { z } from "zod";
 
 const RequestSchema = z.object({
   role: z.enum(["tenant", "landlord", "council"]).default("tenant"),
-  propertySummary: z.string().min(1).max(280),
-  hauntScore: z.number().min(0).max(100),
-  vttIndex: z.number().min(0).max(6),
+  propertySummary: z.string().min(1).max(280).default("Liverpool street"),
+  hauntScore: z.number().min(0).max(100).default(50),
+  vttIndex: z.number().min(0).max(6).default(2.0),
   awaabDeadlines: z
     .object({
       emergency24hIso: z.string().optional(),
@@ -14,6 +14,7 @@ const RequestSchema = z.object({
     })
     .optional(),
   autoresearchPlan: z.string().max(240).optional(),
+  customScript: z.string().min(1).max(420).optional(),
 });
 
 const audioCache = new Map<string, Buffer>();
@@ -74,7 +75,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid briefing parameters." }, { status: 400 });
   }
 
-  const script = buildRoleScript(parsed.data);
+  const script = parsed.data.customScript
+    ? parsed.data.customScript.trim()
+    : buildRoleScript(parsed.data);
   const hash = crypto.createHash("sha256").update(script).digest("hex");
 
   const cached = audioCache.get(hash);

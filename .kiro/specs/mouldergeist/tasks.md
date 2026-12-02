@@ -11,3 +11,4 @@
 - [x] PR 9 — End-to-end Playwright suite, CI pipeline, production build verification, k8s HPA smoke test
 - [x] PR 10 — GTA Open-World Roam + Pixar-lit 3D motion-graphics assets (`DeweyDoodle`, `SpookyAssets`) + Google Maps Photorealistic 3D Satellite dual-engine mode (`GoogleSpooky3DMap`) + 10 `fast-check` PBT invariants
 - [x] PR 10 -- Google Photorealistic 3D Satellite dual-engine support in `RadarMap.tsx`; 10 PBT invariants in `physics.pbt.test.ts`
+- [x] PR 11 — Ultra-frictionless UX & scale: Kiroween 3D Landing Page (`/` + `HeroThreeScene.tsx`), Three.js Haunted Victorian 3D Street World (`/radar` + `ThreeHauntedCity.tsx`), Lip-syncing Dewey Voice Concierge (`VoiceConciergeDock.tsx` + `speech-sync.ts` + Whisper STT + Groq Qwen Intent + ElevenLabs TTS), 4-step Guided Tour (`GuidedTour.tsx`), and Redis + Docker + K8s caching (`src/lib/cache.ts`, `k8s/redis.yaml`)

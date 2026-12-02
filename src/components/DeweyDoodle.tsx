@@ -127,6 +127,8 @@ interface DeweyDoodleProps {
   compact?: boolean;
   moving?: boolean;
   headingDeg?: number;
+  speaking?: boolean;
+  speechLevel?: number;
   className?: string;
 }
 
@@ -137,6 +139,8 @@ export function DeweyDoodle({
   compact = false,
   moving = false,
   headingDeg = 0,
+  speaking = false,
+  speechLevel = 0,
   className = "",
 }: DeweyDoodleProps) {
   const uid = useId().replace(/:/g, "");
@@ -326,19 +330,21 @@ export function DeweyDoodle({
         transition={{ duration: 3.1, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Main animated 3D ghost group with flight lean */}
+      {/* Main animated 3D ghost group with flight lean + subtle speech bounce */}
       <motion.g
         animate={
           reduce || compact
             ? undefined
             : moving
               ? { y: [0, -7, 0], rotate: leanDeg }
-              : band === "Infest" || band === "Haunt"
-                ? { y: [0, -4.5, 0, -2, 0], x: [-0.8, 0.8, -0.5, 0.5, 0] }
-                : { y: [0, -5, 0] }
+              : speaking
+                ? { y: [0, -(2 + Math.min(1, speechLevel) * 4), 0] }
+                : band === "Infest" || band === "Haunt"
+                  ? { y: [0, -4.5, 0, -2, 0], x: [-0.8, 0.8, -0.5, 0.5, 0] }
+                  : { y: [0, -5, 0] }
         }
         transition={{
-          duration: moving ? 0.9 : band === "Infest" ? 1.8 : 3.2,
+          duration: speaking ? 0.35 : moving ? 0.9 : band === "Infest" ? 1.8 : 3.2,
           repeat: Infinity,
           ease: "easeInOut",
         }}
@@ -521,15 +527,52 @@ export function DeweyDoodle({
           </g>
         ))}
 
-        {/* Mouth */}
-        <path
-          d={mouthPath}
-          fill="none"
-          stroke={pal.stroke}
-          strokeWidth={compact ? 3.4 : 2.9}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {/* Mouth — audio-reactive lip-sync cavity when speaking, expressive curve otherwise */}
+        {speaking || speechLevel > 0.04 ? (
+          <g>
+            <ellipse
+              cx="100"
+              cy="120"
+              rx={Math.max(8, 13 - Math.min(1, speechLevel) * 2.5)}
+              ry={Math.max(2.5, Math.min(14, 3 + speechLevel * 12))}
+              fill="#19092C"
+              stroke={pal.stroke}
+              strokeWidth={compact ? 3 : 2.6}
+            />
+            {speechLevel > 0.16 && (
+              <ellipse
+                cx="100"
+                cy={120 + Math.min(5, speechLevel * 4)}
+                rx="6.2"
+                ry={Math.min(4.2, speechLevel * 4.5)}
+                fill="#FF8CB4"
+                opacity="0.9"
+              />
+            )}
+          </g>
+        ) : (
+          <path
+            d={mouthPath}
+            fill="none"
+            stroke={pal.stroke}
+            strokeWidth={compact ? 3.4 : 2.9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
+
+        {/* Luminous speech pulse halo when speaking */}
+        {(speaking || speechLevel > 0.04) && !reduce && (
+          <circle
+            cx="100"
+            cy="100"
+            r={76 + Math.min(1, speechLevel) * 10}
+            fill="none"
+            stroke="#C9B8FF"
+            strokeWidth="1.8"
+            strokeOpacity={0.28 + Math.min(1, speechLevel) * 0.4}
+          />
+        )}
 
         {/* Condensation chin bead when surface RH >= 72% */}
         {!compact && surfaceRhPct >= 72 && (

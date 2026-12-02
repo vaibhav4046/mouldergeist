@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
   const voiceId = process.env.ELEVENLABS_VOICE_ID?.trim() || "JBFqnCBsd6RMkjVDRZzb";
   try {
     const res = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/stream?optimize_streaming_latency=4&output_format=mp3_44100_128`,
       {
         method: "POST",
         headers: {
@@ -114,7 +114,12 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({
           text: script,
           model_id: "eleven_flash_v2_5",
-          voice_settings: { stability: 0.55, similarity_boost: 0.75 },
+          voice_settings: {
+            stability: 0.4,
+            similarity_boost: 0.82,
+            style: 0.3,
+            use_speaker_boost: true,
+          },
         }),
         signal: AbortSignal.timeout(12000),
       },
@@ -125,6 +130,17 @@ export async function POST(req: NextRequest) {
         fallback: true,
         script,
         reason: `ElevenLabs returned HTTP ${res.status}`,
+      });
+    }
+
+    // Stream dynamic conversational replies immediately for lowest time-to-first-audio
+    if (parsed.data.customScript && res.body) {
+      return new NextResponse(res.body, {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/mpeg",
+          "X-MoulderGeist-Audio-Cache": "stream",
+        },
       });
     }
 

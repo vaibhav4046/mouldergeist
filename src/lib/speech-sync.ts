@@ -8,19 +8,35 @@ export interface SpeechController {
   stop: () => void;
 }
 
+function pickNaturalUkVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return null;
+  return (
+    voices.find((v) => /en-GB/i.test(v.lang) && /(google|natural|neural|libby|ryan|sonia|serena)/i.test(v.name)) ??
+    voices.find((v) => /en-GB/i.test(v.lang)) ??
+    voices.find((v) => /^en/i.test(v.lang)) ??
+    null
+  );
+}
+
 export async function speakWithLipSync(
   script: string,
   callbacks: SpeechCallbacks,
-  options?: { role?: "tenant" | "landlord" | "council" },
+  options?: { role?: "tenant" | "landlord" | "council"; signal?: AbortSignal },
 ): Promise<SpeechController> {
-  let stopped = false;
+  let stopped = Boolean(options?.signal?.aborted);
   let rafId = 0;
   let audio: HTMLAudioElement | null = null;
   let objectUrl: string | null = null;
   let audioCtx: AudioContext | null = null;
   let syntheticTimer: number | null = null;
+  let smoothedLevel = 0;
+  let cleaned = false;
 
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     stopped = true;
     if (rafId) window.cancelAnimationFrame(rafId);
     if (syntheticTimer !== null) window.clearInterval(syntheticTimer);
@@ -39,10 +55,19 @@ export async function speakWithLipSync(
     callbacks.onEnd();
   };
 
+  if (options?.signal) {
+    if (options.signal.aborted) {
+      cleanup();
+      return { stop: cleanup };
+    }
+    options.signal.addEventListener("abort", cleanup, { once: true });
+  }
+
   try {
     const res = await fetch("/api/briefing/audio", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: options?.signal,
       body: JSON.stringify({
         role: options?.role ?? "tenant",
         customScript: script.slice(0, 415),
@@ -80,8 +105,9 @@ export async function speakWithLipSync(
             const centered = (data[i] - 128) / 128;
             sumSq += centered * centered;
           }
-          const rms = Math.sqrt(sumSq / data.length);
-          callbacks.onLevel(Math.min(1, rms * 3.8));
+          const raw = Math.min(1, Math.sqrt(sumSq / data.length) * 3.8);
+          smoothedLevel = smoothedLevel * 0.6 + raw * 0.4;
+          callbacks.onLevel(smoothedLevel);
           rafId = window.requestAnimationFrame(pump);
         };
 
@@ -99,25 +125,33 @@ export async function speakWithLipSync(
       let t = 0;
       syntheticTimer = window.setInterval(() => {
         t += 0.25;
-        callbacks.onLevel(0.25 + Math.abs(Math.sin(t * 2.7)) * 0.65);
+        const raw = 0.25 + Math.abs(Math.sin(t * 2.7)) * 0.65;
+        smoothedLevel = smoothedLevel * 0.6 + raw * 0.4;
+        callbacks.onLevel(smoothedLevel);
       }, 65);
       await audio.play();
       return { stop: cleanup };
     }
   } catch {
-    // Fall through cleanly to Web Speech fallback
+    // Fall through cleanly to Web Speech fallback unless aborted for barge-in
   }
 
-  // Fallback: Web Speech API + natural syllable lip-sync envelope
+  // Fallback: natural British Web Speech API + smoothed syllable lip-sync envelope
   if (!stopped && typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(script);
     utter.lang = "en-GB";
+    utter.rate = 1.04;
+    utter.pitch = 1.04;
+    const ukVoice = pickNaturalUkVoice();
+    if (ukVoice) utter.voice = ukVoice;
     callbacks.onStart();
     let t = 0;
     syntheticTimer = window.setInterval(() => {
       t += 0.35;
-      callbacks.onLevel(0.2 + Math.abs(Math.sin(t * 2.4)) * 0.65);
+      const raw = 0.2 + Math.abs(Math.sin(t * 2.4)) * 0.65;
+      smoothedLevel = smoothedLevel * 0.6 + raw * 0.4;
+      callbacks.onLevel(smoothedLevel);
     }, 70);
     utter.onend = cleanup;
     utter.onerror = cleanup;

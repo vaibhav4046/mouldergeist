@@ -133,19 +133,25 @@ export function detectAlreadyPresentMeasures(
 ): Set<string> {
   const walls = wallDescription.toLowerCase();
   const fabric = fabricNotes.toLowerCase();
-  const all = `${walls} ${fabric}`;
+  // Joined with " | " so per-element checks (below) see the walls and the
+  // roofs/floors/windows as separate elements.
+  const all = [walls, fabric].filter(Boolean).join(" | ");
   const present = new Set<string>();
 
-  // Loft: positive evidence is a stated depth (270/300 mm) or an explicit
-  // "loft insulation" phrase, unless the roof text negates it.
-  const loftNegated =
-    /no loft insulation|loft insulation.{0,25}(none|missing|not present)|no insulation to (the )?loft/.test(
-      fabric,
-    ) || /loft.{0,25}no insulation/.test(fabric);
-  if (
-    !loftNegated &&
-    (/270\s*mm|300\s*mm/.test(fabric) || /loft insulation/.test(all))
-  ) {
+  // Loft: check each element separately (split on | ; and sentence ends).
+  // A "no insulation" recorded for one element (e.g. the suspended floor)
+  // must NOT cancel loft insulation recorded for the roof — the previous
+  // whole-string negation did exactly that for
+  // "loft insulation | suspended, no insulation".
+  const loftSegments = all.split(/[|;.]/);
+  const loftPresent = loftSegments.some((seg) => {
+    const s = seg.toLowerCase();
+    const mentionsLoft = s.includes("loft") || /270\s*mm|300\s*mm/.test(s);
+    if (!mentionsLoft) return false;
+    if (/no insulation|uninsulated|\bnone\b|missing|not present/.test(s)) return false;
+    return /insulat|270\s*mm|300\s*mm/.test(s);
+  });
+  if (loftPresent) {
     present.add("loft-insulation-270mm");
   }
 
@@ -523,8 +529,16 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     const deltaEpc = afterEpc - currentEpc;
     const newCumulative = cumulativeCost + intervention.costGBP;
 
-    // Ratchet rule: KEEP only if improvement AND within budget AND not duplicate
-    const improvesRisk = deltaHaunt < 0 || deltaEpc > 0;
+    // Ratchet rule: KEEP only if the home is not made worse. A measure is
+    // kept when it reduces mould risk, or when it leaves risk unchanged
+    // and improves the EPC. A measure that INCREASES the haunt score is
+    // never kept, even if it adds EPC points — this planner's job is mould
+    // risk first. (The old rule `deltaHaunt < 0 || deltaEpc > 0` kept
+    // measures such as smart TRVs that raised modelled risk while adding
+    // EPC points, because warming a room at fixed RH raises surface RH
+    // in this model.)
+    const improvesRisk =
+      deltaHaunt <= 0 && (deltaHaunt < 0 || deltaEpc > 0);
     const withinBudget = newCumulative <= budgetCapGBP;
     const notUsed = !usedIds.has(intervention.id);
 
@@ -539,7 +553,7 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       reason = `Cumulative cost £${newCumulative.toLocaleString("en-GB")} would exceed budget cap £${budgetCapGBP.toLocaleString("en-GB")}.`;
     } else if (!improvesRisk) {
       decision = "DISCARD";
-      reason = `No improvement: deltaHaunt=${deltaHaunt.toFixed(1)}, deltaEpc=${deltaEpc}. Ratchet requires deltaHaunt < 0 or deltaEpc > 0.`;
+      reason = `No improvement: deltaHaunt=${deltaHaunt.toFixed(1)}, deltaEpc=${deltaEpc}. Ratchet requires deltaHaunt < 0, or deltaHaunt = 0 with deltaEpc > 0; a measure that raises the haunt score is never kept.`;
     } else {
       decision = "KEEP";
       reason = `Improvement accepted: deltaHaunt=${deltaHaunt.toFixed(1)}, deltaEpc=+${deltaEpc}, cost £${intervention.costGBP.toLocaleString("en-GB")}.`;

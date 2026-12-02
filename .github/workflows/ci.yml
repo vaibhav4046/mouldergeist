@@ -16,5 +16,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/repo-guard.mjs
+      - run: node scripts/wording-check.mjs
+      - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Playwright E2E suite (5 tests)
+        run: npm run e2e

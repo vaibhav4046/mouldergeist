@@ -27,9 +27,17 @@ const UK_LNG_MAX = 2;
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
+  const rawLat = searchParams.get("lat");
+  const rawLng = searchParams.get("lng");
+  if (!rawLat?.trim() || !rawLng?.trim()) {
+    return NextResponse.json(
+      { error: "Query parameters lat and lng are required alongside postcode." },
+      { status: 400 },
+    );
+  }
   const parsed = QuerySchema.safeParse({
-    lat: searchParams.get("lat"),
-    lng: searchParams.get("lng"),
+    lat: rawLat,
+    lng: rawLng,
     postcode: searchParams.get("postcode"),
     england: searchParams.get("england") ?? "true",
     country: searchParams.get("country") ?? undefined,

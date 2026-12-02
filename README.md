@@ -21,15 +21,15 @@
 
 ## What MoulderGeist Solves (For Every UK Reader)
 
-Cold external brick and hidden thermal bridges pull ordinary indoor air below dew point long before anyone notices a leak. MoulderGeist replaces guesswork and resident-blame with an interactive **real-world UK satellite street atlas** stitched live from seven public data & science instruments:
+Cold external brick and hidden thermal bridges pull ordinary indoor air below dew point long before anyone notices a leak. MoulderGeist replaces guesswork and resident-blame with an interactive **real-world UK satellite street atlas** stitched live from eight public data, physics, law, and AI subsystems:
 
-- **Families & Tenants:** Enter any UK postcode (even commercial city centres such as `L1 1JD`, which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, track **Awaab's Law Phase 2** statutory repair deadlines (England only - Scotland and Wales show their respective regimes honestly), and export a calm printable evidence letter.
+- **Families & Tenants:** Enter any UK postcode (even commercial or campus centres such as `L1 1JD`, `L1 8JQ`, and `L3 5TR`, which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, track **Awaab's Law Phase 2** statutory repair deadlines (England only, with Scotland and Wales showing their respective regimes honestly), and export a calm printable evidence letter.
 - **Homeowners & Landlords:** Run the AI **Fix-It Upgrade Planner** (`Groq qwen/qwen3.8-27b`) constrained by physical fabric eligibility guards (never offering cavity fill on solid brick, never duplicating existing 270 mm loft wool or double glazing, never combining PIV + MVHR, never degrading wall U-values via glazing, modelling BS 5250 draught-proofing `+2% RH` honestly, keeping a realistic non-zero residual risk floor, and never keeping a measure that worsens damp) inside the £10,000 **2030 EPC-C MEES** cap.
 - **Councils & Researchers:** Screen terraced streets alongside live **Environment Agency flood gauges (England only - NRW Wales / SEPA outside England, `EA Offline` on timeout)**, **Open-Meteo volumetric soil wetness (`m³/m³`) & 72-hour dew-point forecasts**, **National Grid clean power mix**, and explicit **Assumed Fabric** flags.
 
 ---
 
-## Frankenstein Architecture (7 Live Data & AI Subsystems Stitched Together)
+## Frankenstein Architecture (8 Live Data, Physics, Law & AI Subsystems Stitched Together)
 
 ```mermaid
 flowchart LR
@@ -82,7 +82,7 @@ We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom age
   - `engine-quality.json` - triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service).ts`.
   - `verify-physics-and-guard.json` - runs `tsc --noEmit`, `npm test`, and `repo-guard.mjs` on `src/lib/*.ts` saves.
   - `repo-guards.json` - runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components}` saves.
-- **3 Custom Kiro Agents (`.kiro/agents/`):** `building-physicist.md`, `ghost-director.md`, and `housing-caseworker.md`, plus `.kiro/settings/mcp.json`.
+- **3 Custom Kiro Agents (`.kiro/agents/`):** `building-physicist.md`, `ghost-director.md`, and `housing-caseworker.md`, plus `.kiro/settings/mcp.json` pointing to the committed stdio MCP server `kirocrew-mcp/server.py`.
 
 ### Honest Split: Kiro Crew vs Antigravity
 - **Built by Kiro Crew (`v0.14.0`, `KAS 0.66.117`) across recorded conductor/worker sessions (`chat-2` through `chat-10`, `chat-5-1796218062`, `chat-5-1796220389`, `chat-7-1796221146` - see `docs/kiro-proof/kiro-crew-sessions.md`):**
@@ -137,7 +137,7 @@ Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://ww
 | Mould-growth physics | ISO 13788 thermal-bridge model + simplified VTT-inspired risk index (Hukka & Viitanen 1999 `RH_crit`) | Corner surface temperature, surface RH, 0–6 mould risk index | `src/lib/vtt-engine.ts` |
 | Problem evidence | English Housing Survey 2024–25 (GOV.UK) | Damp in 6% of homes (~1.4 million households); 11% of private renters | England |
 
-**Sourced landing-page figures:** The MHCLG domestic EPC register holds **~30.4 million certificates covering 20.4 million homes** (MHCLG register file, 13 October 2026, so "27M+" on the landing page is conservative), and the Environment Agency publishes **1,400 river gauging stations plus 1,800 river-level-only monitoring sites in England - 3,200 in total** ([data.gov.uk](https://www.data.gov.uk/dataset/0cad51d1-f428-4823-bf67-d19dba9a33ac/realtime-flood-data-river-levels)).
+**Sourced landing-page figures:** The MHCLG domestic EPC register holds **~30.4 million certificates covering 20.4 million homes** (MHCLG register file, 13 October 2026, matching "30M+" on the landing page), and the Environment Agency publishes **1,400 river gauging stations plus 1,800 river-level-only monitoring sites in England (3,200 in total)** ([data.gov.uk](https://www.data.gov.uk/dataset/0cad51d1-f428-4823-bf67-d19dba9a33ac/realtime-flood-data-river-levels)).
 
 ---
 

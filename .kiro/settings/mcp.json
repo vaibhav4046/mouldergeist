@@ -2,7 +2,7 @@
   "mcpServers": {
     "kirocrew": {
       "command": "python",
-      "args": ["../../kirocrew-mcp/server.py"],
+      "args": ["kirocrew-mcp/server.py"],
       "disabled": false,
       "autoApprove": ["kiro_status", "kiro_models", "kiro_chat_list"]
     },

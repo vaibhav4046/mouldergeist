@@ -54,7 +54,7 @@ MoulderGeist was built spec-first using **5 EARS specs** (`mouldergeist`, `mould
 
 ## MCP
 
-- Custom stdio MCP server `kirocrew` (`kiro_run_task`, `kiro_status`, `kiro_models`, `kiro_chat_list`) bridging Antigravity directly into **Kiro Crew (`v0.14.0`)**, plus Playwright for live Chromium WebGL & layout-overlap verification. Without `kirocrew`, Kiro Crew conductor/worker sessions could not have been orchestrated programmatically with auditable transcripts (`docs/kiro-proof/kiro-crew-sessions.md`).
+- Custom stdio MCP server `kirocrew` committed in `kirocrew-mcp/server.py` and referenced via repo-relative path in `.kiro/settings/mcp.json` (`kiro_run_task`, `kiro_status`, `kiro_models`, `kiro_chat_list`), bridging Antigravity directly into **Kiro Crew (`v0.14.0`)**, plus Playwright MCP/CI (`npm run e2e` in `.github/workflows/ci.yml`) for live Chromium WebGL & layout-overlap verification. Without `kirocrew`, Kiro Crew conductor/worker sessions could not have been orchestrated programmatically with auditable transcripts (`docs/kiro-proof/kiro-crew-sessions.md`).
 
 ## What I would do differently
 

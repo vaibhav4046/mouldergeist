@@ -4,7 +4,7 @@ import { fetchLiveWeather } from "@/lib/connectors/weather-client";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
 import { buildRadarProperty } from "@/lib/radar-builder";
 import { cacheGet, cacheSet } from "@/lib/cache";
-import type { IndoorAssumptions, RadarProperty, RadarResponse } from "@/lib/types";
+import type { IndoorAssumptions, PostcodeInfo, RadarProperty, RadarResponse } from "@/lib/types";
 
 function bandFromAvgScore(score: number | null): string {
   if (score === null) return "N/A";
@@ -17,30 +17,95 @@ function bandFromAvgScore(score: number | null): string {
   return "G";
 }
 
+function postcodeSector(normalized: string): string {
+  const parts = normalized.trim().split(/\s+/);
+  if (parts.length < 2) return parts[0] ?? normalized;
+  return `${parts[0]} ${parts[1][0] ?? ""}`.trim();
+}
+
+// Non-geographic / institutional UK outcodes (e.g. L69 University of Liverpool)
+// rarely hold domestic EPCs. Deprioritising them lets campus postcodes like
+// L3 5TR reach adjacent residential terraces (e.g. L7 7HA at 180 m) in a
+// single parallel lookup wave.
+const INSTITUTIONAL_OUTCODE_RE = /^(L69|M99|EC99|SW99|W1A|E98|SE99|N1C|BS98|B99|G58|EH99)\b/i;
+
+function selectFallbackTargets(
+  nearby: PostcodeInfo[],
+  primary: PostcodeInfo,
+  maxTargets: number,
+): PostcodeInfo[] {
+  const eligible = nearby.filter(
+    (p) => p.isEnglandOrWales && p.normalized !== primary.normalized,
+  );
+  if (eligible.length <= maxTargets) return eligible;
+
+  const primarySector = postcodeSector(primary.normalized);
+  const picked: PostcodeInfo[] = [];
+  const seen = new Set<string>();
+  const sectorCounts = new Map<string, number>();
+
+  const tryAdd = (p: PostcodeInfo, maxPerSector: number): boolean => {
+    if (picked.length >= maxTargets || seen.has(p.normalized)) return false;
+    const sec = postcodeSector(p.normalized);
+    const count = sectorCounts.get(sec) ?? 0;
+    if (count >= maxPerSector) return false;
+    seen.add(p.normalized);
+    sectorCounts.set(sec, count + 1);
+    picked.push(p);
+    return true;
+  };
+
+  // Pass 1: closest non-institutional postcodes in different sectors first
+  for (const p of eligible) {
+    if (INSTITUTIONAL_OUTCODE_RE.test(p.normalized)) continue;
+    if (postcodeSector(p.normalized) === primarySector) continue;
+    tryAdd(p, 2);
+  }
+  // Pass 2: closest non-institutional postcodes in any sector (covers dense city centres like L1 8JQ / L1 1JD)
+  for (const p of eligible) {
+    if (INSTITUTIONAL_OUTCODE_RE.test(p.normalized)) continue;
+    tryAdd(p, 4);
+  }
+  // Pass 3: fill any remaining slots by distance
+  for (const p of eligible) {
+    tryAdd(p, maxTargets);
+  }
+
+  return picked;
+}
+
 /**
  * Shared server-side radar loader used by both GET /api/radar and /radar SSR.
- * Handles England & Wales progressive residential radius expansion when a
- * central-city commercial or campus postcode (e.g. L1 1JD, L1 8JQ, L3 5TR)
- * has zero domestic EPCs directly registered at its exact centroid.
+ * Runs postcode nearby discovery concurrently with weather and primary EPC so
+ * commercial/campus England & Wales postcodes (L1 1JD, L1 8JQ, L3 5TR) resolve
+ * nearest residential terraces within 1.2 km in a single fast fallback wave.
  * Never fabricates EPC records outside England & Wales (Scotland / NI).
  */
 export async function buildRadarData(params: {
   postcode: string;
   indoorTempC?: number;
   indoorRhPct?: number;
+  preloadedPostcode?: PostcodeInfo;
 }): Promise<RadarResponse> {
   const indoorTempC = params.indoorTempC ?? 19;
   const indoorRhPct = params.indoorRhPct ?? 62;
-  const cacheKey = `radar-v2:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
+  const cacheKey = `radar-v3:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as RadarResponse;
 
-  const postcode = await lookupPostcode(params.postcode);
+  const postcode = params.preloadedPostcode ?? (await lookupPostcode(params.postcode));
   const assumptions: IndoorAssumptions = { indoorTempC, indoorRhPct };
 
-  const [weather, epcResult] = await Promise.all([
+  // Run weather, primary EPC, and nearby postcode discovery concurrently in Wave 1
+  const [weather, epcResult, nearbyAll] = await Promise.all([
     fetchLiveWeather(postcode.latitude, postcode.longitude),
-    fetchEpcForPostcode(postcode.normalized, postcode.isEnglandOrWales),
+    fetchEpcForPostcode(postcode.normalized, postcode.isEnglandOrWales, {
+      maxEnriched: 6,
+      timeoutMs: 3500,
+    }),
+    postcode.isEnglandOrWales
+      ? lookupNearbyPostcodes(postcode.latitude, postcode.longitude, 1200, 100).catch(() => [])
+      : Promise.resolve([] as PostcodeInfo[]),
   ]);
 
   let epcDataSource = epcResult.source;
@@ -51,50 +116,62 @@ export async function buildRadarData(params: {
   );
 
   // Adjacent residential postcode enrichment (England & Wales only)
-  if (postcode.isEnglandOrWales) {
+  if (postcode.isEnglandOrWales && nearbyAll.length > 0) {
     const primaryWasEmpty = properties.length === 0;
-    const searchRadiusM = primaryWasEmpty ? 1200 : 350;
-    const searchLimit = primaryWasEmpty ? 14 : 3;
-    const maxAdjToQuery = primaryWasEmpty ? 10 : 2;
-
-    const adjacentPcs = await lookupNearbyPostcodes(
-      postcode.latitude,
-      postcode.longitude,
-      searchRadiusM,
-      searchLimit,
-    ).catch(() => []);
-
-    const adjTargets = adjacentPcs
-      .filter((p) => p.isEnglandOrWales && p.normalized !== postcode.normalized)
-      .slice(0, maxAdjToQuery);
+    const adjTargets = primaryWasEmpty
+      ? selectFallbackTargets(nearbyAll, postcode, 10)
+      : nearbyAll
+          .filter((p) => p.isEnglandOrWales && p.normalized !== postcode.normalized)
+          .slice(0, 2);
 
     if (adjTargets.length > 0) {
-      const adjEpcResults = await Promise.all(
-        adjTargets.map((p) =>
-          fetchEpcForPostcode(p.normalized, true).catch(() => ({
-            properties: [],
-            source: "none-found" as const,
-          })),
-        ),
-      );
-
       const seenCerts = new Set<string>(
         properties.map((p) => p.property.certificateNumber),
       );
 
-      for (let pi = 0; pi < adjTargets.length; pi++) {
-        const p = adjTargets[pi];
-        const res = adjEpcResults[pi];
-        for (let i = 0; i < res.properties.length; i++) {
-          const prop = res.properties[i];
-          if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
-          seenCerts.add(prop.certificateNumber);
-          properties.push(
-            buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
-          );
+      // Stream fallback results in parallel with a soft 1100 ms budget once
+      // residential homes are found, preventing one slow MHCLG postcode from
+      // dragging cold SSR TTFB past 2s.
+      await new Promise<void>((resolve) => {
+        let settled = 0;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(softTimer);
+          clearTimeout(hardTimer);
+          resolve();
+        };
+
+        const softTimer = setTimeout(() => {
+          if (properties.length > 0) finish();
+        }, 1050);
+        const hardTimer = setTimeout(finish, 1800);
+
+        for (const p of adjTargets) {
+          void fetchEpcForPostcode(p.normalized, true, {
+            maxEnriched: primaryWasEmpty ? 1 : 2,
+            timeoutMs: 1600,
+          })
+            .catch(() => ({ properties: [], source: "none-found" as const }))
+            .then((res) => {
+              if (!done) {
+                for (let i = 0; i < res.properties.length; i++) {
+                  const prop = res.properties[i];
+                  if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
+                  seenCerts.add(prop.certificateNumber);
+                  properties.push(
+                    buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
+                  );
+                }
+              }
+              settled += 1;
+              if (properties.length >= 24 || settled >= adjTargets.length) {
+                finish();
+              }
+            });
         }
-        if (properties.length >= 24) break;
-      }
+      });
 
       if (primaryWasEmpty && properties.length > 0) {
         epcDataSource = "live-mhclg";

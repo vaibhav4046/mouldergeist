@@ -229,9 +229,11 @@ describe("fabric awareness (regression: 331 Smithdown Road review)", () => {
 
   it("EPC cannot climb steeply from non-fabric measures alone", async () => {
     const result = await runAutoresearchRatchet(SMITHDOWN_PARAMS);
-    // 73 -> at most 89 with the fabric route (internal wall insulation);
-    // the old planner reached 96 with no wall U-value improvement.
-    expect(result.finalState.epcScore).toBeLessThanOrEqual(90);
+    // 73 + 14 (internal wall insulation) + up to 4 (NON_FABRIC_EPC_CAP:
+    // PIV +1, draught-proofing +1, smart TRV +2) = 91 max on the live Groq
+    // path (89 on offline deterministic path); the old planner hit 96 with
+    // zero wall U-value improvement.
+    expect(result.finalState.epcScore).toBeLessThanOrEqual(91);
     expect(result.finalState.epcScore).toBeGreaterThanOrEqual(result.baseline.epcScore);
   });
 });

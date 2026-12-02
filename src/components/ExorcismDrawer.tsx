@@ -16,6 +16,7 @@ import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import { ExorcismWaveBanner, ThermalWallCrossSection } from "@/components/SpookyAssets";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
 import { motionTokens } from "@/lib/motion-tokens";
+import { stopAllSpeech } from "@/lib/speech-sync";
 import type {
   AutoresearchResult,
   HourlyWeatherPoint,
@@ -88,14 +89,14 @@ function TrajectorySparkline({ points }: { points: RadarProperty["vtt"]["hourlyT
       viewBox={`0 0 ${w} ${h}`}
       role="img"
       aria-label="72-hour modelled internal corner surface relative humidity against 80% threshold"
-      className="h-24 w-full rounded-lg border border-[#7B4DFF]/30 bg-[#0D0A14]/80"
+      className="h-24 w-full rounded-lg border border-[#F2E9D8]/18 bg-[#120D1A]/85"
     >
       <rect
         x={pad}
         y={pad}
         width={w - pad * 2}
         height={Math.max(0, threshY - pad)}
-        fill="#FF4D84"
+        fill="#E85D75"
         fillOpacity="0.1"
       />
       <line
@@ -103,14 +104,14 @@ function TrajectorySparkline({ points }: { points: RadarProperty["vtt"]["hourlyT
         y1={threshY}
         x2={w - pad}
         y2={threshY}
-        stroke="#FF4D84"
+        stroke="#E85D75"
         strokeDasharray="4 4"
         strokeWidth="1.2"
       />
-      <text x={pad + 3} y={h - 6} fill="#FF8CB4" fontSize="9">
+      <text x={pad + 3} y={h - 6} fill="#F08CA2" fontSize="9">
         Dashed line: 80% damp-risk threshold
       </text>
-      <path d={path} fill="none" stroke="#C9B8FF" strokeWidth="2" />
+      <path d={path} fill="none" stroke="#BFB0E8" strokeWidth="2" />
     </svg>
   );
 }
@@ -189,6 +190,7 @@ export function ExorcismDrawer({
   }
 
   async function playVoiceBrief() {
+    stopAllSpeech();
     setAudioLoading(true);
     setAudioNote(null);
     try {
@@ -280,10 +282,10 @@ export function ExorcismDrawer({
 
   const scoreTone =
     vtt.hauntScore >= 70
-      ? "text-[#FF8CB4]"
+      ? "text-[#F08CA2]"
       : vtt.hauntScore >= 35
-        ? "text-[#FFB273]"
-        : "text-[#B7E38C]";
+        ? "text-[#FFB37A]"
+        : "text-[#94C79E]";
 
   const summarySentence = plainVerdict(
     role,
@@ -298,7 +300,7 @@ export function ExorcismDrawer({
     <aside
       data-testid="exorcism-drawer"
       aria-label="Home inspection summary"
-      className="kiro-glass print-panel z-30 flex h-full w-full flex-col overflow-hidden border-y-0 border-r-0 border-l border-[#F2E9D8]/24 shadow-2xl lg:w-[440px]"
+      className="kiro-glass print-panel z-30 flex h-full w-full flex-col overflow-hidden border-y-0 border-r-0 border-l border-[#F2E9D8]/24 shadow-2xl lg:w-[392px] 2xl:w-[440px]"
     >
       {/* Scrollable Inner Container so top + tabs + body never clip or trap on smaller screens */}
       <div className="flex flex-1 flex-col overflow-y-auto">
@@ -432,7 +434,7 @@ export function ExorcismDrawer({
         </div>
 
         {/* Body */}
-        <div className="p-4 text-xs">
+        <div className="p-4 pb-6 text-xs">
           <AnimatePresence mode="wait">
             {tab === "physics" && (
               <motion.div
@@ -443,33 +445,33 @@ export function ExorcismDrawer({
                 transition={{ duration: motionTokens.duration.fast }}
                 className="space-y-4"
               >
-                {/* Kid-Simple 3-Step Visual Chain */}
-                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#D8C8B0]/20 bg-[#0F0B16]/75 p-2 text-center text-[10px]">
+                {/* Plain 3-Step Visual Chain */}
+                <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-2 text-center text-[10px]">
                   <div className="flex flex-col items-center gap-1">
-                    <ThermometerCold size={16} weight="duotone" className="text-[#9E7BFF]" />
-                    <span className="font-bold text-[#F4EBDC]">1. Cold Wall</span>
+                    <ThermometerCold size={16} weight="duotone" className="text-[#BFB0E8]" />
+                    <span className="font-bold text-[#F2E9D8]">1. Cold Wall</span>
                     <span className="font-mono-num text-[#C9BEA8]">{vtt.surfaceTempC.toFixed(1)}°C inside</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
-                    <DropHalfBottom size={16} weight="duotone" className="text-[#E86F1F]" />
-                    <span className="font-bold text-[#F4EBDC]">2. Warm Air</span>
+                    <DropHalfBottom size={16} weight="duotone" className="text-[#E87A2E]" />
+                    <span className="font-bold text-[#F2E9D8]">2. Warm Air</span>
                     <span className="font-mono-num text-[#C9BEA8]">{Math.round(assumptions.indoorRhPct)}% moisture</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
-                    <HouseLine size={16} weight="duotone" className="text-[#7EB66A]" />
-                    <span className="font-bold text-[#F4EBDC]">3. Wet Corner</span>
+                    <HouseLine size={16} weight="duotone" className="text-[#94C79E]" />
+                    <span className="font-bold text-[#F2E9D8]">3. Wet Corner</span>
                     <span className="font-mono-num text-[#C9BEA8]">{Math.round(vtt.surfaceRhPct)}% on brick</span>
                   </div>
                 </div>
 
                 {/* Plain-English Role Verdict */}
-                <div className="rounded-xl border border-[#D8C8B0]/25 bg-[#7E5BEF]/12 p-3 text-xs leading-relaxed text-[#F4EBDC]">
+                <div className="font-book rounded-xl border border-[#F2E9D8]/20 bg-[#6D4EC2]/14 p-3 text-xs leading-relaxed text-[#F2E9D8]">
                   {summarySentence}
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-3">
-                    <div className="text-[10px] font-bold tracking-wider text-[#C9B8FF] uppercase">
+                  <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-3">
+                    <div className="font-editorial text-[10px] font-bold tracking-[0.12em] text-[#BFB0E8] uppercase">
                       Condensation Risk
                     </div>
                     <div
@@ -477,19 +479,19 @@ export function ExorcismDrawer({
                       className={`font-mono-num mt-1 text-2xl font-bold ${scoreTone}`}
                     >
                       {vtt.hauntScore}
-                      <span className="text-xs font-normal text-[#C9B8FF]/70"> / 100</span>
+                      <span className="text-xs font-normal text-[#C9BEA8]/75"> / 100</span>
                     </div>
                   </div>
-                  <div className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-3">
-                    <div className="text-[10px] font-bold tracking-wider text-[#C9B8FF] uppercase">
+                  <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-3">
+                    <div className="font-editorial text-[10px] font-bold tracking-[0.12em] text-[#BFB0E8] uppercase">
                       Mould Growth Scale
                     </div>
                     <div
                       data-testid="drawer-vtt-index"
-                      className="font-mono-num mt-1 text-2xl font-bold text-[#F4EFE6]"
+                      className="font-mono-num mt-1 text-2xl font-bold text-[#F2E9D8]"
                     >
                       {vtt.vttIndex.toFixed(2)}
-                      <span className="text-xs font-normal text-[#C9B8FF]/70"> / 6.0</span>
+                      <span className="text-xs font-normal text-[#C9BEA8]/75"> / 6.0</span>
                     </div>
                   </div>
                 </div>
@@ -505,27 +507,27 @@ export function ExorcismDrawer({
                 />
 
                 {/* Technical details neatly collapsible so normal people stay uncluttered */}
-                <details className="rounded-xl border border-[#7B4DFF]/25 bg-[#0D0A14]/65 p-3">
-                  <summary className="cursor-pointer font-bold text-[#C9B8FF] hover:text-[#F4EFE6]">
+                <details className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-3">
+                  <summary className="cursor-pointer font-bold text-[#BFB0E8] hover:text-[#F2E9D8]">
                     Technical Building Readings &amp; 72-Hour Forecast
                   </summary>
                   <div className="mt-3 space-y-3">
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg border border-[#7B4DFF]/25 bg-[#0D0A14] p-2">
-                        <div className="text-[10px] text-[#C9B8FF]">Corner Temp</div>
-                        <div className="font-mono-num font-bold text-[#B7E38C]">
+                      <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A] p-2">
+                        <div className="text-[10px] text-[#C9BEA8]">Corner Temp</div>
+                        <div className="font-mono-num font-bold text-[#94C79E]">
                           {vtt.surfaceTempC.toFixed(1)}°C
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#7B4DFF]/25 bg-[#0D0A14] p-2">
-                        <div className="text-[10px] text-[#C9B8FF]">Dew Point</div>
-                        <div className="font-mono-num font-bold text-[#F4EFE6]">
+                      <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A] p-2">
+                        <div className="text-[10px] text-[#C9BEA8]">Dew Point</div>
+                        <div className="font-mono-num font-bold text-[#F2E9D8]">
                           {vtt.indoorDewPointC.toFixed(1)}°C
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[#7B4DFF]/25 bg-[#0D0A14] p-2">
-                        <div className="text-[10px] text-[#C9B8FF]">Wall Humidity</div>
-                        <div className="font-mono-num font-bold text-[#FFB273]">
+                      <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A] p-2">
+                        <div className="text-[10px] text-[#C9BEA8]">Wall Humidity</div>
+                        <div className="font-mono-num font-bold text-[#FFB37A]">
                           {Math.round(vtt.surfaceRhPct)}%
                         </div>
                       </div>
@@ -545,13 +547,13 @@ export function ExorcismDrawer({
                         return (
                           <div
                             key={k}
-                            className="flex items-start justify-between gap-2 rounded-lg border border-[#7B4DFF]/25 bg-[#0D0A14] px-2.5 py-1.5"
+                            className="flex items-start justify-between gap-2 rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A] px-2.5 py-1.5"
                           >
-                            <span className="shrink-0 font-bold text-[#C9B8FF]">{k}</span>
-                            <div className="text-right text-[#F4EFE6]">
+                            <span className="shrink-0 font-bold text-[#C9BEA8]">{k}</span>
+                            <div className="text-right text-[#F2E9D8]">
                               <span>{val}</span>
                               {isAssumed && (
-                                <span className="ml-1.5 inline-block rounded border border-[#FF7A1A]/50 px-1 text-[9px] font-bold text-[#FFB273]">
+                                <span className="ml-1.5 inline-block rounded border border-[#D9641A]/55 px-1 text-[9px] font-bold text-[#FFB37A]">
                                   ASSUMED
                                 </span>
                               )}
@@ -563,8 +565,8 @@ export function ExorcismDrawer({
                   </div>
                 </details>
 
-                <div className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/80 p-3 text-[11px] leading-relaxed text-[#C9B8FF]">
-                  <strong className="text-[#F4EFE6]">This is a model, not an inspection.</strong>{" "}
+                <div className="rounded-xl border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-3 text-[11px] leading-relaxed text-[#C9BEA8]">
+                  <strong className="text-[#F2E9D8]">This is a model, not an inspection.</strong>{" "}
                   Mouldergeist estimates mould risk from public weather and building data and the
                   assumptions shown. It cannot see inside a home. It is information, not legal or
                   professional advice. For help, contact Shelter, Citizens Advice or your council&apos;s
@@ -582,23 +584,23 @@ export function ExorcismDrawer({
                 transition={{ duration: motionTokens.duration.fast }}
                 className="space-y-3"
               >
-                <div className="rounded-xl border border-[#7B4DFF]/35 bg-[#0D0A14]/75 p-3">
+                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-xs font-bold text-[#F4EFE6]">
+                    <span className="font-display text-xs font-bold text-[#F2E9D8]">
                       Cheapest Home Upgrade Planner
                     </span>
-                    <span className="font-mono-num text-[10px] text-[#C9B8FF]">
+                    <span className="font-mono-num text-[10px] text-[#BFB0E8]">
                       2030 Cap Ready
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#C9B8FF]">
+                  <p className="font-book mt-1 text-[11px] leading-relaxed text-[#C9BEA8]">
                     AI tests 5 real building upgrades against condensation physics and keeps only the ones that lower damp risk within your budget.
                   </p>
 
                   <label className="mt-2.5 block">
                     <div className="flex justify-between text-[11px]">
-                      <span className="text-[#C9B8FF]">Max Repair Budget</span>
-                      <span className="font-mono-num font-bold text-[#B7E38C]">
+                      <span className="text-[#C9BEA8]">Max Repair Budget</span>
+                      <span className="font-mono-num font-bold text-[#94C79E]">
                         £{budgetCapGBP.toLocaleString("en-GB")}
                       </span>
                     </div>
@@ -610,7 +612,7 @@ export function ExorcismDrawer({
                       value={budgetCapGBP}
                       onChange={(e) => setBudgetCapGBP(Number(e.target.value))}
                       aria-label="Maximum repair budget in GBP"
-                      className="mt-1 w-full accent-[#7B4DFF]"
+                      className="mt-1 w-full accent-[#6D4EC2]"
                     />
                   </label>
 
@@ -619,7 +621,7 @@ export function ExorcismDrawer({
                     onClick={runAutoresearch}
                     disabled={researchLoading}
                     data-testid="run-autoresearch-btn"
-                    className="mt-3 w-full rounded-lg bg-[#7B4DFF] py-2 text-xs font-bold text-[#F4EFE6] shadow-[0_0_16px_rgba(123,77,255,0.45)] transition hover:bg-[#8E66FF] disabled:opacity-50"
+                    className="mt-3 w-full rounded-lg bg-[#D9641A] py-2 text-xs font-bold text-[#120D1A] transition hover:bg-[#E87A2E] disabled:opacity-50"
                   >
                     {researchLoading
                       ? "Testing 5 Real Upgrades..."
@@ -628,7 +630,7 @@ export function ExorcismDrawer({
                 </div>
 
                 {researchError && (
-                  <div className="rounded-lg border border-[#FF4D84]/55 bg-[#0D0A14]/80 p-2.5 text-[#FF8CB4]">
+                  <div className="rounded-lg border border-[#B83B56]/60 bg-[#120D1A]/85 p-2.5 text-[#F08CA2]">
                     {researchError}
                   </div>
                 )}
@@ -652,17 +654,17 @@ export function ExorcismDrawer({
                           duration: motionTokens.duration.fast,
                           delay: reduce ? 0 : idx * 0.05,
                         }}
-                        className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-2.5"
+                        className="rounded-xl border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[#F4EFE6]">
+                          <span className="font-bold text-[#F2E9D8]">
                             #{it.iteration} {it.interventionName}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-bold ${
                               it.decision === "KEEP"
-                                ? "border-[#7FA65A]/60 bg-[#0D0A14] text-[#B7E38C]"
-                                : "border-[#FF4D84]/55 bg-[#0D0A14] text-[#FF8CB4]"
+                                ? "border-[#4A7C59]/65 bg-[#4A7C59]/18 text-[#94C79E]"
+                                : "border-[#B83B56]/60 bg-[#B83B56]/16 text-[#F08CA2]"
                             }`}
                           >
                             {it.decision === "KEEP" ? (
@@ -673,13 +675,13 @@ export function ExorcismDrawer({
                             {it.decision}
                           </span>
                         </div>
-                        <div className="font-mono-num mt-1 flex flex-wrap gap-2 text-[10px] text-[#C9B8FF]">
+                        <div className="font-mono-num mt-1 flex flex-wrap gap-2 text-[10px] text-[#BFB0E8]">
                           <span>Risk {it.deltaHaunt}</span>
                           <span>EPC +{it.deltaEpc}</span>
                           <span>£{it.costGBP.toLocaleString("en-GB")}</span>
                         </div>
-                        <p className="mt-1 text-[11px] text-[#F4EFE6]">{it.proposalRationale}</p>
-                        <p className="mt-0.5 text-[10px] text-[#C9B8FF]">{it.reason}</p>
+                        <p className="mt-1 text-[11px] text-[#F2E9D8]">{it.proposalRationale}</p>
+                        <p className="mt-0.5 text-[10px] text-[#C9BEA8]">{it.reason}</p>
                       </motion.div>
                     ))}
                   </div>
@@ -696,17 +698,17 @@ export function ExorcismDrawer({
                 transition={{ duration: motionTokens.duration.fast }}
                 className="space-y-3"
               >
-                <div className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-3">
-                  <div className="font-display text-xs font-bold text-[#FFB273]">
+                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
+                  <div className="font-display text-xs font-bold text-[#FFB37A]">
                     Awaab&apos;s Law Repair Deadlines (England)
                   </div>
                   <label className="mt-2 block">
-                    <span className="text-[11px] text-[#C9B8FF]">When was damp reported?</span>
+                    <span className="text-[11px] text-[#C9BEA8]">When was damp reported?</span>
                     <input
                       type="date"
                       value={reportedDate}
                       onChange={(e) => setReportedDate(e.target.value)}
-                      className="font-mono-num mt-1 w-full rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14] px-2.5 py-1.5 text-xs text-[#F4EFE6]"
+                      className="font-mono-num mt-1 w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A] px-2.5 py-1.5 text-xs text-[#F2E9D8]"
                     />
                   </label>
 
@@ -720,38 +722,38 @@ export function ExorcismDrawer({
                     ].map(([label, dt]) => (
                       <div
                         key={label}
-                        className="flex items-center justify-between rounded border border-[#7B4DFF]/25 bg-[#0D0A14] px-2.5 py-1.5"
+                        className="flex items-center justify-between gap-2 rounded border border-[#F2E9D8]/14 bg-[#120D1A] px-2.5 py-1.5"
                       >
-                        <span className="text-[#C9B8FF]">{label}</span>
-                        <span className="font-mono-num font-bold text-[#FFB273]">{dt}</span>
+                        <span className="text-[#C9BEA8]">{label}</span>
+                        <span className="font-mono-num shrink-0 font-bold text-[#FFB37A]">{dt}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#7B4DFF]/30 bg-[#0D0A14]/70 p-3">
+                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-xs font-bold text-[#B7E38C]">
+                    <span className="font-display text-xs font-bold text-[#94C79E]">
                       2030 EPC-C Legal Requirement
                     </span>
-                    <span className="font-mono-num text-[11px] text-[#C9B8FF]">
+                    <span className="font-mono-num text-[11px] text-[#C9BEA8]">
                       1 Oct 2030
                     </span>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#0D0A14]">
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#1B1328]">
                     <div
-                      className={`h-full ${mees.compliant2030 ? "bg-[#7FA65A]" : "bg-[#FF7A1A]"}`}
+                      className={`h-full ${mees.compliant2030 ? "bg-[#4A7C59]" : "bg-[#D9641A]"}`}
                       style={{ width: `${Math.min(100, mees.currentScore)}%` }}
                     />
                   </div>
-                  <p className="mt-2 text-[11px] text-[#F4EFE6]">{mees.exemptionNote}</p>
+                  <p className="mt-2 text-[11px] text-[#E5DAC7]">{mees.exemptionNote}</p>
                 </div>
 
                 <div className="no-print grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={downloadEvidencePack}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#7B4DFF] py-2 text-xs font-bold text-[#F4EFE6] hover:bg-[#8E66FF]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#6D4EC2] py-2 text-xs font-bold text-[#F2E9D8] transition hover:bg-[#7E5BEF]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download Evidence (.md)
@@ -759,7 +761,7 @@ export function ExorcismDrawer({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/75 py-2 text-xs font-bold text-[#F4EFE6] hover:border-[#7B4DFF]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/85 py-2 text-xs font-bold text-[#F2E9D8] transition hover:border-[#D9641A]"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     Print PDF Letter

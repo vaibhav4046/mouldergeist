@@ -186,7 +186,7 @@ export function VoiceConciergeDock({
     hardStopAudio("Listening — go ahead...");
   }
 
-  async function askDewey(message: string) {
+  async function askArchivist(message: string) {
     const trimmed = message.trim();
     if (!trimmed) return;
 
@@ -297,7 +297,7 @@ export function VoiceConciergeDock({
       if (recentEchoWindow && isLikelySelfEcho(text, activeSpokenRef.current)) {
         return;
       }
-      void askDewey(text);
+      void askArchivist(text);
     }
   }
 
@@ -415,7 +415,7 @@ export function VoiceConciergeDock({
             duplexActiveRef.current &&
             !isLikelySelfEcho(json.text, activeSpokenRef.current)
           ) {
-            await askDewey(json.text);
+            await askArchivist(json.text);
           }
         } catch {
           // Wait quietly for next spoken phrase
@@ -525,7 +525,7 @@ export function VoiceConciergeDock({
       return;
     }
 
-    const greeting = `Hey! I've got ${currentPostcode} open in 3D. Ask me why damp forms on a house, or tell me another postcode to visit.`;
+    const greeting = `Hey! I've got ${currentPostcode} open on the real satellite atlas. Ask me why damp forms on a house, or tell me another postcode to visit.`;
     activeSpokenRef.current = greeting;
     setReplyText(greeting);
     appendTurn("assistant", greeting);
@@ -576,7 +576,7 @@ export function VoiceConciergeDock({
           const transcript = ev.results?.[0]?.[0]?.transcript ?? "";
           setListening(false);
           if (transcript.trim()) {
-            void askDewey(transcript);
+            void askArchivist(transcript);
           }
         };
         rec.onerror = () => setListening(false);
@@ -606,7 +606,7 @@ export function VoiceConciergeDock({
             const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
             const json = (await res.json()) as { text?: string };
             if (json.text?.trim()) {
-              await askDewey(json.text);
+              await askArchivist(json.text);
             } else {
               setReplyText("I didn't catch that clearly — type your request or tap a quick prompt.");
             }
@@ -634,13 +634,13 @@ export function VoiceConciergeDock({
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    void askDewey(input);
+    void askArchivist(input);
   }
 
   return (
     <div
       data-testid="voice-concierge-dock"
-      className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-2xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:fixed sm:bottom-11 sm:left-1/2 sm:right-auto sm:mx-0 sm:mb-0 sm:w-[25rem] sm:-translate-x-1/2"
+      className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:absolute sm:bottom-3 sm:left-[calc(50%+68px)] sm:right-auto sm:mx-0 sm:mb-0 sm:w-[21rem] sm:-translate-x-1/2 2xl:left-1/2 2xl:w-[23rem]"
     >
       {/* Bookish compact bar with engraved Archivist portrait, Stop trigger, Live Call, and Mic */}
       <div className="flex items-center justify-between gap-2 p-2.5">
@@ -825,7 +825,7 @@ export function VoiceConciergeDock({
               <button
                 key={chip}
                 type="button"
-                onClick={() => void askDewey(chip)}
+                onClick={() => void askArchivist(chip)}
                 className="rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/80 px-2.5 py-1 text-[10px] font-medium text-[#C9BEA8] transition hover:border-[#E87A2E]/65 hover:text-[#F2E9D8]"
               >
                 {chip}

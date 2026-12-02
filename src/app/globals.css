@@ -2,6 +2,7 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
+  color-scheme: dark;
   --ink: #120d1a;
   --ink-deep: #1a1326;
   --vellum: #f2e9d8;
@@ -29,6 +30,7 @@ body {
 
 /* Warm antique cream vellum manuscript spread */
 .vellum-page {
+  color-scheme: light;
   background-color: var(--vellum);
   color: var(--vellum-ink);
   background-image:
@@ -131,6 +133,34 @@ body {
   border-color: rgba(242, 233, 216, 0.45) !important;
   font-family: var(--font-mono), ui-monospace, monospace !important;
   font-size: 10px !important;
+}
+
+/* Custom Bookish Gothic Scrollbars — zero bright-grey default OS scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 190, 168, 0.34) rgba(18, 13, 26, 0.55);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(18, 13, 26, 0.55);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 190, 168, 0.32);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 122, 46, 0.72);
+}
+
+.vellum-page * {
+  scrollbar-color: rgba(82, 71, 90, 0.35) rgba(232, 220, 198, 0.6);
 }
 
 a:focus-visible,

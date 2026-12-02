@@ -22,33 +22,33 @@ export function HygrothermalHud({
   return (
     <section
       aria-label="Outside weather, UK open context, and home warmth simulator"
-      className="kiro-glass no-print z-10 w-full max-w-xs rounded-2xl p-3.5 shadow-2xl"
+      className="kiro-glass no-print z-10 w-full rounded-xl p-2.5 shadow-2xl sm:w-[264px] 2xl:w-[292px] 2xl:p-3.5"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-[#D8C8B0]/20 pb-2">
-        <span className="font-display inline-flex items-center gap-1.5 text-xs font-bold text-[#F4EBDC]">
-          <ThermometerCold size={14} weight="duotone" className="text-[#E86F1F]" />
-          Outside Air &amp; Surroundings
+      <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D8]/16 pb-1.5">
+        <span className="font-display inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#F2E9D8]">
+          <ThermometerCold size={14} weight="duotone" className="shrink-0 text-[#E87A2E]" />
+          Outside Air
         </span>
-        <span className="font-mono-num text-[10px] text-[#C9BEA8]">
+        <span className="font-mono-num whitespace-nowrap text-[10px] text-[#C9BEA8]">
           {weather.dataSource === "live-open-meteo" ? "Open-Meteo Live" : "Cached"}
         </span>
       </div>
 
       <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
-        <div className="rounded-lg border border-[#D8C8B0]/20 bg-[#0F0B16]/75 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#7EB66A]">
+        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#94C79E]">
             {weather.current.tempC.toFixed(1)}°C
           </div>
           <div className="text-[10px] text-[#C9BEA8]">Outside</div>
         </div>
-        <div className="rounded-lg border border-[#D8C8B0]/20 bg-[#0F0B16]/75 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#E86F1F]">
+        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#E87A2E]">
             {Math.round(weather.current.rhPct)}%
           </div>
           <div className="text-[10px] text-[#C9BEA8]">Air Damp</div>
         </div>
-        <div className="rounded-lg border border-[#D8C8B0]/20 bg-[#0F0B16]/75 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#F4EBDC]">
+        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
+          <div className="font-mono-num text-xs font-bold text-[#F2E9D8]">
             {weather.current.dewPointC.toFixed(1)}°C
           </div>
           <div className="text-[10px] text-[#C9BEA8]">Mist Temp</div>
@@ -58,11 +58,11 @@ export function HygrothermalHud({
       {/* Live England & Wales Environment Agency + Soil + National Grid Strip */}
       <div
         data-testid="uk-context-strip"
-        className="mt-2 grid grid-cols-3 gap-1.5 text-center"
+        className="mt-1.5 grid grid-cols-3 gap-1.5 text-center"
       >
-        <div className="rounded-lg border border-[#D8C8B0]/18 bg-[#0F0B16]/75 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#F4EBDC]">
-            <Waves size={12} weight="duotone" className="text-[#9E7BFF]" />
+        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
+          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#F2E9D8]">
+            <Waves size={12} weight="duotone" className="text-[#BFB0E8]" />
             {ukContext
               ? ukContext.floods.availableInRegion
                 ? `${ukContext.floods.activeCount} Alerts`
@@ -70,24 +70,24 @@ export function HygrothermalHud({
               : "..."}
           </div>
           <div className="truncate text-[9px] text-[#C9BEA8]">
-            {ukContext
-              ? ukContext.floods.rivers[0] ?? "EA Rivers"
-              : "Floods"}
+            {ukContext ? ukContext.floods.rivers[0] ?? "EA Rivers" : "Floods"}
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#D8C8B0]/18 bg-[#0F0B16]/75 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#7EB66A]">
+        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
+          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#94C79E]">
             <Plant size={12} weight="duotone" />
-            {ukContext ? ukContext.ground.wetnessLabel.replace(" ground", "").replace(" soil", "") : "..."}
+            {ukContext
+              ? ukContext.ground.wetnessLabel.replace(" ground", "").replace(" soil", "")
+              : "..."}
           </div>
           <div className="text-[9px] text-[#C9BEA8]">
             {ukContext ? `Soil ${ukContext.ground.soilMoisturePct}%` : "Ground"}
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#D8C8B0]/18 bg-[#0F0B16]/75 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#FFB35C]">
+        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
+          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#FFB37A]">
             <Lightning size={12} weight="duotone" />
             {ukContext && ukContext.grid.cleanEnergyPct !== null
               ? `${Math.min(100, Math.round(ukContext.grid.cleanEnergyPct))}% Clean`
@@ -98,21 +98,21 @@ export function HygrothermalHud({
       </div>
 
       {/* Plain-English Home Warmth Simulator */}
-      <div className="mt-3 border-t border-[#D8C8B0]/20 pt-2.5">
+      <div className="mt-2.5 border-t border-[#F2E9D8]/16 pt-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-display inline-flex items-center gap-1 text-xs font-bold text-[#F4EBDC]">
-            <DropHalfBottom size={14} weight="duotone" className="text-[#E86F1F]" />
+          <span className="font-display inline-flex items-center gap-1 text-xs font-bold text-[#F2E9D8]">
+            <DropHalfBottom size={14} weight="duotone" className="text-[#E87A2E]" />
             Home Heating Dial
           </span>
-          <span className="font-mono-num text-[10px] text-[#7EB66A]">
-            Instant 3D Update
+          <span className="font-mono-num text-[10px] text-[#94C79E]">
+            Live Map Update
           </span>
         </div>
 
-        <label className="mt-2 block">
+        <label className="mt-1.5 block">
           <div className="flex justify-between text-xs">
             <span className="text-[#C9BEA8]">Home Warmth</span>
-            <span className="font-mono-num font-bold text-[#F4EBDC]">
+            <span className="font-mono-num font-bold text-[#F2E9D8]">
               {assumptions.indoorTempC.toFixed(1)}°C
             </span>
           </div>
@@ -125,14 +125,14 @@ export function HygrothermalHud({
             onChange={(e) => onIndoorTempChange(Number(e.target.value))}
             aria-label="Home warmth temperature in degrees Celsius"
             data-testid="indoor-temp-slider"
-            className="mt-1 w-full accent-[#7E5BEF]"
+            className="mt-1 w-full accent-[#6D4EC2]"
           />
         </label>
 
-        <label className="mt-2 block">
+        <label className="mt-1.5 block">
           <div className="flex justify-between text-xs">
             <span className="text-[#C9BEA8]">Indoor Moisture</span>
-            <span className="font-mono-num font-bold text-[#E86F1F]">
+            <span className="font-mono-num font-bold text-[#E87A2E]">
               {Math.round(assumptions.indoorRhPct)}%
             </span>
           </div>
@@ -145,12 +145,12 @@ export function HygrothermalHud({
             onChange={(e) => onIndoorRhChange(Number(e.target.value))}
             aria-label="Indoor moisture percentage"
             data-testid="indoor-rh-slider"
-            className="mt-1 w-full accent-[#E86F1F]"
+            className="mt-1 w-full accent-[#D9641A]"
           />
         </label>
 
         {assumptions.indoorTempC < 18 && (
-          <p className="mt-2 rounded-lg border border-[#E86F1F]/50 bg-[#0F0B16]/80 px-2.5 py-1.5 text-[11px] leading-snug text-[#FFB35C]">
+          <p className="mt-2 rounded-lg border border-[#D9641A]/50 bg-[#120D1A]/85 px-2.5 py-1.5 text-[11px] leading-snug text-[#FFB37A]">
             Below 18°C — cold rooms chill old brick walls and reflect heating cost, never blame.
           </p>
         )}

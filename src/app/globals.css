@@ -1,27 +1,35 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
-  --night: #0d0a14;
-  --crypt: #1a1326;
-  --kiro-purple: #7b4dff;
-  --lilac: #c9b8ff;
-  --pumpkin: #ff7a1a;
-  --moss: #7fa65a;
-  --bone: #f4efe6;
-  --ink: #17121f;
+  --obsidian: #080b10;
+  --surface: #0f141d;
+  --cyan: #22d3ee;
+  --amber: #f59e0b;
+  --crimson: #f43f5e;
+  --spectral: #a855f7;
 }
 
 body {
-  background-color: var(--night);
-  color: var(--lilac);
+  background-color: var(--obsidian);
+  color: #e2e8f0;
   font-feature-settings: "tnum" on;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--kiro-purple);
+  outline: 2px solid #22d3ee;
   outline-offset: 2px;
 }
 
@@ -33,5 +41,23 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-panel {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 1px solid #d1d5db !important;
+    background: #ffffff !important;
+    color: #111827 !important;
   }
 }

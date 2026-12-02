@@ -7,7 +7,7 @@
 | App | Next.js (App Router) + TypeScript | One repo for pages and the small server routes; deploys to Vercel in one step |
 | Styling | Tailwind CSS + CSS variables for tokens | Tokens in one place (`docs/06-design-system.md`) |
 | Map | MapLibre GL JS | Open source, vector tiles, no key for the library. Pick a free tile source and **read its terms** (candidates: OpenFreeMap, Protomaps) |
-| Engine | Pure TypeScript module in `src/engine/`, no I/O | Easy to property-test; runs in the browser and in Node |
+| Engine | Pure TypeScript modules in `src/lib/` (`vtt-engine.ts`, `autoresearch.ts`, `awaab-clock.ts`, `mees-2030.ts`), no I/O | Easy to property-test; runs in the browser and in Node |
 | Tests | Vitest + fast-check (property-based) + Playwright (end to end) | fast-check is the PBT library Kiro can drive |
 | Charts | Hand-rolled SVG | Small, themeable, printable |
 | Report | Print stylesheet → browser "Save as PDF" | No PDF library to debug |
@@ -54,13 +54,12 @@ Show the three reductions as shares. State clearly that the effects interact, so
 
 ```
 src/
-  engine/        psychro.ts  indoor.ts  vtt.ts  attribution.ts  index.ts
-  data/          epc.ts  weather.ts  geo.ts  ladamp.ts
-  app/           page.tsx (map)  home/[id]/page.tsx  report/page.tsx  api/*
-  components/    Map  Dewey  CauseBar  Sliders  Seance  Banner  SourceLine
-  workers/       engine.worker.ts
+  lib/           vtt-engine.ts  autoresearch.ts  awaab-clock.ts  mees-2030.ts  radar-service.ts  uk-open-data.ts  cache.ts
+  lib/connectors/ epc-client.ts  weather-client.ts  postcode-client.ts
+  app/           page.tsx  radar/page.tsx  api/*
+  components/    LandingPage  MoulderGeistCockpit  RadarMap  ExorcismDrawer  HygrothermalHud  KpiStrip  VoiceConciergeDock
 tests/
-  engine/*.test.ts  engine/*.property.test.ts  e2e/*.spec.ts  fixtures/
+  e2e/*.spec.ts  engine/smoke.test.ts
 ```
 
 ## Performance budget

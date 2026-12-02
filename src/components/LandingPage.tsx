@@ -471,7 +471,7 @@ export function LandingPage() {
                   Plate II · The Living Stitch
                 </p>
                 <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#191321] sm:text-4xl">
-                  Seven live British instruments bound into one street map
+                  Eight live British subsystems bound into one street map
                 </h2>
                 <p className="font-book mt-3 text-base leading-relaxed text-[#52475A]">
                   Instead of guesswork or static charts, MoulderGeist stitches
@@ -485,7 +485,7 @@ export function LandingPage() {
                 <div className="border-t border-[#191321]/20 pt-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#191321]">
                     <HouseLine size={16} weight="duotone" className="text-[#C85A17]" />
-                    27M+ Public Energy Certificates
+                    30M+ Public Energy Certificates
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#52475A]">
                     Live GOV.UK MHCLG records deduplicated per home, showing wall

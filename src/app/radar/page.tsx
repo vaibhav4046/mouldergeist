@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { MoulderGeistCockpit } from "@/components/MoulderGeistCockpit";
+import { lookupPostcode } from "@/lib/connectors/postcode-client";
 import { buildRadarData } from "@/lib/radar-service";
 import { fetchUkOpenContext, type UkOpenContext } from "@/lib/uk-open-data";
 import type { PersonaRole, RadarResponse } from "@/lib/types";
@@ -17,32 +18,47 @@ function normalizeRole(raw?: string): PersonaRole {
   return "tenant";
 }
 
+function withSoftTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 export default async function RadarPage({ searchParams }: RadarPageProps) {
   const sp = await searchParams;
   const initialPostcode = sp.postcode?.trim() || "L15 3JA";
   const initialRole = normalizeRole(sp.role);
   const skipTourDefault = sp.skipTour === "1";
 
-  // Server-hydrate initial postcode & UK context so SSR ships real homes, KPIs, and weather
-  // immediately (zero "Loading..." / zeroed KPIs on first byte, and usable even without JS)
+  // Resolve postcode once, then fetch radar EPC/weather and UK open-data context
+  // concurrently so cold fallback postcodes stay under 2s TTFB with full SSR HTML.
   let initialRadar: RadarResponse | null = null;
   let initialUkContext: UkOpenContext | null = null;
 
   try {
-    initialRadar = await buildRadarData({
-      postcode: initialPostcode,
-      indoorTempC: 19,
-      indoorRhPct: 62,
-    });
-    if (initialRadar) {
-      initialUkContext = await fetchUkOpenContext({
-        lat: initialRadar.postcode.latitude,
-        lng: initialRadar.postcode.longitude,
-        postcode: initialRadar.postcode.normalized,
-        isEnglandOrWales: initialRadar.postcode.isEnglandOrWales,
-        country: initialRadar.postcode.country,
-      }).catch(() => null);
-    }
+    const resolvedPostcode = await lookupPostcode(initialPostcode);
+    const [radarResult, ukResult] = await Promise.all([
+      buildRadarData({
+        postcode: initialPostcode,
+        indoorTempC: 19,
+        indoorRhPct: 62,
+        preloadedPostcode: resolvedPostcode,
+      }),
+      withSoftTimeout(
+        fetchUkOpenContext({
+          lat: resolvedPostcode.latitude,
+          lng: resolvedPostcode.longitude,
+          postcode: resolvedPostcode.normalized,
+          isEnglandOrWales: resolvedPostcode.isEnglandOrWales,
+          country: resolvedPostcode.country,
+        }),
+        1100,
+        null,
+      ),
+    ]);
+    initialRadar = radarResult;
+    initialUkContext = ukResult;
   } catch {
     initialRadar = null;
   }

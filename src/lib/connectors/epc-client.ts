@@ -2,7 +2,7 @@ import type { EpcProperty, FabricAudit, RawEpcSearchRow } from "@/lib/types";
 
 const MHCLG_BASE = "https://api.get-energy-performance-data.communities.gov.uk";
 const CERT_CACHE_TTL_MS = 15 * 60 * 1000;
-const MAX_ENRICHED = 15;
+const DEFAULT_MAX_ENRICHED = 6;
 const CONCURRENCY = 6;
 
 const certCache = new Map<string, { expiresAt: number; data: EpcProperty }>();
@@ -221,6 +221,7 @@ function buildSummaryProperty(row: RawEpcSearchRow): EpcProperty {
 export async function fetchSingleCertificate(
   certificateNumber: string,
   fallbackRow?: RawEpcSearchRow,
+  timeoutMs = 3000,
 ): Promise<EpcProperty | null> {
   const cached = certCache.get(certificateNumber);
   if (cached && cached.expiresAt > Date.now()) {
@@ -238,7 +239,7 @@ export async function fetchSingleCertificate(
           Authorization: `Bearer ${key}`,
           Accept: "application/json",
         },
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(timeoutMs),
       },
     );
     if (!res.ok) return null;
@@ -325,6 +326,7 @@ const SNAPSHOT_FALLBACKS: Record<string, EpcProperty[]> = {
 export async function fetchEpcForPostcode(
   normalizedPostcode: string,
   isEnglandOrWales: boolean,
+  options?: { maxEnriched?: number; timeoutMs?: number },
 ): Promise<{
   properties: EpcProperty[];
   source: "live-mhclg" | "cached-snapshot" | "outside-ew-scope" | "none-found";
@@ -341,6 +343,9 @@ export async function fetchEpcForPostcode(
       : { properties: [], source: "none-found" };
   }
 
+  const maxEnriched = options?.maxEnriched ?? DEFAULT_MAX_ENRICHED;
+  const timeoutMs = options?.timeoutMs ?? 4500;
+
   try {
     const res = await fetch(
       `${MHCLG_BASE}/api/domestic/search?postcode=${encodeURIComponent(normalizedPostcode)}&page_size=40`,
@@ -349,7 +354,7 @@ export async function fetchEpcForPostcode(
           Authorization: `Bearer ${key}`,
           Accept: "application/json",
         },
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(timeoutMs),
       },
     );
 
@@ -371,15 +376,19 @@ export async function fetchEpcForPostcode(
     }
 
     const deduped = deduplicateByLatestRegistration(rawRows);
-    const toEnrich = deduped.slice(0, MAX_ENRICHED);
-    const remaining = deduped.slice(MAX_ENRICHED).map(buildSummaryProperty);
+    const toEnrich = deduped.slice(0, maxEnriched);
+    const remaining = deduped.slice(maxEnriched).map(buildSummaryProperty);
 
     const enriched: EpcProperty[] = [];
     for (let i = 0; i < toEnrich.length; i += CONCURRENCY) {
       const batch = toEnrich.slice(i, i + CONCURRENCY);
       const settled = await Promise.all(
         batch.map(async (row) => {
-          const full = await fetchSingleCertificate(row.certificateNumber, row);
+          const full = await fetchSingleCertificate(
+            row.certificateNumber,
+            row,
+            Math.min(2500, timeoutMs),
+          );
           return full ?? buildSummaryProperty(row);
         }),
       );

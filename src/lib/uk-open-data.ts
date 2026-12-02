@@ -53,6 +53,9 @@ export async function fetchUkOpenContext(params: {
     ? params.country.toLowerCase() === "england"
     : params.isEnglandOrWales;
 
+  // Note: cache key scopes by postcode + region (TTL 600s) and ignores minor
+  // lat/lng jitter for the same postcode so surrounding river/soil/grid context
+  // stays hot across repeated radar visits.
   const cacheKey = `uk-ctx-v3:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as UkOpenContext;

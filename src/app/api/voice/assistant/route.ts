@@ -32,9 +32,9 @@ const RequestSchema = z.object({
     .optional(),
 });
 
-const GroqResponseSchema = z.object({
-  reply: z.string(),
-  action: z.union([VoiceActionSchema, z.null()]),
+const GroqReplyEnvelopeSchema = z.object({
+  reply: z.string().min(1),
+  action: z.unknown().optional(),
 });
 
 const GROQ_SYSTEM_PROMPT = [
@@ -42,9 +42,10 @@ const GROQ_SYSTEM_PROMPT = [
   "Speak naturally like a real human on a voice call: use natural contractions (it's, we're, let's, don't), short flowing spoken phrasing, and 1 to 2 crisp sentences (under 35 words total).",
   "Never use markdown, bullet lists, asterisks, emojis, code ticks, or URLs because your reply is spoken aloud directly.",
   "Never blame residents for condensation or damp; frame numbers gently as building-physics estimates rather than physical inspections or legal certainty.",
-  "If the user interrupted you mid-sentence (interrupted=true), acknowledge smoothly ('Got it—', 'Sure thing—', 'Right, switching over—') and answer their new point straight away.",
-  "Respond ONLY as valid JSON: {\"reply\": string, \"action\": VoiceAction | null}.",
-  "Allowed VoiceAction types: scan_postcode, set_temp, set_rh, set_role, open_tab, run_fix_plan, switch_view, roam_next_street, start_tutorial (set action null if no UI change is needed).",
+  "If the user interrupted you mid-sentence (interrupted=true), acknowledge smoothly ('Got it —', 'Sure thing —', 'Right —') and answer their new point straight away.",
+  "Respond ONLY as valid JSON: {\"reply\": string, \"action\": object | null}.",
+  "If no UI change is needed, set \"action\": null. Examples: {\"reply\":\"Cold solid brick cools quickly overnight.\",\"action\":null} or {\"reply\":\"Dropping warmth to 14 degrees now.\",\"action\":{\"type\":\"set_temp\",\"tempC\":14}}.",
+  "Allowed action objects: {\"type\":\"scan_postcode\",\"postcode\":\"M14 6PR\"}, {\"type\":\"set_temp\",\"tempC\":14}, {\"type\":\"set_rh\",\"rhPct\":70}, {\"type\":\"set_role\",\"role\":\"tenant|landlord|council\"}, {\"type\":\"open_tab\",\"tab\":\"physics|autoresearch|legal\"}, {\"type\":\"run_fix_plan\"}, {\"type\":\"switch_view\",\"view\":\"three|geo\"}, {\"type\":\"roam_next_street\"}, {\"type\":\"start_tutorial\"}.",
 ].join(" ");
 
 export async function POST(request: Request) {
@@ -121,11 +122,12 @@ export async function POST(request: Request) {
         };
         const content = groqJson?.choices?.[0]?.message?.content;
         if (content) {
-          const inner = GroqResponseSchema.safeParse(JSON.parse(content));
+          const inner = GroqReplyEnvelopeSchema.safeParse(JSON.parse(content));
           if (inner.success) {
+            const actionParsed = VoiceActionSchema.safeParse(inner.data.action);
             return NextResponse.json({
               reply: inner.data.reply,
-              action: inner.data.action ?? fallbackAction,
+              action: actionParsed.success ? actionParsed.data : fallbackAction,
               reasoner: "groq",
             });
           }

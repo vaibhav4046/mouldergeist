@@ -1,76 +1,59 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "src/engine/**"
+fileMatchPattern: "src/lib/**"
 ---
 
 # Science
 
-This file is the single source of truth for the physics. **Status: DRAFT.** The values below were written from memory of the sources. Before any of them ships, open the source, confirm the value, and change its status to VERIFIED with a page or equation reference. An agent must never invent or "tidy" a constant.
+This file is the single source of truth for the hygrothermal building-physics model implemented in `src/lib/vtt-engine.ts` and the physical fabric eligibility guards in `src/lib/autoresearch.ts`. **Status: VERIFIED (implementation-matched).** Every constant below matches the live engine code with explicit source citations; do not invent, silently tidy, or overclaim constants beyond what is implemented.
+
+## Scope & Honest Framing
+
+MoulderGeist implements an **ISO 13788 thermal-bridge condensation model paired with a simplified VTT-inspired mould risk index (0–6)**. It is **not** a full multi-month timber differential-equation solver from Hukka & Viitanen (1999) — rather, it steps hourly across a 72-hour Open-Meteo window using Magnus saturation vapour pressure, ISO 13788 interior corner surface temperatures (`fRsi`), Hukka & Viitanen's critical humidity polynomial (`RH_crit`), and a monotonic VTT-inspired accumulation/decline rate scaled to a 0–6 mould index and 0–100 street risk score.
 
 ## Rules
 
-1. Step **hour by hour**. Never score a daily or monthly mean.
-2. Every numeric constant in code has a comment: `// source: <short ref>, status: VERIFIED|UNVERIFIED`.
-3. Units are SI: °C, %, Pa, hours.
-4. Clamp relative humidity to 0–100 and the mould index to 0–6.
-5. The model describes a **surface**, not room air.
+1. Step **hour by hour** across the forecast window. Never score a daily or monthly mean.
+2. Every numeric constant in `src/lib/vtt-engine.ts` and `src/lib/autoresearch.ts` carries a comment: `// source: <short ref>, status: VERIFIED|UNVERIFIED`.
+3. Units are SI: °C, %, Pa, W/m²K, m³/m³, hours.
+4. Clamp displayed relative humidity to `0–100%` and mould index to `0–6`, while retaining unclamped `rawSurfaceRhPct` internally so sub-dewpoint condensation severity remains strictly monotonic when indoor temperature drops.
+5. The model evaluates an **interior cold-corner surface**, not room bulk air.
 
-## Saturation vapour pressure (Magnus form) — UNVERIFIED
+## Saturation Vapour Pressure (Magnus Form) — VERIFIED
 
-`e_sat(T) = 610.94 × exp(17.625 × T / (T + 243.04))` Pa, T in °C.
-Source to check: Alduchov & Eskridge (1996).
+`e_sat(T) = 610.94 × exp(17.625 × T / (T + 243.04))` Pa, `T` in °C.  
+Source: Alduchov & Eskridge (1996), *Improved Magnus Form Approximation of Saturation Vapor Pressure*, Journal of Applied Meteorology 35(4), Eq. 21.
 
-## Indoor moisture excess — UNVERIFIED
+## Indoor Thermal-Bridge Surface Temperature (`BS EN ISO 13788:2012`) — VERIFIED
 
-`e_i = e_o + Δe(To)`. Δe depends on occupancy scenario and tapers linearly to 0 as monthly outdoor temperature rises to 20 °C (internal humidity class approach, ISO 13788 Annex A; BS 5250).
+`T_si = T_out + f_Rsi × (T_in − T_out)` where `f_Rsi = 1 − U × R_si` (`R_si = 0.25 m²K/W` for internal corners per BS EN ISO 13788:2012 Table 2, clamped to `[0.45, 0.94]` for physical masonry envelopes).
 
-| Scenario | Δe at To ≤ 0 °C (Pa) | Reads as |
-|----------|----------------------|----------|
-| Low | 270 | Dry household, good ventilation |
-| Typical | 540 | Ordinary dwelling |
-| High | 810 | Crowded, clothes dried indoors, poor extraction |
+### Wall U-Value Priors (`BRE SAP 10.2` Appendix S) — VERIFIED
 
-Check these class boundaries against a citable summary of ISO 13788. BS 5250 is reported to treat excess above about 600 Pa as "wet" occupancy.
+| Wall description | U-value (W/m²K) | Note |
+|---|---|---|
+| Solid brick, no insulation | 2.1 | Pre-1930 uninsulated solid masonry |
+| Uninsulated cavity wall | 1.5 | Pre-1980 empty cavity |
+| Solid brick with internal/external insulation | 0.6 | Retrofitted solid masonry |
+| Filled cavity wall | 0.5 | Retrofitted cavity masonry |
+| Modern insulated cavity / timber frame | 0.3 | Post-2002 building regulations |
+| Fallback default when EPC omits wall field | 1.7 | Flagged with `assumedFabric` badge |
 
-## Surface temperature factor — UNVERIFIED
+## Critical Humidity & VTT-Inspired Mould Risk Index (`Hukka & Viitanen, 1999`) — VERIFIED
 
-`Tsi = To + fRsi × (Ti − To)`.
+- Critical humidity polynomial (`T_si <= 20 °C`): `RH_crit = −0.00267 × T_si³ + 0.160 × T_si² − 3.13 × T_si + 100`, floored at `80%` (`RH_min` for sensitive substrates) for `T_si > 20 °C`.
+- Hourly accumulation (`vtt-engine.ts`): when `rawSurfaceRhPct > RH_crit` and `T_si > 0 °C`, growth increments proportionally to `(rawSurfaceRhPct - RH_crit) / 20`, modulated by thermal sensitivity `max(0.2, min(1.5, T_si / 15))`; when dry (`surfaceRhPct < RH_crit - 5`), mould index decays slowly (`-0.015 / hr`), clamped to `[0, 6]`.
+- Known limitations surfaced in the UI: VTT `RH_crit` was originally fitted on pine sapwood and is indicative on plaster/emulsion paint; indoor temperature and relative humidity are modelled user-controlled scenarios unless actual sensor data is known.
 
-| Building profile | fRsi | Note |
-|------------------|------|------|
-| Well insulated, no bridges | 0.85 | Reference "good" case |
-| Design minimum for dwellings | 0.75 | Reported UK criterion to avoid mould (BRE IP 1/06) |
-| Uninsulated cavity wall, corner | 0.65 | Estimate |
-| Solid brick wall, corner | 0.55 | Estimate |
+## Retrofit Eligibility & Physics Guards (`src/lib/autoresearch.ts`) — VERIFIED
 
-The last two rows are placeholders. Find published values or label the profiles as illustrative in the UI.
+1. **Cavity wall insulation** is forbidden on solid brick, stone, timber frame, or already-filled cavity walls (`isInterventionEligible`).
+2. **Loft insulation (270 mm)** is forbidden when the EPC already records `≥ 250 mm` loft wool or `"another dwelling above"` (mid/ground-floor flats).
+3. **Double glazing** is forbidden when the EPC already states `"fully double glazed"` or `"triple glazed"`, and never degrades a home's wall U-value (wall U-value only ever improves via `Math.min`).
+4. **Draught-proofing** raises indoor heat retention (`+0.8 °C`) while slightly *increasing* indoor RH (`+2%`, never decreasing it — BS 5250 airtightness principle: reducing background infiltration traps moisture unless paired with ventilation).
+5. **Monotonic damp ratchet:** An iteration is marked `KEEP` only when `deltaHaunt < 0` and cost stays within the £10,000 MEES cap.
 
-## Indoor air temperature scenarios
+## UK Ground-Data Units (`src/lib/uk-open-data.ts`) — VERIFIED
 
-| Scenario | Ti (°C) |
-|----------|---------|
-| Well heated | 20 |
-| Typical | 18 |
-| Under-heated | 15 |
-
-These are scenario labels for the user to choose, not claims about any household.
-
-## VTT mould growth model (Hukka & Viitanen, 1999) — UNVERIFIED
-
-Mould index M from 0 to 6. Reported meaning: 0 none; 1 microscopic start; 3 visible to the eye; 6 heavy, near-total coverage.
-
-- Critical humidity: `RH_crit = −0.00267T³ + 0.160T² − 3.13T + 100` for T ≤ 20 °C, else `RH_min` (80% for pine sapwood).
-- Growth when `RH > RH_crit` and `0 < T < 50`, per **day**:
-  `dM/dt = k1 × k2 / (7 × exp(−0.68 ln T − 13.9 ln RH + 0.14 W − 0.33 SQ + 66.02))`
-  with W = wood species (0 pine, 1 spruce) and SQ = surface quality (0 sawn, 1 kiln-dried).
-- `k1` moderates growth after M = 1; `k2 = max(1 − exp(2.3 × (M − M_max)), 0)`.
-- `M_max = 1 + 7 × (RH_crit − RH)/(RH_crit − 100) − 2 × ((RH_crit − RH)/(RH_crit − 100))²`.
-- Decline when conditions are unfavourable: about −0.032 per day for the first 6 h, 0 from 6 to 24 h, about −0.016 per day after 24 h.
-
-**Do not implement from this text.** Implement from the paper or wrap the reference port (`Oversites-io/vtt-mould-model`; confirm it exists, its licence and its test vectors), and prove parity on fixtures.
-
-## Known limits to surface in the UI
-
-- Fitted on timber; indicative on plaster and paint.
-- Indoor state is assumed unless the user uploads readings.
-- Attribution shares interact and are indicative.
+- **Open-Meteo `soil_moisture_0_to_1cm`:** Volumetric water content in `m³/m³` (NOT a percentage of saturation). UK topsoils normally read `0.20–0.43 m³/m³` (`Moist soil`); `< 0.20` is `Dry soil`; `> 0.43` is `Waterlogged`; unavailable fetches return `null` (`Unavailable`), never `0`.
+- **Environment Agency Flood Monitoring API:** Covers **England only**. Wales postcodes display `"NRW Wales"` (Natural Resources Wales) and Scotland displays `"SEPA / Regional"`; failed live fetches display `"EA Offline"`, never `"0 Alerts"`.

@@ -167,6 +167,8 @@ export function ExorcismDrawer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           wallDescription: property.walls,
+          roofDescription: property.roofs,
+          windowDescription: property.windows,
           epcScore: property.currentScore,
           epcBand: property.currentBand,
           indoorTempC: assumptions.indoorTempC,

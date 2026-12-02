@@ -19,4 +19,23 @@ test("home landing, real satellite radar route, and health endpoints respond", a
   await page.goto("/radar?skipTour=1");
   await expect(page.getByTestId("radar-map-container")).toBeVisible();
   await expect(page.getByTestId("kpi-strip")).toBeVisible();
+
+  // Verify raw SSR HTML on /radar has server-hydrated data (no Loading... or 0 homes)
+  const ssrRes = await request.get("/radar?postcode=L15+3JA");
+  expect(ssrRes.ok()).toBe(true);
+  const ssrHtml = await ssrRes.text();
+  expect(ssrHtml).toContain("L15 3JA");
+  expect(ssrHtml).not.toContain("0 homes scanned");
+
+  // Verify central Liverpool commercial postcode (L1 1JD) resolves nearby residential EPCs
+  const l1Res = await request.get("/api/radar?postcode=L1+1JD");
+  expect(l1Res.ok()).toBe(true);
+  const l1Json = await l1Res.json();
+  expect(l1Json.properties.length).toBeGreaterThan(0);
+
+  // Verify Wales UK-context reports NRW Wales instead of England-only EA
+  const walesRes = await request.get("/api/uk-context?lat=51.4816&lng=-3.1791&country=Wales");
+  expect(walesRes.ok()).toBe(true);
+  const walesJson = await walesRes.json();
+  expect(walesJson.flood.regionAgency).toBe("NRW Wales");
 });

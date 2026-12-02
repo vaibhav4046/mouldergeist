@@ -37,7 +37,8 @@ All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Use
 ---
 
 ## 3. Tracked `.kiro/` Artifacts in Repo
-- `.kiro/steering/`: `product.md`, `tech.md`, `science.md`, `design.md`, `legal-tone.md`, `structure.md`
-- `.kiro/specs/mouldergeist/`: `requirements.md` (EARS), `design.md`, `tasks.md`
-- `.kiro/hooks/`: `verify-physics-and-guard.json`, `engine-quality.json`, `repo-guards.json`
+- `.kiro/steering/`: `product.md`, `tech.md`, `science.md` (bound to `src/lib/**`), `design.md`, `legal-tone.md`, `structure.md`
+- `.kiro/specs/`: `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening` (each with EARS `requirements.md`, `design.md`, `tasks.md`)
+- `.kiro/hooks/`: `verify-physics-and-guard.json`, `engine-quality.json` (bound to `src/lib/`), `repo-guards.json`
 - `.kiro/agents/`: `building-physicist.md`, `ghost-director.md`, `housing-caseworker.md`
+- `.kiro/settings/`: `mcp.json`

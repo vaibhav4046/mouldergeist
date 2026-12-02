@@ -5,7 +5,7 @@
       "name": "verify-physics-and-guard",
       "description": "Typecheck, run Vitest unit/PBT suite, and run repo-guard on src/lib saves.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\/]lib[\\/].*\\.ts$",
+      "matcher": "src[\\\\/]lib[\\\\/].*\\.ts$",
       "action": {
         "type": "command",
         "command": "npx tsc --noEmit && npm test && node scripts/repo-guard.mjs"

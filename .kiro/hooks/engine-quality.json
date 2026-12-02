@@ -3,21 +3,21 @@
   "hooks": [
     {
       "name": "engine-tests-on-save",
-      "description": "Run unit and property-based tests whenever an engine file is saved.",
+      "description": "Run unit and property-based tests whenever a core physics, radar, or UK open-data engine file under src/lib/ is saved.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
-      "action": { "type": "command", "command": "npx vitest run tests/engine" },
+      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service)\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run src/lib/__tests__ tests/engine" },
       "timeout": 120,
       "enabled": true
     },
     {
       "name": "cite-your-constants",
-      "description": "Ask the agent to check that every numeric constant in the saved engine file has a source comment.",
+      "description": "Ask the agent to check that every numeric constant in the saved physics or retrofit engine file has a source comment matching .kiro/steering/science.md.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|autoresearch)\\.ts$",
       "action": {
         "type": "agent",
-        "prompt": "Review the engine file that was just saved. List every numeric constant other than 0, 1, 2 and 100. For each, check that a comment on the same or previous line names a source and a status of VERIFIED or UNVERIFIED, and that the value matches .kiro/steering/science.md. Report mismatches and missing comments. Do not change any value yourself."
+        "prompt": "Review the engine file under src/lib/ that was just saved. List every numeric constant other than 0, 1, 2 and 100. For each, check that a comment on the same or previous line names a source and a status of VERIFIED or UNVERIFIED, and that the value matches .kiro/steering/science.md. Report mismatches and missing comments. Do not change any value yourself."
       },
       "enabled": true
     }

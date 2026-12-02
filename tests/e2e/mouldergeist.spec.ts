@@ -19,12 +19,16 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.goto("/");
 
     await expect(page.getByTestId("hero-three-backdrop")).toBeVisible();
+    await expect(page.getByTestId("brand-logo")).toBeVisible();
     await expect(page.getByTestId("landing-postcode-input")).toBeVisible();
     await expect(page.getByTestId("landing-launch-btn")).toBeVisible();
     await expect(page.getByTestId("landing-hear-dewey-btn")).toBeVisible();
     await expect(page.getByTestId("persona-card-tenant")).toBeVisible();
     await expect(page.getByTestId("persona-card-landlord")).toBeVisible();
     await expect(page.getByTestId("persona-card-council")).toBeVisible();
+    // Anti-slop guarantee: no AI slop badges or leftover generic eyebrow pills
+    await expect(page.getByText("VOICE GUIDE READY")).toHaveCount(0);
+    await expect(page.getByText("KIROWEEN 2026")).toHaveCount(0);
 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1200);
@@ -51,6 +55,8 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.goto("/radar?skipTour=1");
 
     await expect(page.getByTestId("three-haunted-city")).toBeVisible();
+    await expect(page.getByTestId("brand-logo")).toBeVisible();
+    await expect(page.getByTestId("uk-context-strip")).toBeVisible();
     await expect(page.getByTestId("kpi-strip")).toBeVisible();
     await expect(page.getByTestId("voice-concierge-dock")).toBeVisible();
     await expect(page.getByTestId("voice-duplex-btn")).toBeVisible();
@@ -92,7 +98,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await nearbyPromise;
 
     // Multi-turn voice dock conversation test (real backend action + transcript log)
-    await page.getByTestId("voice-concierge-dock").getByText("Ask Dewey").click();
+    await page.getByTestId("voice-concierge-dock").getByText("Ask Dewey", { exact: true }).click();
     const voiceInput = page.getByTestId("voice-text-input");
     await expect(voiceInput).toBeVisible();
     await voiceInput.fill("Drop temp to 16 degrees");

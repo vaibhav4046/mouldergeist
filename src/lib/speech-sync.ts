@@ -8,6 +8,31 @@ export interface SpeechController {
   stop: () => void;
 }
 
+const activeStoppers = new Set<() => void>();
+
+/**
+ * Hard-stops any active audio element, in-flight TTS stream, Web Speech utterance,
+ * or lip-sync animation loop immediately. Safe to call repeatedly.
+ */
+export function stopAllSpeech(): void {
+  const stoppers = Array.from(activeStoppers);
+  for (const stopFn of stoppers) {
+    try {
+      stopFn();
+    } catch {
+      // ensure all active voices stop cleanly
+    }
+  }
+  activeStoppers.clear();
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore SSR / browser synthesis cancel errors
+    }
+  }
+}
+
 function pickNaturalUkVoice(): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
@@ -25,6 +50,9 @@ export async function speakWithLipSync(
   callbacks: SpeechCallbacks,
   options?: { role?: "tenant" | "landlord" | "council"; signal?: AbortSignal },
 ): Promise<SpeechController> {
+  // Never layer two overlapping voices
+  stopAllSpeech();
+
   let stopped = Boolean(options?.signal?.aborted);
   let rafId = 0;
   let audio: HTMLAudioElement | null = null;
@@ -34,26 +62,45 @@ export async function speakWithLipSync(
   let smoothedLevel = 0;
   let cleaned = false;
 
+  const internalAbort = new AbortController();
+
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
     stopped = true;
+    activeStoppers.delete(cleanup);
+    try {
+      internalAbort.abort();
+    } catch {
+      // ignore abort
+    }
     if (rafId) window.cancelAnimationFrame(rafId);
     if (syntheticTimer !== null) window.clearInterval(syntheticTimer);
     if (audio) {
-      audio.pause();
-      audio.onended = null;
+      try {
+        audio.pause();
+        audio.onended = null;
+        audio.src = "";
+      } catch {
+        // ignore media reset
+      }
     }
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     if (audioCtx) {
       void audioCtx.close().catch(() => {});
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore synthesis cancel
+      }
     }
     callbacks.onLevel(0);
     callbacks.onEnd();
   };
+
+  activeStoppers.add(cleanup);
 
   if (options?.signal) {
     if (options.signal.aborted) {
@@ -67,19 +114,25 @@ export async function speakWithLipSync(
     const res = await fetch("/api/briefing/audio", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: options?.signal,
+      signal: internalAbort.signal,
       body: JSON.stringify({
         role: options?.role ?? "tenant",
         customScript: script.slice(0, 415),
       }),
     });
 
-    if (stopped) return { stop: cleanup };
+    if (stopped) {
+      cleanup();
+      return { stop: cleanup };
+    }
 
     const contentType = res.headers.get("content-type") ?? "";
     if (contentType.includes("audio/mpeg")) {
       const blob = await res.blob();
-      if (stopped) return { stop: cleanup };
+      if (stopped) {
+        cleanup();
+        return { stop: cleanup };
+      }
       objectUrl = URL.createObjectURL(blob);
       audio = new Audio(objectUrl);
       audio.crossOrigin = "anonymous";
@@ -114,6 +167,10 @@ export async function speakWithLipSync(
         callbacks.onStart();
         audio.onended = cleanup;
         await audio.play();
+        if (stopped) {
+          cleanup();
+          return { stop: cleanup };
+        }
         if (audioCtx.state === "suspended") await audioCtx.resume();
         rafId = window.requestAnimationFrame(pump);
         return { stop: cleanup };
@@ -130,10 +187,16 @@ export async function speakWithLipSync(
         callbacks.onLevel(smoothedLevel);
       }, 65);
       await audio.play();
+      if (stopped) {
+        cleanup();
+      }
       return { stop: cleanup };
     }
   } catch {
-    // Fall through cleanly to Web Speech fallback unless aborted for barge-in
+    if (stopped) {
+      cleanup();
+      return { stop: cleanup };
+    }
   }
 
   // Fallback: natural British Web Speech API + smoothed syllable lip-sync envelope

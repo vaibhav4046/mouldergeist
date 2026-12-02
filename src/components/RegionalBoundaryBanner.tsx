@@ -30,7 +30,7 @@ export function RegionalBoundaryBanner({ postcode, weather }: RegionalBoundaryBa
           <strong className="text-[#F4EFE6]">{postcode.country}</strong> ({postcode.adminDistrict}),
           MoulderGeist displays zero domestic EPC records rather than substituting synthetic data.
           {postcode.country === "Scotland"
-            ? " Scottish properties are published separately by the Scottish EPC Register."
+            ? " Scottish properties are published separately by the Scottish EPC Register (scottishepcregister.org.uk) with local river levels via SEPA (sepa.org.uk)."
             : ""}
         </p>
         <div className="rounded-lg border border-[#7B4DFF]/35 bg-[#0D0A14]/75 px-3 py-2 text-xs text-[#C9B8FF]">

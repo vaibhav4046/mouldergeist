@@ -1,15 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Box, PanelRightOpen } from "lucide-react";
 import { TelemetryHeader } from "@/components/TelemetryHeader";
+import { ThreeHauntedCity } from "@/components/ThreeHauntedCity";
 import { RadarMap } from "@/components/RadarMap";
 import { HygrothermalHud } from "@/components/HygrothermalHud";
-import { ExorcismDrawer } from "@/components/ExorcismDrawer";
+import { type DrawerTab, ExorcismDrawer } from "@/components/ExorcismDrawer";
 import { KpiStrip } from "@/components/KpiStrip";
 import { RegionalBoundaryBanner } from "@/components/RegionalBoundaryBanner";
 import { type DistrictToastPayload, SpookyDistrictToast } from "@/components/SpookyAssets";
+import { VoiceConciergeDock } from "@/components/VoiceConciergeDock";
+import { GuidedTour } from "@/components/GuidedTour";
 import { assessVttRisk, saturationVapourPressurePa } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
+import type { VoiceAction } from "@/lib/voice-intent";
 import type {
   EpcProperty,
   IndoorAssumptions,
@@ -19,6 +24,12 @@ import type {
   RadarProperty,
   RadarResponse,
 } from "@/lib/types";
+
+interface MoulderGeistCockpitProps {
+  initialPostcode?: string;
+  initialRole?: PersonaRole;
+  skipTourDefault?: boolean;
+}
 
 function bandFromScore(score: number | null): string {
   if (score === null) return "—";
@@ -31,12 +42,21 @@ function bandFromScore(score: number | null): string {
   return "G";
 }
 
-export function MoulderGeistCockpit() {
+export function MoulderGeistCockpit({
+  initialPostcode = "L15 3JA",
+  initialRole = "tenant",
+  skipTourDefault = false,
+}: MoulderGeistCockpitProps) {
   const [radar, setRadar] = useState<RadarResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [role, setRole] = useState<PersonaRole>("tenant");
+  const [role, setRole] = useState<PersonaRole>(initialRole);
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<"three" | "geo">("three");
+  const [forcedTab, setForcedTab] = useState<DrawerTab | undefined>(undefined);
+  const [runPlanSignal, setRunPlanSignal] = useState(0);
+  const [tourOpen, setTourOpen] = useState(false);
+
   const [assumptions, setAssumptions] = useState<IndoorAssumptions>({
     indoorTempC: 19,
     indoorRhPct: 62,
@@ -50,6 +70,25 @@ export function MoulderGeistCockpit() {
   const toastTimerRef = useRef<number | undefined>(undefined);
   const assumptionsRef = useRef(assumptions);
   assumptionsRef.current = assumptions;
+
+  useEffect(() => {
+    if (skipTourDefault) return;
+    try {
+      const done = window.localStorage.getItem("mouldergeist_tour_done");
+      if (!done) setTourOpen(true);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [skipTourDefault]);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    try {
+      window.localStorage.setItem("mouldergeist_tour_done", "1");
+    } catch {
+      // Ignore
+    }
+  };
 
   const scanPostcode = useCallback(async (postcode: string) => {
     setLoading(true);
@@ -127,7 +166,7 @@ export function MoulderGeistCockpit() {
         toastTimerRef.current = window.setTimeout(() => setDistrictToast(null), 3600);
       }
     } catch {
-      // Ignore transient network hiccups while roaming smoothly
+      // Ignore transient network errors while roaming
     } finally {
       streamingRef.current = false;
       setStreaming(false);
@@ -135,8 +174,8 @@ export function MoulderGeistCockpit() {
   }, []);
 
   useEffect(() => {
-    scanPostcode("L15 3JA");
-  }, [scanPostcode]);
+    void scanPostcode(initialPostcode);
+  }, [scanPostcode, initialPostcode]);
 
   const liveProperties: RadarProperty[] = useMemo(() => {
     if (!radar) return [];
@@ -233,7 +272,7 @@ export function MoulderGeistCockpit() {
             : prev,
         );
       } catch {
-        // Keep summary property if enrichment call fails
+        // Keep summary property if enrichment fails
       }
     }
   }
@@ -250,6 +289,48 @@ export function MoulderGeistCockpit() {
 
   function handleIndoorRhChange(newRhPct: number) {
     setAssumptions((prev) => ({ ...prev, indoorRhPct: newRhPct }));
+  }
+
+  function handleVoiceAction(action: VoiceAction) {
+    switch (action.type) {
+      case "scan_postcode":
+        void scanPostcode(action.postcode);
+        break;
+      case "set_temp":
+        handleIndoorTempChange(action.tempC);
+        break;
+      case "set_rh":
+        handleIndoorRhChange(action.rhPct);
+        break;
+      case "set_role":
+        setRole(action.role);
+        break;
+      case "open_tab":
+        if (!selectedCert && liveProperties[0]) {
+          setSelectedCert(liveProperties[0].property.certificateNumber);
+        }
+        setForcedTab(action.tab);
+        break;
+      case "run_fix_plan":
+        if (!selectedCert && liveProperties[0]) {
+          setSelectedCert(liveProperties[0].property.certificateNumber);
+        }
+        setForcedTab("autoresearch");
+        setRunPlanSignal((n) => n + 1);
+        break;
+      case "switch_view":
+        setViewMode(action.view);
+        break;
+      case "roam_next_street": {
+        const baseLat = radar?.postcode.latitude ?? 53.395;
+        const baseLng = radar?.postcode.longitude ?? -2.928;
+        void handleRoamStream(baseLat + 0.0014, baseLng + 0.001);
+        break;
+      }
+      case "start_tutorial":
+        setTourOpen(true);
+        break;
+    }
   }
 
   const fallbackWeather = radar?.weather ?? {
@@ -269,8 +350,8 @@ export function MoulderGeistCockpit() {
   };
 
   const fallbackPostcode = radar?.postcode ?? {
-    query: "L15 3JA",
-    normalized: "L15 3JA",
+    query: initialPostcode,
+    normalized: initialPostcode,
     latitude: 53.395,
     longitude: -2.928,
     country: "England",
@@ -293,23 +374,60 @@ export function MoulderGeistCockpit() {
         loading={loading}
         onSearch={scanPostcode}
         onRoleChange={setRole}
+        onOpenTour={() => setTourOpen(true)}
       />
 
       <main id="main-content" className="relative flex flex-1 flex-col sm:flex-row sm:overflow-hidden">
         <div className="relative flex flex-1 flex-col sm:block">
-          <RadarMap
-            postcode={fallbackPostcode}
-            properties={liveProperties}
-            selectedCert={selectedCert}
-            discoveredPostcodesCount={discoveredPostcodesCount}
-            streaming={streaming}
-            onSelectProperty={handleSelectProperty}
-            onRoamStream={handleRoamStream}
-          />
+          {viewMode === "three" ? (
+            <ThreeHauntedCity
+              postcode={fallbackPostcode}
+              properties={liveProperties}
+              selectedCert={selectedCert}
+              discoveredPostcodesCount={discoveredPostcodesCount}
+              streaming={streaming}
+              onSelectProperty={handleSelectProperty}
+              onRoamStream={handleRoamStream}
+              onSwitchToGeoMap={() => setViewMode("geo")}
+            />
+          ) : (
+            <div className="relative h-full w-full">
+              <RadarMap
+                postcode={fallbackPostcode}
+                properties={liveProperties}
+                selectedCert={selectedCert}
+                discoveredPostcodesCount={discoveredPostcodesCount}
+                streaming={streaming}
+                onSelectProperty={handleSelectProperty}
+                onRoamStream={handleRoamStream}
+              />
+              <button
+                type="button"
+                onClick={() => setViewMode("three")}
+                data-testid="switch-to-three-btn"
+                className="kiro-glass no-print absolute top-3 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border-[#7B4DFF]/65 px-3.5 py-1.5 text-xs font-bold text-[#F4EFE6] hover:border-[#FF7A1A]"
+              >
+                <Box className="h-3.5 w-3.5 text-[#C9B8FF]" />
+                Back to Three.js 3D Street
+              </button>
+            </div>
+          )}
 
           <SpookyDistrictToast toast={districtToast} />
 
-          {/* Single frosted Kiro-purple Hygrothermal HUD */}
+          {/* Floating Re-Open Home Details chip when drawer collapsed */}
+          {!selectedProperty && liveProperties.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setSelectedCert(liveProperties[0].property.certificateNumber)}
+              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border-[#7B4DFF]/60 px-3.5 py-1.5 text-xs font-bold text-[#F4EFE6] hover:border-[#FF7A1A] sm:top-14 sm:bottom-auto"
+            >
+              <PanelRightOpen className="h-3.5 w-3.5 text-[#FF7A1A]" />
+              Inspect Selected Home
+            </button>
+          )}
+
+          {/* Home Heating Simulator & Outdoor Weather */}
           <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
@@ -337,17 +455,41 @@ export function MoulderGeistCockpit() {
         </div>
 
         {selectedProperty && (
-          <div className="fixed inset-0 z-30 lg:static lg:inset-auto lg:h-full">
+          <div className="fixed inset-0 z-40 lg:static lg:inset-auto lg:h-full">
             <ExorcismDrawer
               selected={selectedProperty}
               weather={fallbackWeather}
               assumptions={assumptions}
               role={role}
+              forcedTab={forcedTab}
+              runPlanSignal={runPlanSignal}
               onClose={() => setSelectedCert(null)}
             />
           </div>
         )}
       </main>
+
+      <VoiceConciergeDock
+        role={role}
+        currentPostcode={fallbackPostcode.normalized}
+        indoorTempC={assumptions.indoorTempC}
+        indoorRhPct={assumptions.indoorRhPct}
+        mascotState={overallMascotState}
+        hauntScore={overallHauntScore}
+        selectedProperty={selectedProperty}
+        onAction={handleVoiceAction}
+      />
+
+      <GuidedTour
+        open={tourOpen}
+        role={role}
+        onRoleSelect={setRole}
+        onDropTempDemo={() => {
+          handleIndoorTempChange(14);
+          closeTour();
+        }}
+        onClose={closeTour}
+      />
 
       <KpiStrip kpis={liveKpis} />
     </div>

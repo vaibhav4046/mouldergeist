@@ -9,7 +9,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
   });
 
-  test("desktop 1440x900: live L15 3JA radar, pin drawer, fuel-poverty slider, autoresearch, and EH1 1YZ boundary honesty", async ({
+  test("desktop 1440x900: Kiroween 3D landing page + postcode launch flow", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -18,41 +18,56 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
-    await expect(page.getByTestId("radar-map-container")).toBeVisible();
-    await expect(page.getByTestId("kpi-strip")).toBeVisible();
+    await expect(page.getByTestId("hero-three-backdrop")).toBeVisible();
+    await expect(page.getByTestId("landing-postcode-input")).toBeVisible();
+    await expect(page.getByTestId("landing-launch-btn")).toBeVisible();
+    await expect(page.getByTestId("landing-hear-dewey-btn")).toBeVisible();
+    await expect(page.getByTestId("persona-card-tenant")).toBeVisible();
+    await expect(page.getByTestId("persona-card-landlord")).toBeVisible();
+    await expect(page.getByTestId("persona-card-council")).toBeVisible();
 
-    // Wait for L15 3JA live radar pins to load
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1200);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "landing-hero.png"),
+      fullPage: false,
+    });
+
+    await page.getByTestId("landing-postcode-input").fill("M14 6PR");
+    await page.getByTestId("landing-launch-btn").click();
+    await expect(page).toHaveURL(/\/radar\?postcode=M14%206PR/);
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("desktop 1440x900: 3D street world, voice dock, cold-snap slider, fix-it plan, and Scotland boundary", async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/radar?skipTour=1");
+
+    await expect(page.getByTestId("three-haunted-city")).toBeVisible();
+    await expect(page.getByTestId("kpi-strip")).toBeVisible();
+    await expect(page.getByTestId("voice-concierge-dock")).toBeVisible();
+
+    // Wait for L15 3JA live homes to load
     const firstPin = page.getByTestId("property-pin-btn").first();
     await expect(firstPin).toBeVisible({ timeout: 25_000 });
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    // Screenshot 1: Desktop 3D Kiro-purple multi-block radar + GTA minimap + playable Dewey
-    await expect(page.getByTestId("radar-map-container")).toHaveAttribute("data-map-ready", "true", {
-      timeout: 25_000,
-    });
-    await expect(page.getByTestId("gta-minimap")).toBeVisible();
-    await expect(page.getByTestId("gta-player-dewey")).toBeVisible();
+    await expect(page.getByTestId("three-haunted-city")).toHaveAttribute(
+      "data-scene-ready",
+      "true",
+      { timeout: 25_000 }
+    );
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1400);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
-      fullPage: false,
-    });
+    await page.waitForTimeout(1200);
 
-    // GTA Open-World Roam: trigger nearby chunk streaming by gliding Dewey North
-    const nearbyPromise = page
-      .waitForResponse((res) => res.url().includes("/api/radar/nearby"), { timeout: 12_000 })
-      .catch(() => null);
-    await page.getByTestId("roam-move-north").click();
-    await nearbyPromise;
-    await page.waitForTimeout(900);
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "desktop-gta-roam.png"),
-      fullPage: false,
-    });
-
-    // Click pin -> verify Exorcism Drawer opens with Mascot, Thermal Wall 3D cutaway, VTT
+    // Click first pin -> verify inspector drawer opens cleanly
     await firstPin.click();
     const drawer = page.getByTestId("exorcism-drawer");
     await expect(drawer).toBeVisible();
@@ -60,7 +75,21 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(drawer.getByTestId("drawer-vtt-index")).toBeVisible();
     await expect(drawer.getByTestId("thermal-wall-cross-section")).toBeVisible();
 
-    // Record baseline Haunt Score, then drop Indoor Temp slider to 14°C
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
+      fullPage: false,
+    });
+
+    // Explore Next Street live /api/radar/nearby streaming
+    const nearbyPromise = page
+      .waitForResponse((res) => res.url().includes("/api/radar/nearby"), {
+        timeout: 12_000,
+      })
+      .catch(() => null);
+    await page.getByTestId("roam-move-north").click();
+    await nearbyPromise;
+
+    // Lower Home Warmth slider to 14°C -> Haunt Score stays >= baseline
     const scoreEl = page.getByTestId("drawer-haunt-score");
     const beforeScore = parseInt((await scoreEl.innerText()).split("/")[0].trim(), 10);
 
@@ -71,7 +100,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     const afterScore = parseInt((await scoreEl.innerText()).split("/")[0].trim(), 10);
     expect(afterScore).toBeGreaterThanOrEqual(beforeScore);
 
-    // Run Karpathy Autoresearch
+    // Run £10k Fix-It Plan optimizer
     await page.getByTestId("tab-autoresearch").click();
     await page.getByTestId("run-autoresearch-btn").click();
     await expect(page.getByTestId("autoresearch-ledger")).toBeVisible({ timeout: 25_000 });
@@ -88,7 +117,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(page.getByTestId("regional-boundary-banner")).toBeVisible({ timeout: 20_000 });
     expect(await page.getByTestId("property-pin-btn").count()).toBe(0);
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2600);
+    await page.waitForTimeout(1600);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-scotland-boundary.png"),
@@ -98,22 +127,30 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("mobile 390x844: live L15 3JA radar renders cleanly", async ({ page }) => {
+  test("mobile 390x844: live L15 3JA 3D street renders cleanly without overflow", async ({
+    page,
+  }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/radar?skipTour=1");
 
-    await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByTestId("three-haunted-city")).toBeVisible();
+    await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({
+      timeout: 25_000,
+    });
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    await expect(page.getByTestId("radar-map-container")).toHaveAttribute("data-map-ready", "true", {
-      timeout: 25_000,
-    });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(1200);
+
+    const scrollWidth = await page.evaluate(
+      () => document.documentElement.scrollWidth
+    );
+    expect(scrollWidth).toBeLessThanOrEqual(392);
+
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "mobile-radar.png"),
       fullPage: false,

@@ -16,6 +16,7 @@ All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Use
 | `chat-7-1796173224` | **PR 9:** Legal-Tone & Product Audit | `2026-12-02T01:00:25Z` | 25 | `2.7308` | `73.9s` | Audited `ExorcismDrawer.tsx`, `RegionalBoundaryBanner.tsx`, `MoulderGeistCockpit.tsx`; caught and fixed truncated evidence-pack disclaimer banner; ticked `.kiro/specs/mouldergeist/tasks.md` |
 | `chat-8-1796175337` | **GTA Stream:** Nearby Postcode Roam API & Specs | `2026-12-02T01:35:37Z` | — | — | `195s` | Implemented `lookupNearbyPostcodes`, `src/lib/radar-builder.ts`, `/api/radar/nearby`, adjacent-block enrichment in `/api/radar`, `.kiro/specs/haunted-map/` updates, and 9 unit tests in `src/lib/__tests__/nearby-stream.test.ts` |
 | `chat-9-1796177022` + worker `chat-10-1796177167` | **Google 3D & PBT:** Dual-Engine Satellite Switcher & 10 PBTs | `2026-12-02T02:03:42Z` | — | — | `195s` | Wired `GoogleSpooky3DMap` dual-engine toggle (`map-engine-toggle`) into `RadarMap.tsx`, added Properties 9–10 in `physics.pbt.test.ts`, paired with `.kiro/settings/mcp.json` |
+| `chat-5-1796218062` | **PR 11:** Redis Cache, K8s Scaling, Whisper STT & Voice AI | `2026-12-02T13:15Z` | — | — | — | Built `src/lib/cache.ts` (`ioredis` + 500-entry LRU fallback), updated `/api/health`, `docker-compose.yml` + `k8s/redis.yaml`, `/api/voice/assistant` (`qwen/qwen3.8-27b` intent router), `/api/voice/transcribe` (Groq Whisper STT), `/api/briefing/audio` (`customScript`), and `src/lib/__tests__/voice-and-cache.test.ts` (25 tests passing) |
 
 ---
 

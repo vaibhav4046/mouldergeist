@@ -37,3 +37,6 @@ Seed draft. Let Kiro regenerate, then keep numbering stable.
 - [x] GMP-1. `@vis.gl/react-google-maps` Photorealistic 3D Satellite engine (`GoogleSpooky3DMap.tsx`) with extruded hexagonal `Polygon3D` spires, crown `Marker3D` pins, playable Dewey marker, and `gmp_git_agentskills_v1` attribution
 - [x] GMP-2. Dual-engine `Google 3D Sat` / `Kiro 3D Vector` switcher & graceful fallback in `RadarMap.tsx`
 - [x] GTA-1. Dual-engine map toggle: Google Photorealistic 3D Satellite + Kiro 3D Vector (`RadarMap.tsx`)
+- [x] THREE-1. Pure Three.js Interactive 3D Haunted Street World (`ThreeHauntedCity.tsx`) with textured Victorian brick homes, risk-glowing windows, live condensation mist plumes, `OrbitControls`, fly-to camera, `Explore Next Street` live `/api/radar/nearby` streaming, and 1-click toggle to Geo 3D Map
+- [x] VOICE-1. Lip-syncing Dewey AI Concierge (`DeweyDoodle.tsx` + `VoiceConciergeDock.tsx` + `speech-sync.ts` + `/api/voice/assistant` + `/api/voice/transcribe`) and 4-step interactive onboarding (`GuidedTour.tsx`)
+- [x] SCALE-1. Hybrid Redis + bounded memory LRU cache (`src/lib/cache.ts`), `docker-compose.yml` Redis, and `k8s/redis.yaml`

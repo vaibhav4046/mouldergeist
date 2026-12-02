@@ -5,7 +5,7 @@ export type VoiceAction =
   | { type: "set_temp"; tempC: number }
   | { type: "set_rh"; rhPct: number }
   | { type: "set_role"; role: "tenant" | "landlord" | "council" }
-  | { type: "open_tab"; tab: "physics" | "autoresearch" | "legal" }
+  | { type: "open_tab"; tab: "physics" | "autoresearch" | "legal" | "triage" }
   | { type: "run_fix_plan" }
   | { type: "switch_view"; view: "three" | "geo" }
   | { type: "roam_next_street" }
@@ -21,7 +21,7 @@ export const VoiceActionSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("open_tab"),
-    tab: z.enum(["physics", "autoresearch", "legal"]),
+    tab: z.enum(["physics", "autoresearch", "legal", "triage"]),
   }),
   z.object({ type: z.literal("run_fix_plan") }),
   z.object({
@@ -91,9 +91,9 @@ export function parseDeterministicIntent(message: string): VoiceAction | null {
   }
 
   // 5. Roles
-  if (/\b(renter|tenant)\b/.test(lower)) return { type: "set_role", role: "tenant" };
-  if (/\blandlord\b/.test(lower)) return { type: "set_role", role: "landlord" };
-  if (/\b(council|inspector)\b/.test(lower))
+  if (/\b(renter|tenant|household)\b/.test(lower)) return { type: "set_role", role: "tenant" };
+  if (/\b(landlord|owner)\b/.test(lower)) return { type: "set_role", role: "landlord" };
+  if (/\b(council|inspector|government)\b/.test(lower))
     return { type: "set_role", role: "council" };
 
   // 6. Fix plan
@@ -101,10 +101,11 @@ export function parseDeterministicIntent(message: string): VoiceAction | null {
     return { type: "run_fix_plan" };
 
   // 7. Tabs
+  if (/\btriage\b|priority list/.test(lower)) return { type: "open_tab", tab: "triage" };
   if (/\bwhy\b|\bphysics\b/.test(lower)) return { type: "open_tab", tab: "physics" };
   if (/\bfix\b|\bplan\b|\bupgrade\b/.test(lower))
     return { type: "open_tab", tab: "autoresearch" };
-  if (/\brights?\b|\bletter\b|\blegal\b/.test(lower))
+  if (/\brights?\b|\bletter\b|\blegal\b|\bgrants?\b/.test(lower))
     return { type: "open_tab", tab: "legal" };
 
   // 8. View switching
@@ -136,11 +137,13 @@ export function buildActionReply(action: VoiceAction | null): string {
     case "set_role":
       return `Switched view to ${action.role === "tenant" ? "Renter" : action.role === "landlord" ? "Landlord" : "Council"} mode.`;
     case "open_tab":
-      return action.tab === "physics"
-        ? "Opening the plain-English breakdown of why mould forms on this home."
-        : action.tab === "legal"
-          ? "Opening your statutory timeline, landlord rights, and printable letter."
-          : "Opening the Fix-It Plan to compare the cheapest damp upgrades.";
+      return action.tab === "triage"
+        ? "Opening the Council street priority triage list."
+        : action.tab === "physics"
+          ? "Opening the plain-English breakdown of why mould forms on this home."
+          : action.tab === "legal"
+            ? "Opening your statutory timeline, grants, and printable letter."
+            : "Opening the Fix-It Plan to compare the cheapest damp upgrades.";
     case "run_fix_plan":
       return "Running the Fix-It planner to find the most affordable upgrades under your cap.";
     case "switch_view":

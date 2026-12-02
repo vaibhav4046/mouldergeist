@@ -9,12 +9,14 @@ export interface SpeechController {
 }
 
 const activeStoppers = new Set<() => void>();
+let speechGeneration = 0;
 
 /**
  * Hard-stops any active audio element, in-flight TTS stream, Web Speech utterance,
  * or lip-sync animation loop immediately. Safe to call repeatedly.
  */
 export function stopAllSpeech(): void {
+  speechGeneration += 1;
   const stoppers = Array.from(activeStoppers);
   for (const stopFn of stoppers) {
     try {
@@ -50,10 +52,12 @@ export async function speakWithLipSync(
   callbacks: SpeechCallbacks,
   options?: { role?: "tenant" | "landlord" | "council"; signal?: AbortSignal },
 ): Promise<SpeechController> {
-  // Never layer two overlapping voices
+  // Never layer two overlapping voices; bump monotonic turn generation
   stopAllSpeech();
+  const myGeneration = speechGeneration;
 
   let stopped = Boolean(options?.signal?.aborted);
+  const isStale = () => stopped || myGeneration !== speechGeneration;
   let rafId = 0;
   let audio: HTMLAudioElement | null = null;
   let objectUrl: string | null = null;
@@ -121,7 +125,7 @@ export async function speakWithLipSync(
       }),
     });
 
-    if (stopped) {
+    if (isStale()) {
       cleanup();
       return { stop: cleanup };
     }
@@ -129,7 +133,7 @@ export async function speakWithLipSync(
     const contentType = res.headers.get("content-type") ?? "";
     if (contentType.includes("audio/mpeg")) {
       const blob = await res.blob();
-      if (stopped) {
+      if (isStale()) {
         cleanup();
         return { stop: cleanup };
       }
@@ -167,7 +171,7 @@ export async function speakWithLipSync(
         callbacks.onStart();
         audio.onended = cleanup;
         await audio.play();
-        if (stopped) {
+        if (isStale()) {
           cleanup();
           return { stop: cleanup };
         }
@@ -187,20 +191,20 @@ export async function speakWithLipSync(
         callbacks.onLevel(smoothedLevel);
       }, 65);
       await audio.play();
-      if (stopped) {
+      if (isStale()) {
         cleanup();
       }
       return { stop: cleanup };
     }
   } catch {
-    if (stopped) {
+    if (isStale()) {
       cleanup();
       return { stop: cleanup };
     }
   }
 
   // Fallback: natural British Web Speech API + smoothed syllable lip-sync envelope
-  if (!stopped && typeof window !== "undefined" && "speechSynthesis" in window) {
+  if (!isStale() && typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(script);
     utter.lang = "en-GB";

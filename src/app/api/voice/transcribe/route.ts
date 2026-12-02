@@ -2,13 +2,22 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // 8 MB upload ceiling
 
 export async function POST(request: Request) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(request, "voice-transcribe", 30, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json(
-      { error: "GROQ_API_KEY not configured for Whisper transcription" },
-      { status: 503 }
+      { error: "GROQ_API_KEY not configured for Whisper transcription", code: "UNCONFIGURED" },
+      { status: 503, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
 
@@ -16,12 +25,25 @@ export async function POST(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.json({ error: "Invalid multipart form data" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid multipart form data", code: "BAD_MULTIPART" },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 
   const audio = formData.get("audio");
   if (!audio || !(audio instanceof Blob)) {
-    return NextResponse.json({ error: "Missing audio field" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing audio field", code: "MISSING_AUDIO" },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+
+  if (audio.size === 0 || audio.size > MAX_AUDIO_BYTES) {
+    return NextResponse.json(
+      { error: "Audio clip must be between 1 byte and 8 MB.", code: "INVALID_AUDIO_SIZE" },
+      { status: 413, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 
   const outForm = new FormData();
@@ -29,20 +51,30 @@ export async function POST(request: Request) {
   outForm.append("model", "whisper-large-v3-turbo");
   outForm.append("language", "en");
 
-  const groqRes = await fetch(
-    "https://api.groq.com/openai/v1/audio/transcriptions",
-    {
+  try {
+    const groqRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}` },
       body: outForm,
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!groqRes.ok) {
+      return NextResponse.json(
+        { error: `Transcription service returned HTTP ${groqRes.status}.`, code: "UPSTREAM_ERROR" },
+        { status: groqRes.status >= 500 ? 502 : groqRes.status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+      );
     }
-  );
 
-  if (!groqRes.ok) {
-    const err = await groqRes.text().catch(() => "unknown error");
-    return NextResponse.json({ error: err }, { status: groqRes.status });
+    const json = (await groqRes.json()) as { text?: string };
+    return NextResponse.json(
+      { text: (json.text ?? "").trim() },
+      { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Transcription timed out. Please try speaking again.", code: "UPSTREAM_TIMEOUT" },
+      { status: 504, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
-
-  const json = (await groqRes.json()) as { text?: string };
-  return NextResponse.json({ text: json.text ?? "" });
 }

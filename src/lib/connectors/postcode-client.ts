@@ -6,7 +6,18 @@ interface CachedEntry {
 }
 
 const CACHE_TTL_MS = 30 * 60 * 1000;
+const MAX_POSTCODE_CACHE = 1000;
 const postcodeCache = new Map<string, CachedEntry>();
+
+function setBoundedMap<T>(map: Map<string, T>, key: string, value: T, maxSize = MAX_POSTCODE_CACHE): void {
+  if (map.has(key)) {
+    map.delete(key);
+  } else if (map.size >= maxSize) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
+  }
+  map.set(key, value);
+}
 
 // Verified official LSOA/DataZone counts used by ONS Postcode Directory (Postcodes.io)
 // source: MHCLG IMD 2019 (32,844 England LSOAs), Welsh Govt WIMD 2019 (1,909),
@@ -113,7 +124,7 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
         imdScaleName: imd?.imdScaleName,
         isEnglandOrWales: country === "England" || country === "Wales",
       };
-      postcodeCache.set(normalized, { expiresAt: Date.now() + CACHE_TTL_MS, value: info });
+      setBoundedMap(postcodeCache, normalized, { expiresAt: Date.now() + CACHE_TTL_MS, value: info });
       return info;
     }
   }
@@ -150,7 +161,7 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
         region: country,
         isEnglandOrWales: country === "England" || country === "Wales",
       };
-      postcodeCache.set(normalized, { expiresAt: Date.now() + CACHE_TTL_MS, value: info });
+      setBoundedMap(postcodeCache, normalized, { expiresAt: Date.now() + CACHE_TTL_MS, value: info });
       return info;
     }
   }
@@ -201,7 +212,7 @@ export async function lookupNearbyPostcodes(
           isEnglandOrWales: country === "England" || country === "Wales",
         };
       });
-    nearbyCache.set(cacheKey, { expiresAt: Date.now() + NEARBY_TTL_MS, value: results });
+    setBoundedMap(nearbyCache, cacheKey, { expiresAt: Date.now() + NEARBY_TTL_MS, value: results });
     return results;
   } catch {
     return [];

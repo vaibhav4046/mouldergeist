@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { createRequestId } from "@/lib/api-guard";
 import {
   lookupNearbyPostcodes,
   normalizeUkPostcode,
@@ -44,12 +45,16 @@ export async function GET(req: NextRequest) {
   );
 
   const fetchedAt = new Date().toISOString();
+  const requestId = createRequestId();
 
   try {
-    const nearby = await lookupNearbyPostcodes(lat, lon, 400, 6);
+    // Run nearby postcode discovery and live weather concurrently for faster street roaming
+    const [nearby, weather] = await Promise.all([
+      lookupNearbyPostcodes(lat, lon, 400, 6),
+      fetchLiveWeather(lat, lon),
+    ]);
 
     if (nearby.length === 0) {
-      const weather = await fetchLiveWeather(lat, lon);
       const payload: NearbyStreamResponse = {
         fetchedAt,
         activePostcode: null,
@@ -58,14 +63,16 @@ export async function GET(req: NextRequest) {
         weather,
       };
       return NextResponse.json(payload, {
-        headers: { "Cache-Control": "s-maxage=120, stale-while-revalidate=300" },
+        headers: {
+          "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+          "X-Request-Id": requestId,
+        },
       });
     }
 
     const activePostcode = nearby[0];
 
     if (!activePostcode.isEnglandOrWales) {
-      const weather = await fetchLiveWeather(lat, lon);
       const payload: NearbyStreamResponse = {
         fetchedAt,
         activePostcode,
@@ -74,7 +81,10 @@ export async function GET(req: NextRequest) {
         weather,
       };
       return NextResponse.json(payload, {
-        headers: { "Cache-Control": "s-maxage=120, stale-while-revalidate=300" },
+        headers: {
+          "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+          "X-Request-Id": requestId,
+        },
       });
     }
 
@@ -82,10 +92,11 @@ export async function GET(req: NextRequest) {
       .filter((p) => p.isEnglandOrWales && !excludeSet.has(p.normalized))
       .slice(0, limit);
 
-    const [weather, ...epcResults] = await Promise.all([
-      fetchLiveWeather(lat, lon),
-      ...targetPostcodes.map((p) => fetchEpcForPostcode(p.normalized, true)),
-    ]);
+    const epcResults = await Promise.all(
+      targetPostcodes.map((p) =>
+        fetchEpcForPostcode(p.normalized, true, { maxEnriched: 2, timeoutMs: 2500 }),
+      ),
+    );
 
     const allProps = [];
     const seenCerts = new Set<string>();

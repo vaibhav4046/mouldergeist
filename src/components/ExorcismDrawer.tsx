@@ -519,7 +519,7 @@ export function ExorcismDrawer({
 
         {/* Plain-English Navigation Tabs (4th Street Triage tab unlocked in Council mode) */}
         <div
-          className={`no-print sticky top-0 z-10 grid border-b border-[#F2E9D8]/18 bg-[#140F1F]/95 p-1 text-xs backdrop-blur ${
+          className={`no-print sticky top-0 z-10 grid gap-1 border-b border-[#F2E9D8]/18 bg-[#140F1F]/95 p-1 text-[11px] backdrop-blur ${
             role === "council" ? "grid-cols-4" : "grid-cols-3"
           }`}
         >
@@ -528,7 +528,7 @@ export function ExorcismDrawer({
               type="button"
               onClick={() => setTab("triage")}
               data-testid="tab-triage"
-              className={`rounded-md py-1.5 font-bold transition ${
+              className={`truncate rounded-md px-1 py-1.5 font-bold transition ${
                 tab === "triage"
                   ? "border border-[#E87A2E]/70 bg-[#D9641A]/24 text-[#FFB37A]"
                   : "text-[#C9BEA8] hover:text-[#F2E9D8]"
@@ -541,19 +541,19 @@ export function ExorcismDrawer({
             type="button"
             onClick={() => setTab("physics")}
             data-testid="tab-physics"
-            className={`rounded-md py-1.5 font-bold transition ${
+            className={`truncate rounded-md px-1 py-1.5 font-bold transition ${
               tab === "physics"
                 ? "border border-[#6D4EC2]/65 bg-[#6D4EC2]/25 text-[#F2E9D8]"
                 : "text-[#C9BEA8] hover:text-[#F2E9D8]"
             }`}
           >
-            Why It Happens
+            {role === "council" ? "Physics" : "Why It Happens"}
           </button>
           <button
             type="button"
             onClick={() => setTab("autoresearch")}
             data-testid="tab-autoresearch"
-            className={`rounded-md py-1.5 font-bold transition ${
+            className={`truncate rounded-md px-1 py-1.5 font-bold transition ${
               tab === "autoresearch"
                 ? "border border-[#D9641A]/65 bg-[#D9641A]/20 text-[#FFB37A]"
                 : "text-[#C9BEA8] hover:text-[#F2E9D8]"
@@ -565,13 +565,13 @@ export function ExorcismDrawer({
             type="button"
             onClick={() => setTab("legal")}
             data-testid="tab-legal"
-            className={`rounded-md py-1.5 font-bold transition ${
+            className={`truncate rounded-md px-1 py-1.5 font-bold transition ${
               tab === "legal"
                 ? "border border-[#4A7C59]/65 bg-[#4A7C59]/22 text-[#CBEBC0]"
                 : "text-[#C9BEA8] hover:text-[#F2E9D8]"
             }`}
           >
-            Rights &amp; Letter
+            {role === "council" ? "Rights" : "Rights & Letter"}
           </button>
         </div>
 

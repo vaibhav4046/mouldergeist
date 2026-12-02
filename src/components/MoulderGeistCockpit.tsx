@@ -354,6 +354,9 @@ export function MoulderGeistCockpit({
         setRole(action.role);
         break;
       case "open_tab":
+        if (action.tab === "triage") {
+          setRole("council");
+        }
         if (!selectedCert && liveProperties[0]) {
           setSelectedCert(liveProperties[0].property.certificateNumber);
         }
@@ -446,12 +449,12 @@ export function MoulderGeistCockpit({
 
           <SpookyDistrictToast toast={districtToast} />
 
-          {/* Floating Re-Open Home Details chip when drawer collapsed */}
+          {/* Floating Re-Open Home Details chip when drawer collapsed (clear of MapLibre zoom controls) */}
           {!selectedProperty && liveProperties.length > 0 && (
             <button
               type="button"
               onClick={() => setSelectedCert(liveProperties[0].property.certificateNumber)}
-              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-lg border-[#F2E9D8]/28 px-3.5 py-1.5 text-xs font-bold text-[#F2E9D8] hover:border-[#D9641A] sm:top-14 sm:bottom-auto"
+              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-lg border-[#F2E9D8]/28 px-3.5 py-1.5 text-xs font-bold text-[#F2E9D8] hover:border-[#D9641A] sm:top-auto sm:right-3 sm:bottom-14"
             >
               <PanelRightOpen className="h-3.5 w-3.5 text-[#E87A2E]" />
               Inspect Selected Home
@@ -474,6 +477,9 @@ export function MoulderGeistCockpit({
           <VoiceConciergeDock
             role={role}
             currentPostcode={fallbackPostcode.normalized}
+            postcode={fallbackPostcode}
+            weather={fallbackWeather}
+            ukContext={ukContext}
             indoorTempC={assumptions.indoorTempC}
             indoorRhPct={assumptions.indoorRhPct}
             mascotState={overallMascotState}
@@ -484,7 +490,7 @@ export function MoulderGeistCockpit({
 
           {/* Regional Boundary Honesty Banner (Scotland / Northern Ireland) */}
           {radar && !radar.postcode.isEnglandOrWales && (
-            <div className="absolute inset-x-4 top-6 z-20 flex justify-center">
+            <div className="absolute inset-x-4 top-16 z-20 flex justify-center">
               <RegionalBoundaryBanner postcode={radar.postcode} weather={radar.weather} />
             </div>
           )}
@@ -492,7 +498,7 @@ export function MoulderGeistCockpit({
           {error && (
             <div
               role="alert"
-              className="kiro-glass absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#B83B56]/65 px-4 py-2 text-xs text-[#F08CA2] shadow-xl"
+              className="kiro-glass absolute top-16 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#B83B56]/65 px-4 py-2 text-xs text-[#F08CA2] shadow-xl"
             >
               {error}
             </div>
@@ -501,7 +507,7 @@ export function MoulderGeistCockpit({
           {radar?.message && !loading && (
             <div
               role="status"
-              className="kiro-glass absolute top-4 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
+              className="kiro-glass absolute top-16 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
             >
               {radar.message}
             </div>

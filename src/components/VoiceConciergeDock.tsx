@@ -16,6 +16,7 @@ import {
 import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import {
   createMicMonitor,
+  isHaltCommand,
   isLikelySelfEcho,
   type MicMonitorController,
 } from "@/lib/duplex-voice";
@@ -24,12 +25,22 @@ import {
   speakWithLipSync,
   stopAllSpeech,
 } from "@/lib/speech-sync";
-import type { MascotState, PersonaRole, RadarProperty } from "@/lib/types";
+import type {
+  MascotState,
+  PersonaRole,
+  PostcodeInfo,
+  RadarProperty,
+  WeatherSnapshot,
+} from "@/lib/types";
+import type { UkOpenContext } from "@/lib/uk-open-data";
 import type { VoiceAction } from "@/lib/voice-intent";
 
 interface VoiceConciergeDockProps {
   role: PersonaRole;
   currentPostcode: string;
+  postcode?: PostcodeInfo;
+  weather?: WeatherSnapshot;
+  ukContext?: UkOpenContext | null;
   indoorTempC: number;
   indoorRhPct: number;
   mascotState: MascotState;
@@ -47,8 +58,8 @@ interface ChatTurn {
 const QUICK_PROMPTS = [
   "Drop heat to 14°C",
   "Build fix plan",
-  "Take me to Manchester",
-  "Start tour",
+  "Should I open a window?",
+  "Switch to council",
 ];
 
 interface BrowserSpeechRecognitionResultItem {
@@ -80,6 +91,9 @@ interface BrowserSpeechRecognition {
 export function VoiceConciergeDock({
   role,
   currentPostcode,
+  postcode,
+  weather,
+  ukContext,
   indoorTempC,
   indoorRhPct,
   mascotState,
@@ -91,6 +105,7 @@ export function VoiceConciergeDock({
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [duplexActive, setDuplexActive] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [speechLevel, setSpeechLevel] = useState(0);
@@ -98,7 +113,7 @@ export function VoiceConciergeDock({
   const [muted, setMuted] = useState(false);
   const [interimText, setInterimText] = useState("");
   const [replyText, setReplyText] = useState(
-    "Ask about cold walls, jump UK cities, or start a live call.",
+    "Ask about cold walls, air quality, or start a live call.",
   );
   const [messages, setMessages] = useState<ChatTurn[]>([]);
 
@@ -115,6 +130,7 @@ export function VoiceConciergeDock({
   const processedResultIdxRef = useRef(0);
 
   const duplexActiveRef = useRef(false);
+  const micMutedRef = useRef(false);
   const speakingRef = useRef(false);
   const thinkingRef = useRef(false);
   const mutedRef = useRef(false);
@@ -125,6 +141,7 @@ export function VoiceConciergeDock({
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   mutedRef.current = muted;
+  micMutedRef.current = micMuted;
   messagesRef.current = messages;
 
   useEffect(() => {
@@ -134,7 +151,7 @@ export function VoiceConciergeDock({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && (speakingRef.current || thinkingRef.current)) {
-        hardStopAudio("Stopped speaking.");
+        hardStopAudio(duplexActiveRef.current ? "Listening, go ahead..." : "Stopped speaking.");
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -190,6 +207,11 @@ export function VoiceConciergeDock({
     const trimmed = message.trim();
     if (!trimmed) return;
 
+    if (isHaltCommand(trimmed)) {
+      hardStopAudio(duplexActiveRef.current ? "Paused. Go ahead whenever you're ready." : "Stopped speaking.");
+      return;
+    }
+
     const wasInterrupted = interruptedRef.current;
     interruptedRef.current = false;
 
@@ -234,6 +256,19 @@ export function VoiceConciergeDock({
                 walls: selectedProperty.property.walls,
               }
             : undefined,
+          liveContext: {
+            country: postcode?.country,
+            adminWard: postcode?.adminWard,
+            imdDecile: postcode?.imdDecile,
+            imdScaleName: postcode?.imdScaleName,
+            nhsHealthBoard: postcode?.nhsHealthBoard,
+            outdoorTempC: weather?.current.tempC,
+            outdoorRhPct: weather?.current.rhPct,
+            no2UgM3: ukContext?.airQuality.no2UgM3 ?? null,
+            pm25UgM3: ukContext?.airQuality.pm25UgM3 ?? null,
+            floodsLabel: ukContext?.floods.severityLabel,
+            cleanEnergyPct: ukContext?.grid.cleanEnergyPct ?? null,
+          },
         }),
       });
 
@@ -242,9 +277,14 @@ export function VoiceConciergeDock({
       const json = (await res.json()) as {
         reply?: string;
         action?: VoiceAction | null;
+        error?: string;
       };
 
-      const nextReply = json.reply ?? "Done! Tell me what street or check you'd like next.";
+      const nextReply =
+        json.reply ??
+        (res.status === 429
+          ? "Give me a moment, then ask again."
+          : "Done. Tell me what street or check you'd like next.");
       activeSpokenRef.current = nextReply;
       setReplyText(nextReply);
       appendTurn("assistant", nextReply);
@@ -271,7 +311,7 @@ export function VoiceConciergeDock({
       if ((err as { name?: string })?.name === "AbortError") {
         return;
       }
-      const errMsg = "Voice connection blinked. try typing below or tapping a prompt.";
+      const errMsg = "Voice connection blinked. Try typing below or tapping a prompt.";
       setReplyText(errMsg);
       appendTurn("assistant", errMsg);
     } finally {
@@ -291,10 +331,14 @@ export function VoiceConciergeDock({
     const text = pendingUtteranceRef.current.trim();
     pendingUtteranceRef.current = "";
     setInterimText("");
-    if (text && duplexActiveRef.current) {
+    if (text && duplexActiveRef.current && !micMutedRef.current) {
+      if (isHaltCommand(text)) {
+        hardStopAudio("Paused. Go ahead whenever you're ready.");
+        return;
+      }
       const recentEchoWindow =
-        speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 350;
-      if (recentEchoWindow && isLikelySelfEcho(text, activeSpokenRef.current)) {
+        speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 800;
+      if (recentEchoWindow && isLikelySelfEcho(text, activeSpokenRef.current, true)) {
         return;
       }
       void askArchivist(text);
@@ -318,7 +362,7 @@ export function VoiceConciergeDock({
       processedResultIdxRef.current = 0;
 
       rec.onresult = (ev) => {
-        if (!duplexActiveRef.current) return;
+        if (!duplexActiveRef.current || micMutedRef.current) return;
         let interim = "";
         let finalizedDelta = "";
         const startIdx = ev.resultIndex ?? processedResultIdxRef.current;
@@ -338,15 +382,23 @@ export function VoiceConciergeDock({
         const combinedCheck = [finalizedDelta, interim].filter(Boolean).join(" ").trim();
         if (!combinedCheck) return;
 
-        // Suppress laptop speaker self-echo while still letting genuine user interruption through
-        if (
-          (speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 350) &&
-          isLikelySelfEcho(combinedCheck, activeSpokenRef.current)
-        ) {
+        // Instant zero-latency halt on natural human pause words
+        if (isHaltCommand(combinedCheck) && (speakingRef.current || thinkingRef.current)) {
+          pendingUtteranceRef.current = "";
+          setInterimText("");
+          hardStopAudio("Paused. Go ahead whenever you're ready.");
           return;
         }
 
-        if ((interim.length >= 2 || finalizedDelta.length >= 2) && (speakingRef.current || thinkingRef.current)) {
+        // Suppress laptop speaker self-echo (both single-word and multi-word) within 800ms tail
+        const inEchoWindow =
+          speakingRef.current || Date.now() - lastSpokenEndedAtRef.current < 800;
+        if (inEchoWindow && isLikelySelfEcho(combinedCheck, activeSpokenRef.current, true)) {
+          return;
+        }
+
+        // Require >=4 non-echo characters before interrupting so stray clicks never cut off speech
+        if (combinedCheck.length >= 4 && (speakingRef.current || thinkingRef.current)) {
           interruptForBargeIn();
         }
 
@@ -359,7 +411,7 @@ export function VoiceConciergeDock({
 
         if (pendingUtteranceRef.current) {
           if (turnTimerRef.current !== null) window.clearTimeout(turnTimerRef.current);
-          turnTimerRef.current = window.setTimeout(flushPendingRecognitionTurn, 750);
+          turnTimerRef.current = window.setTimeout(flushPendingRecognitionTurn, 580);
         }
       };
 
@@ -390,7 +442,13 @@ export function VoiceConciergeDock({
   }
 
   function startWhisperVadRecorder(stream: MediaStream) {
-    if (typeof MediaRecorder === "undefined" || duplexRecRef.current?.state === "recording") return;
+    if (
+      typeof MediaRecorder === "undefined" ||
+      duplexRecRef.current?.state === "recording" ||
+      micMutedRef.current
+    ) {
+      return;
+    }
     try {
       const rec = new MediaRecorder(stream);
       duplexChunksRef.current = [];
@@ -398,7 +456,10 @@ export function VoiceConciergeDock({
         if (e.data.size > 0) duplexChunksRef.current.push(e.data);
       };
       rec.onstop = async () => {
-        if (!duplexActiveRef.current || duplexChunksRef.current.length === 0) return;
+        if (!duplexActiveRef.current || micMutedRef.current || duplexChunksRef.current.length === 0) {
+          duplexChunksRef.current = [];
+          return;
+        }
         const blob = new Blob(duplexChunksRef.current, { type: "audio/webm" });
         duplexChunksRef.current = [];
         if (blob.size < 1200) return;
@@ -410,12 +471,13 @@ export function VoiceConciergeDock({
         try {
           const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
           const json = (await res.json()) as { text?: string };
-          if (
-            json.text?.trim() &&
-            duplexActiveRef.current &&
-            !isLikelySelfEcho(json.text, activeSpokenRef.current)
-          ) {
-            await askArchivist(json.text);
+          const spoken = json.text?.trim() ?? "";
+          if (spoken && duplexActiveRef.current && !micMutedRef.current) {
+            if (isHaltCommand(spoken)) {
+              hardStopAudio("Paused. Go ahead whenever you're ready.");
+            } else if (!isLikelySelfEcho(spoken, activeSpokenRef.current, true)) {
+              await askArchivist(spoken);
+            }
           }
         } catch {
           // Wait quietly for next spoken phrase
@@ -435,7 +497,9 @@ export function VoiceConciergeDock({
 
   function stopDuplexCall() {
     duplexActiveRef.current = false;
+    micMutedRef.current = false;
     setDuplexActive(false);
+    setMicMuted(false);
     setListening(false);
     setInterimText("");
     pendingUtteranceRef.current = "";
@@ -467,7 +531,7 @@ export function VoiceConciergeDock({
   async function toggleDuplexCall() {
     if (duplexActiveRef.current) {
       stopDuplexCall();
-      hardStopAudio("Live call ended. tap Live Call anytime to chat again.");
+      hardStopAudio("Live call ended. Tap Live Call anytime to chat again.");
       return;
     }
 
@@ -478,7 +542,9 @@ export function VoiceConciergeDock({
 
     setExpanded(true);
     duplexActiveRef.current = true;
+    micMutedRef.current = false;
     setDuplexActive(true);
+    setMicMuted(false);
     setListening(true);
 
     let hasContinuousSr = false;
@@ -490,22 +556,25 @@ export function VoiceConciergeDock({
 
     if (typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getUserMedia === "function") {
       try {
-        const monitor = await createMicMonitor({
-          onMicLevel: (lvl) => setMicLevel(lvl),
-          onBargeIn: () => interruptForBargeIn(),
-          onSpeechStart: () => {
-            if (!hasContinuousSr && duplexActiveRef.current && !speakingRef.current) {
-              startWhisperVadRecorder(monitor.stream);
-            }
+        const monitor = await createMicMonitor(
+          {
+            onMicLevel: (lvl) => setMicLevel(lvl),
+            onBargeIn: () => interruptForBargeIn(),
+            onSpeechStart: () => {
+              if (!hasContinuousSr && duplexActiveRef.current && !speakingRef.current) {
+                startWhisperVadRecorder(monitor.stream);
+              }
+            },
+            onTurnSilence: () => {
+              if (!hasContinuousSr && duplexRecRef.current?.state === "recording") {
+                duplexRecRef.current.stop();
+              } else if (hasContinuousSr && pendingUtteranceRef.current.trim()) {
+                flushPendingRecognitionTurn();
+              }
+            },
           },
-          onTurnSilence: () => {
-            if (!hasContinuousSr && duplexRecRef.current?.state === "recording") {
-              duplexRecRef.current.stop();
-            } else if (hasContinuousSr && pendingUtteranceRef.current.trim()) {
-              flushPendingRecognitionTurn();
-            }
-          },
-        });
+          { bargeInHoldMs: 180, endOfTurnSilenceMs: 580 },
+        );
         if (!duplexActiveRef.current) {
           monitor.stop();
           return;
@@ -515,17 +584,17 @@ export function VoiceConciergeDock({
       } catch {
         if (!hasContinuousSr) {
           stopDuplexCall();
-          setReplyText("Microphone permission was blocked. type a message below to chat.");
+          setReplyText("Microphone permission was blocked. Type a message below to chat.");
           return;
         }
       }
     } else if (!hasContinuousSr) {
       stopDuplexCall();
-      setReplyText("Live microphone isn't available here. type a message below.");
+      setReplyText("Live microphone isn't available here. Type a message below.");
       return;
     }
 
-    const greeting = `Hey! I've got ${currentPostcode} open on the real satellite atlas. Ask me why damp forms on a house, or tell me another postcode to visit.`;
+    const greeting = `Hello. I have ${currentPostcode} open on the satellite atlas. Ask about cold walls, air quality, or another UK postcode.`;
     activeSpokenRef.current = greeting;
     setReplyText(greeting);
     appendTurn("assistant", greeting);
@@ -546,8 +615,16 @@ export function VoiceConciergeDock({
   }
 
   async function toggleMic() {
+    // Inside a live full-duplex call, the Mic button cleanly mutes/unmutes your mic (never ends the call)
     if (duplexActiveRef.current) {
-      await toggleDuplexCall();
+      const nextMuted = !micMutedRef.current;
+      micMutedRef.current = nextMuted;
+      setMicMuted(nextMuted);
+      micMonitorRef.current?.setMicMuted(nextMuted);
+      if (nextMuted) {
+        pendingUtteranceRef.current = "";
+        setInterimText("");
+      }
       return;
     }
 
@@ -608,10 +685,10 @@ export function VoiceConciergeDock({
             if (json.text?.trim()) {
               await askArchivist(json.text);
             } else {
-              setReplyText("I didn't catch that clearly. type your request or tap a quick prompt.");
+              setReplyText("I didn't catch that clearly. Type your request or tap a quick prompt.");
             }
           } catch {
-            setReplyText("Microphone transcription unavailable right now. try typing below.");
+            setReplyText("Microphone transcription unavailable right now. Try typing below.");
           } finally {
             setThinking(false);
           }
@@ -624,11 +701,11 @@ export function VoiceConciergeDock({
           setListening(false);
         }, 4500);
       } catch {
-        setReplyText("Microphone permission was denied. type your question anytime below.");
+        setReplyText("Microphone permission was denied. Type your question anytime below.");
         setListening(false);
       }
     } else {
-      setReplyText("Microphone unsupported in this browser. type a question below instead.");
+      setReplyText("Microphone unsupported in this browser. Type a question below instead.");
     }
   }
 
@@ -637,12 +714,24 @@ export function VoiceConciergeDock({
     void askArchivist(input);
   }
 
+  const compactStatusLine = interimText
+    ? `Hearing: ${interimText}`
+    : thinking
+      ? "Thinking..."
+      : speaking
+        ? "Speaking · tap Stop or interrupt"
+        : duplexActive
+          ? micMuted
+            ? "Live Call · Mic muted"
+            : "Live Call · Hands-free listening"
+          : replyText;
+
   return (
     <div
       data-testid="voice-concierge-dock"
-      className="kiro-glass no-print relative z-30 mx-3 mb-3 rounded-xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:absolute sm:bottom-3 sm:left-[calc(50%+68px)] sm:right-auto sm:mx-0 sm:mb-0 sm:w-[21rem] sm:-translate-x-1/2 2xl:left-1/2 2xl:w-[23rem]"
+      className="kiro-glass no-print relative z-30 mx-3 mb-3 flex max-h-[min(74vh,460px)] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:absolute sm:bottom-3 sm:left-[calc(50%+68px)] sm:right-auto sm:mx-0 sm:mb-0 sm:w-[22.5rem] sm:-translate-x-1/2 2xl:left-1/2 2xl:w-[25rem]"
     >
-      {/* Bookish compact bar with engraved Archivist portrait, Stop trigger, Live Call, and Mic */}
+      {/* Compact Header Bar: strictly max 2 shrink-0 right controls so Stop / End / Title NEVER overlap */}
       <div className="flex items-center justify-between gap-2 p-2.5">
         <button
           type="button"
@@ -656,31 +745,25 @@ export function VoiceConciergeDock({
             hauntScore={hauntScore}
             speaking={speaking}
             speechLevel={speechLevel}
-            className="h-11 w-11 shrink-0"
+            className="h-10 w-10 shrink-0"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#F2E9D8]">
-              <span className="font-display">Ask the Archivist</span>
+              <span className="font-display truncate">Ask the Archivist</span>
               {duplexActive && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#4A7C59]/25 px-1.5 py-0.5 text-[9px] text-[#CBEBC0]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#7EB66A]" />
-                  Live Call
-                </span>
+                <span
+                  aria-label="Live call active"
+                  className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#7EB66A]"
+                />
               )}
-              {speaking && (
-                <span className="rounded-full bg-[#D9641A]/25 px-1.5 py-0.5 text-[9px] text-[#FFB37A]">
-                  Speaking
-                </span>
-              )}
-              {listening && !speaking && (
-                <span className="rounded-full bg-[#6D4EC2]/25 px-1.5 py-0.5 text-[9px] text-[#BFB0E8]">
-                  Listening
-                </span>
+              {!duplexActive && speaking && (
+                <span
+                  aria-label="Archivist speaking"
+                  className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#E87A2E]"
+                />
               )}
             </div>
-            <p className="truncate text-[11px] text-[#C9BEA8]">
-              {interimText ? `Hearing: ${interimText}` : replyText}
-            </p>
+            <p className="truncate text-[11px] text-[#C9BEA8]">{compactStatusLine}</p>
           </div>
           {expanded ? (
             <CaretDown size={15} weight="bold" className="shrink-0 text-[#C9BEA8]" />
@@ -689,71 +772,86 @@ export function VoiceConciergeDock({
           )}
         </button>
 
-        {(speaking || thinking) && (
+        {/* Dedicated shrink-0 right action group: 2 controls max, zero text collision */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {!expanded && (speaking || thinking) && !duplexActive && (
+            <button
+              type="button"
+              onClick={() => hardStopAudio("Stopped speaking.")}
+              data-testid="voice-stop-btn"
+              aria-label="Stop Archivist speaking immediately"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-[#F08CA2]/65 bg-[#B83B56]/30 px-2.5 py-2 text-[11px] font-bold text-[#FFE0E8] transition hover:bg-[#B83B56]/45"
+            >
+              <StopCircle size={15} weight="fill" className="shrink-0" />
+              <span>Stop</span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => hardStopAudio("Stopped speaking.")}
-            data-testid="voice-stop-btn"
-            aria-label="Stop Archivist speaking immediately"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#F08CA2]/60 bg-[#B83B56]/25 px-2.5 py-2 text-[11px] font-bold text-[#FFE0E8] hover:bg-[#B83B56]/40"
+            onClick={() => void toggleDuplexCall()}
+            data-testid="voice-duplex-btn"
+            aria-label={duplexActive ? "End live voice call" : "Start live full-duplex call with the Archivist"}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
+              duplexActive
+                ? "bg-[#B83B56] text-[#F2E9D8] hover:bg-[#C94865]"
+                : "border border-[#D9641A]/55 bg-[#D9641A]/20 text-[#FFD8B0] hover:bg-[#D9641A]/32"
+            }`}
           >
-            <StopCircle size={15} weight="fill" />
-            <span>Stop</span>
+            {duplexActive ? (
+              <PhoneDisconnect size={15} weight="duotone" className="shrink-0" />
+            ) : (
+              <PhoneCall size={15} weight="duotone" className="shrink-0" />
+            )}
+            <span className="hidden sm:inline">{duplexActive ? "End" : "Live Call"}</span>
           </button>
-        )}
 
-        <button
-          type="button"
-          onClick={() => void toggleDuplexCall()}
-          data-testid="voice-duplex-btn"
-          aria-label={duplexActive ? "End live voice call" : "Start live full-duplex call with the Archivist"}
-          className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-bold transition ${
-            duplexActive
-              ? "bg-[#B83B56] text-[#F2E9D8]"
-              : "border border-[#D9641A]/55 bg-[#D9641A]/20 text-[#FFD8B0] hover:bg-[#D9641A]/32"
-          }`}
-        >
-          {duplexActive ? (
-            <PhoneDisconnect size={15} weight="duotone" />
-          ) : (
-            <PhoneCall size={15} weight="duotone" />
+          {(duplexActive || (!speaking && !thinking) || expanded) && (
+            <button
+              type="button"
+              onClick={() => void toggleMic()}
+              data-testid="voice-mic-btn"
+              aria-label={
+                duplexActive
+                  ? micMuted
+                    ? "Unmute microphone"
+                    : "Mute microphone"
+                  : listening
+                    ? "Stop listening"
+                    : "Talk to the Archivist by voice"
+              }
+              className={`shrink-0 rounded-xl p-2 transition ${
+                (duplexActive && micMuted) || (listening && !duplexActive)
+                  ? "bg-[#B83B56] text-[#F2E9D8]"
+                  : duplexActive
+                    ? "border border-[#4A7C59]/70 bg-[#4A7C59]/28 text-[#CBEBC0] hover:bg-[#4A7C59]/40"
+                    : "bg-[#6D4EC2] text-[#F2E9D8] hover:bg-[#7E5BEF]"
+              }`}
+            >
+              {(duplexActive && micMuted) || (listening && !duplexActive) ? (
+                <MicrophoneSlash size={16} weight="duotone" />
+              ) : (
+                <Microphone size={16} weight="duotone" />
+              )}
+            </button>
           )}
-          <span className="hidden sm:inline">{duplexActive ? "End" : "Live Call"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void toggleMic()}
-          data-testid="voice-mic-btn"
-          aria-label={listening ? "Stop listening" : "Talk to the Archivist by voice"}
-          className={`rounded-xl p-2 transition ${
-            listening && !duplexActive
-              ? "bg-[#B83B56] text-[#F2E9D8]"
-              : "bg-[#6D4EC2] text-[#F2E9D8] hover:bg-[#7E5BEF]"
-          }`}
-        >
-          {listening && !duplexActive ? (
-            <MicrophoneSlash size={16} weight="duotone" />
-          ) : (
-            <Microphone size={16} weight="duotone" />
-          )}
-        </button>
+        </div>
       </div>
 
       {expanded && (
-        <div className="space-y-2.5 border-t border-[#F2E9D8]/16 p-3">
-          {/* Status bar + hard mute/stop control */}
+        <div className="flex flex-1 flex-col space-y-2.5 overflow-y-auto border-t border-[#F2E9D8]/16 p-3">
+          {/* Dedicated Live Call / Playback Status Rail with non-overlapping Stop & Speaker Mute */}
           <div className="flex items-center justify-between gap-2 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 px-2.5 py-2 text-xs text-[#F2E9D8]">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               {duplexActive && (
-                <div className="flex items-end gap-0.5" aria-hidden="true">
+                <div className="flex shrink-0 items-end gap-0.5" aria-hidden="true">
                   {[0.4, 0.8, 1, 0.7, 0.5].map((m, idx) => {
-                    const activeLvl = speaking ? speechLevel : micLevel;
+                    const activeLvl = speaking ? speechLevel : micMuted ? 0 : micLevel;
                     return (
                       <span
                         key={idx}
                         className={`w-1 rounded-full transition-all duration-75 ${
-                          speaking ? "bg-[#E87A2E]" : "bg-[#7EB66A]"
+                          speaking ? "bg-[#E87A2E]" : micMuted ? "bg-[#C9BEA8]/35" : "bg-[#7EB66A]"
                         }`}
                         style={{
                           height: `${Math.max(5, Math.round(5 + activeLvl * 14 * m))}px`,
@@ -768,25 +866,47 @@ export function VoiceConciergeDock({
                   ? "Thinking..."
                   : duplexActive
                     ? speaking
-                      ? "Archivist speaking: interrupt or press Esc/Stop anytime"
-                      : "Hands-free listening active"
-                    : replyText}
+                      ? "Speaking: interrupt naturally or press Stop"
+                      : micMuted
+                        ? "Mic muted: tap mic to speak"
+                        : "Hands-free live call listening"
+                    : speaking
+                      ? "Archivist speaking (press Stop or Esc)"
+                      : replyText}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (!muted) {
-                  stopAllSpeech();
-                  syncSpeakingState(false);
-                }
-                setMuted((m) => !m);
-              }}
-              aria-label={muted ? "Unmute Archivist voice" : "Mute Archivist voice"}
-              className="shrink-0 rounded p-1 text-[#C9BEA8] hover:text-[#F2E9D8]"
-            >
-              {muted ? <SpeakerSlash size={15} weight="duotone" /> : <SpeakerHigh size={15} weight="duotone" />}
-            </button>
+
+            <div className="flex shrink-0 items-center gap-1.5">
+              {(speaking || thinking) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    hardStopAudio(duplexActiveRef.current ? "Listening, go ahead..." : "Stopped speaking.")
+                  }
+                  data-testid="voice-stop-btn"
+                  aria-label="Stop Archivist speaking immediately"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#F08CA2]/65 bg-[#B83B56]/30 px-2 py-1 text-[10.5px] font-bold text-[#FFE0E8] transition hover:bg-[#B83B56]/45"
+                >
+                  <StopCircle size={13} weight="fill" className="shrink-0" />
+                  <span>Stop</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!muted) {
+                    stopAllSpeech();
+                    syncSpeakingState(false);
+                  }
+                  setMuted((m) => !m);
+                }}
+                aria-label={muted ? "Unmute Archivist voice" : "Mute Archivist voice"}
+                className="shrink-0 rounded p-1 text-[#C9BEA8] hover:text-[#F2E9D8]"
+              >
+                {muted ? <SpeakerSlash size={15} weight="duotone" /> : <SpeakerHigh size={15} weight="duotone" />}
+              </button>
+            </div>
           </div>
 
           {/* Multi-turn conversation log */}
@@ -838,7 +958,7 @@ export function VoiceConciergeDock({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask e.g. 'Why is my bedroom wall cold?'"
+              placeholder="Ask e.g. 'Should I open my window?'"
               aria-label="Ask the Archivist a question"
               data-testid="voice-text-input"
               className="w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/90 px-2.5 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/50"
@@ -847,7 +967,7 @@ export function VoiceConciergeDock({
               type="submit"
               disabled={thinking || !input.trim()}
               aria-label="Send message to the Archivist"
-              className="rounded-lg bg-[#D9641A] p-2 text-[#120D1A] hover:bg-[#E87A2E] disabled:opacity-45"
+              className="shrink-0 rounded-lg bg-[#D9641A] p-2 text-[#120D1A] hover:bg-[#E87A2E] disabled:opacity-45"
             >
               <PaperPlaneTilt size={15} weight="fill" />
             </button>

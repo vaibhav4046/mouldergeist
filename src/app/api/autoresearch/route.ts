@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
 import { runAutoresearchRatchet } from "@/lib/autoresearch";
 import type { HourlyWeatherPoint } from "@/lib/types";
 
@@ -39,6 +40,12 @@ const BodySchema = z.object({
 // ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(req, "autoresearch", 20, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   let body: unknown;
   try {
     body = await req.json();

@@ -421,7 +421,12 @@ export function MoulderGeistCockpit({
         hauntScore={overallHauntScore}
         loading={loading}
         onSearch={scanPostcode}
-        onRoleChange={setRole}
+        onRoleChange={(nextRole) => {
+          setRole(nextRole);
+          if (nextRole === "council" && !selectedCert && liveProperties[0]) {
+            setSelectedCert(liveProperties[0].property.certificateNumber);
+          }
+        }}
         onOpenTour={() => setTourOpen(true)}
       />
 
@@ -453,11 +458,12 @@ export function MoulderGeistCockpit({
             </button>
           )}
 
-          {/* Home Heating Simulator, Flood Gauges & Outdoor Weather */}
+          {/* Home Heating Simulator, Flood Gauges, Air Quality, IMD & Outdoor Weather */}
           <div className="z-20 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
               assumptions={assumptions}
+              postcode={fallbackPostcode}
               ukContext={ukContext}
               onIndoorTempChange={handleIndoorTempChange}
               onIndoorRhChange={handleIndoorRhChange}
@@ -506,11 +512,15 @@ export function MoulderGeistCockpit({
           <div className="fixed inset-0 z-40 lg:static lg:inset-auto lg:h-full">
             <ExorcismDrawer
               selected={selectedProperty}
+              allProperties={liveProperties}
+              postcode={fallbackPostcode}
               weather={fallbackWeather}
+              ukContext={ukContext}
               assumptions={assumptions}
               role={role}
               forcedTab={forcedTab}
               runPlanSignal={runPlanSignal}
+              onSelectProperty={handleSelectProperty}
               onClose={() => setSelectedCert(null)}
             />
           </div>

@@ -21,30 +21,30 @@
 
 ## What MoulderGeist Solves (For Every UK Reader)
 
-Cold external brick and hidden thermal bridges pull ordinary indoor air below dew point long before anyone notices a leak. MoulderGeist replaces guesswork and resident-blame with an interactive **real-world UK satellite street atlas** stitched live from eight public data, physics, law, and AI subsystems:
+Cold external brick and hidden thermal bridges pull ordinary indoor air below dew point long before anyone notices a leak. MoulderGeist replaces guesswork and resident-blame with an interactive **real-world UK satellite street atlas** stitched live from nine public data, physics, law, and AI subsystems:
 
-- **Families & Tenants:** Enter any UK postcode (even commercial or campus centres such as `L1 1JD`, `L1 8JQ`, and `L3 5TR`, which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, track **Awaab's Law Phase 2** statutory repair deadlines (England only, with Scotland and Wales showing their respective regimes honestly), and export a calm printable evidence letter.
-- **Homeowners & Landlords:** Run the AI **Fix-It Upgrade Planner** (`Groq qwen/qwen3.8-27b`) constrained by physical fabric eligibility guards (never offering cavity fill on solid brick, never duplicating existing 270 mm loft wool or double glazing, never combining PIV + MVHR, never degrading wall U-values via glazing, modelling BS 5250 draught-proofing `+2% RH` honestly, keeping a realistic non-zero residual risk floor, and never keeping a measure that worsens damp) inside the £10,000 **2030 EPC-C MEES** cap.
-- **Councils & Researchers:** Screen terraced streets alongside live **Environment Agency flood gauges (England only - NRW Wales / SEPA outside England, `EA Offline` on timeout)**, **Open-Meteo volumetric soil wetness (`m³/m³`) & 72-hour dew-point forecasts**, **National Grid clean power mix**, and explicit **Assumed Fabric** flags.
+- **Families & Tenants:** Enter any UK postcode (even commercial or campus centres such as `L1 1JD`, `L1 8JQ`, and `L3 5TR`, which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, check live outdoor `NO2`/`PM2.5` air quality against "open a window" advice, track **Awaab's Law Phase 2** statutory repair deadlines (England only, with **Renting Homes (Wales) Act 2016** for Wales and **Scottish Repairing Standard** for Scotland), see indicative UK grant signposting, and export a calm printable evidence letter.
+- **Homeowners & Landlords:** Run the AI **Fix-It Upgrade Planner** (`Groq qwen/qwen3.8-27b`) constrained by physical fabric eligibility guards (never offering cavity fill on solid brick, never duplicating existing 270 mm loft wool or double glazing, never combining PIV + MVHR, never degrading wall U-values via glazing, modelling BS 5250 draught-proofing `+2% RH` honestly, keeping a realistic non-zero residual risk floor, and never keeping a measure that worsens damp) inside the £10,000 **2030 EPC-C MEES** cap, paired with indicative **Warm Homes** and **Boiler Upgrade Scheme** grant links.
+- **Councils & UK Government (MHCLG / Environmental Health / NHS ICB):** Switch to **Council** mode to open the ranked **Street Priority Triage Ledger** (`Immediate / Priority / Monitor`), enriched with live **ONS Ward, LSOA21, Local Authority GSS code, 2024 Parliamentary Constituency, official IMD/WIMD/SIMD Deprivation Decile, and NHS Health Board / ICB**, **Environment Agency flood gauges (England only - NRW Wales / SEPA outside England, `EA Offline` on timeout)**, **Open-Meteo volumetric soil wetness (`m³/m³`) & live `NO2`/`PM2.5` air quality**, and **National Grid clean power mix** - plus one-click RFC-4180 formula-safe **Council CSV Export**.
 
 ---
 
-## Frankenstein Architecture (8 Live Data, Physics, Law & AI Subsystems Stitched Together)
+## Frankenstein Architecture (9 Live Data, Physics, Law & AI Subsystems Stitched Together)
 
 ```mermaid
 flowchart LR
-  Landing["1818 Gothic Book Atlas (/) + Cream Vellum Spreads + Progressive No-JS Form"] -->|Postcode / Role| RadarUI["/radar - SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (MapLibre + Three.js Mist/Halo + <noscript> Ledger)"]
+  Landing["1818 Gothic Book Atlas (/) + Cream Vellum Spreads + Progressive No-JS Form"] -->|Postcode / Role| RadarUI["/radar - SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (MapLibre + Three.js Mist/Halo + Council Triage CSV + <noscript> Ledger)"]
   Voice["Full-Duplex Archivist Voice AI (Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS)"] --> RadarUI
   RadarUI --> Radar["Shared radar-service.ts + GET /api/radar & /api/radar/nearby (Redis/LRU Cache + 1.2km Fallback)"]
-  RadarUI --> UkCtx["GET /api/uk-context (England EA Floods + Open-Meteo m3/m3 Soil + National Grid Clean %)"]
-  Radar --> Postcodes["Postcodes.io (Forward + Reverse Geocode)"]
+  RadarUI --> UkCtx["GET /api/uk-context (England EA Floods + Open-Meteo m3/m3 Soil + Live NO2/PM2.5 Air Quality + National Grid Clean %)"]
+  Radar --> Postcodes["Postcodes.io + ONS Geographies (Ward, LSOA21, GSS, Constituency, IMD/WIMD/SIMD Decile, NHS ICB)"]
   Radar --> Weather["Open-Meteo (Live + 72h T, RH, Dew Point)"]
   Radar --> EPC["GOV.UK MHCLG Beta EPC API (UPRN Dedup + Assumed Fabric Audit)"]
   Postcodes -->|Scotland / NI| Honesty["Regional Boundary Honesty Banner (Zero Fabricated EPCs)"]
   Weather --> VTT["ISO 13788 Thermal-Bridge + Simplified VTT-Inspired Mould Risk Engine"]
   EPC --> VTT
   VTT --> RadarUI
-  RadarUI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (Fabric-Guarded KEEP/DISCARD Fix Plan)"]
+  RadarUI --> Auto["POST /api/autoresearch -> Groq qwen/qwen3.8-27b (Fabric-Guarded KEEP/DISCARD Fix Plan + UK Grants)"]
   Auto --> VTT
   RadarUI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]
 ```
@@ -76,10 +76,10 @@ Each subsystem comes from a different discipline, joined live at the UK postcode
 We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom agents, MCP config, and **Kiro Crew `v0.14.0`** conductor/worker sessions) alongside **Antigravity** as the orchestrator/UI builder. Every tool's real contribution is documented transparently:
 
 ### Native `.kiro/` Artefacts (All Tracked & Verified)
-- **5 EARS Specs (`.kiro/specs/`):** `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, and `first-place-hardening` (each with `requirements.md`, `design.md`, and `tasks.md`).
-- **6 Steering Rules (`.kiro/steering/`):** `product.md`, `tech.md`, `science.md` (bound to `src/lib/**` with `VERIFIED` constant citations), `legal-tone.md` (enforced automatically by `scripts/wording-check.mjs`), `design.md`, and `structure.md`.
+- **6 EARS Specs (`.kiro/specs/`):** `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening`, and `uk-gov-public-data` (each with `requirements.md`, `design.md`, and `tasks.md`).
+- **6 Steering Rules (`.kiro/steering/`):** `product.md`, `tech.md`, `science.md` (bound to `src/lib/**` with `VERIFIED` constant citations including IMD denominators and WHO 2021 air-quality thresholds), `legal-tone.md` (enforced automatically by `scripts/wording-check.mjs`), `design.md`, and `structure.md`.
 - **3 Automated Verification Hooks (`.kiro/hooks/`):**
-  - `engine-quality.json` - triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service).ts`.
+  - `engine-quality.json` - triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|uk-grants|council-triage|radar-builder|radar-service).ts`.
   - `verify-physics-and-guard.json` - runs `tsc --noEmit`, `npm test`, and `repo-guard.mjs` on `src/lib/*.ts` saves.
   - `repo-guards.json` - runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components}` saves.
 - **3 Custom Kiro Agents (`.kiro/agents/`):** `building-physicist.md`, `ghost-director.md`, and `housing-caseworker.md`, plus `.kiro/settings/mcp.json` pointing to the committed stdio MCP server `kirocrew-mcp/server.py`.

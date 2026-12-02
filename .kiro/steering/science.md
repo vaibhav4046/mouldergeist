@@ -57,3 +57,11 @@ Source: Alduchov & Eskridge (1996), *Improved Magnus Form Approximation of Satur
 
 - **Open-Meteo `soil_moisture_0_to_1cm`:** Volumetric water content in `m³/m³` (NOT a percentage of saturation). UK topsoils normally read `0.20–0.43 m³/m³` (`Moist soil`); `< 0.20` is `Dry soil`; `> 0.43` is `Waterlogged`; unavailable fetches return `null` (`Unavailable`), never `0`.
 - **Environment Agency Flood Monitoring API:** Covers **England only**. Wales postcodes display `"NRW Wales"` (Natural Resources Wales) and Scotland displays `"SEPA / Regional"`; failed live fetches display `"EA Offline"`, never `"0 Alerts"`.
+- **Open-Meteo Outdoor Air Quality (`air-quality-api.open-meteo.com`):** Live `pm2_5` (`µg/m³`), `pm10` (`µg/m³`), `nitrogen_dioxide` (`µg/m³`), and `european_aqi`. WHO Global Air Quality Guidelines (2021) 24-hour guideline values: `PM2.5 <= 15 µg/m³`, `NO2 <= 25 µg/m³`. Unavailable fetches return `available: false` and `null`, never `0`.
+
+## UK Deprivation Index Denominators (`src/lib/connectors/postcode-client.ts`) - VERIFIED
+
+- **England IMD (2019, ONS Postcode Directory via Postcodes.io):** `32,844` LSOAs (`1` = most deprived, decile `ceil(rank / 32844 * 10)` clamped to `1..10`).
+- **Wales WIMD (2019):** `1,909` LSOAs.
+- **Scotland SIMD (2020):** `6,976` Data Zones.
+- **Northern Ireland NIMDM (2017):** `890` Super Output Areas.

@@ -471,13 +471,15 @@ export function LandingPage() {
                   Plate II · The Living Stitch
                 </p>
                 <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#191321] sm:text-4xl">
-                  Eight live British subsystems bound into one street map
+                  Nine live British subsystems bound into one street map
                 </h2>
                 <p className="font-book mt-3 text-base leading-relaxed text-[#52475A]">
                   Instead of guesswork or static charts, MoulderGeist stitches
                   live public datasets together in real time as you walk any
-                  England &amp; Wales postcode, and refuses to invent data
-                  where public registers stop at the Scottish border.
+                  England &amp; Wales postcode, pairing EPC fabric and weather
+                  with ONS deprivation deciles, NHS health boards, and live
+                  outdoor air quality, and refuses to invent data where public
+                  registers stop at the Scottish border.
                 </p>
               </div>
 
@@ -496,11 +498,12 @@ export function LandingPage() {
                 <div className="border-t border-[#191321]/20 pt-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#191321]">
                     <Waves size={16} weight="duotone" className="text-[#5B3E9E]" />
-                    3,000+ River &amp; Flood Gauges
+                    Flood Gauges, Air Quality &amp; IMD
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#52475A]">
-                    Live Environment Agency flood alerts paired with Open-Meteo
-                    soil wetness and 72-hour dew-point forecasts.
+                    Live Environment Agency river alerts, Open-Meteo soil
+                    wetness and NO2/PM2.5 air quality, plus ONS deprivation
+                    deciles and NHS Integrated Care Boards.
                   </p>
                 </div>
 
@@ -594,12 +597,13 @@ export function LandingPage() {
               <div className="flex items-center gap-3">
                 <GraduationCap size={22} weight="duotone" className="text-[#5B3E9E]" />
                 <span className="font-display text-lg font-bold text-[#191321]">
-                  Councils &amp; Researchers
+                  Councils &amp; UK Government
                 </span>
               </div>
               <p className="text-sm text-[#52475A]">
-                Screen pre-1930 terraced streets alongside live river alerts,
-                72-hour condensation spikes, and transparent model assumptions.
+                Screen pre-1930 terraced streets by Awaab&apos;s Law risk, ONS
+                IMD decile, and NHS board, then export a council-ready priority
+                CSV with one click.
               </p>
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C85A17] transition group-hover:translate-x-1">
                 Open street atlas

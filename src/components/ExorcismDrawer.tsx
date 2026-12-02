@@ -1,20 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   AlertTriangle,
   CheckCircle2,
   Download,
+  ExternalLink,
+  FileSpreadsheet,
   Printer,
   Volume2,
   X,
   XCircle,
 } from "lucide-react";
-import { DropHalfBottom, HouseLine, ThermometerCold } from "@phosphor-icons/react";
+import { DropHalfBottom, HouseLine, ThermometerCold, Wind } from "@phosphor-icons/react";
 import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import { ExorcismWaveBanner, ThermalWallCrossSection } from "@/components/SpookyAssets";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
+import { buildCouncilTriageCsv, rankCouncilTriage } from "@/lib/council-triage";
+import { assessUkGrants } from "@/lib/uk-grants";
+import type { UkOpenContext } from "@/lib/uk-open-data";
 import { motionTokens } from "@/lib/motion-tokens";
 import { stopAllSpeech } from "@/lib/speech-sync";
 import type {
@@ -22,21 +27,26 @@ import type {
   HourlyWeatherPoint,
   IndoorAssumptions,
   PersonaRole,
+  PostcodeInfo,
   RadarProperty,
   WeatherSnapshot,
 } from "@/lib/types";
 
 interface ExorcismDrawerProps {
   selected: RadarProperty | null;
+  allProperties: RadarProperty[];
+  postcode: PostcodeInfo;
   weather: WeatherSnapshot;
+  ukContext: UkOpenContext | null;
   assumptions: IndoorAssumptions;
   role: PersonaRole;
   forcedTab?: DrawerTab;
   runPlanSignal?: number;
+  onSelectProperty?: (certificateNumber: string) => void;
   onClose: () => void;
 }
 
-export type DrawerTab = "physics" | "autoresearch" | "legal";
+export type DrawerTab = "physics" | "autoresearch" | "legal" | "triage";
 
 function plainVerdict(
   role: PersonaRole,
@@ -118,15 +128,20 @@ function TrajectorySparkline({ points }: { points: RadarProperty["vtt"]["hourlyT
 
 export function ExorcismDrawer({
   selected,
+  allProperties,
+  postcode,
   weather,
+  ukContext,
   assumptions,
   role,
   forcedTab,
   runPlanSignal = 0,
+  onSelectProperty,
   onClose,
 }: ExorcismDrawerProps) {
   const reduce = useReducedMotion();
-  const [tab, setTab] = useState<DrawerTab>("physics");
+  const [tab, setTab] = useState<DrawerTab>(role === "council" ? "triage" : "physics");
+  const [triageFilter, setTriageFilter] = useState<"all" | "immediate" | "belowC" | "assumed">("all");
   const [budgetCapGBP, setBudgetCapGBP] = useState(10000);
   const [researchLoading, setResearchLoading] = useState(false);
   const [researchResult, setResearchResult] = useState<AutoresearchResult | null>(null);
@@ -136,10 +151,29 @@ export function ExorcismDrawer({
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioNote, setAudioNote] = useState<string | null>(null);
+  const prevRoleRef = useRef<PersonaRole>(role);
 
   useEffect(() => {
     if (forcedTab) setTab(forcedTab);
   }, [forcedTab]);
+
+  useEffect(() => {
+    if (prevRoleRef.current !== role) {
+      prevRoleRef.current = role;
+      if (role === "council") {
+        setTab("triage");
+      } else if (tab === "triage") {
+        setTab("physics");
+      }
+    }
+  }, [role, tab]);
+
+  // Clear previous property's Fix-It ledger whenever the user switches homes
+  const activeCertNo = selected?.property.certificateNumber ?? null;
+  useEffect(() => {
+    setResearchResult(null);
+    setResearchError(null);
+  }, [activeCertNo]);
 
   useEffect(() => {
     if (runPlanSignal > 0 && selected) {
@@ -149,9 +183,40 @@ export function ExorcismDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runPlanSignal]);
 
+  const isEngland = postcode.country.trim().toLowerCase() === "england";
+
   const awaab = useMemo(() => {
-    return computeAwaabDeadlines(`${reportedDate}T09:00:00.000Z`);
-  }, [reportedDate]);
+    return computeAwaabDeadlines(
+      `${reportedDate}T09:00:00.000Z`,
+      undefined,
+      isEngland,
+      postcode.country,
+    );
+  }, [reportedDate, isEngland, postcode.country]);
+
+  const triageSummary = useMemo(() => {
+    return rankCouncilTriage(allProperties, postcode);
+  }, [allProperties, postcode]);
+
+  const filteredTriageRows = useMemo(() => {
+    return triageSummary.rows.filter((r) => {
+      if (triageFilter === "immediate") return r.tier === "Immediate";
+      if (triageFilter === "belowC") return !r.compliant2030;
+      if (triageFilter === "assumed") return r.assumedFieldsCount > 0;
+      return true;
+    });
+  }, [triageSummary.rows, triageFilter]);
+
+  const ukGrants = useMemo(() => {
+    if (!selected) return [];
+    return assessUkGrants({
+      country: postcode.country,
+      epcBand: selected.property.currentBand,
+      imdDecile: postcode.imdDecile,
+      role,
+      cleanEnergyPct: ukContext?.grid.cleanEnergyPct ?? null,
+    });
+  }, [selected, postcode.country, postcode.imdDecile, role, ukContext?.grid.cleanEnergyPct]);
 
   if (!selected) return null;
 
@@ -249,7 +314,63 @@ export function ExorcismDrawer({
     }
   }
 
+  function downloadCouncilCsv() {
+    const csv = buildCouncilTriageCsv(triageSummary.rows, postcode, weather, ukContext);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const slug = postcode.normalized.replace(/\s+/g, "-").toLowerCase();
+    a.download = `mouldergeist-council-triage-${slug}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function downloadEvidencePack() {
+    const statutoryLines = awaab.appliesInEngland
+      ? [
+          `## Awaab's Law Phase 2 Statutory Reference (England, Reported ${reportedDate})`,
+          `- Emergency (24h): ${awaab.emergency24hIso.slice(0, 16)}Z`,
+          `- Significant Investigation (10 working days): ${awaab.investigation10wdIso.slice(0, 10)}`,
+          `- Written Summary (+3 working days): ${awaab.writtenSummary3wdIso.slice(0, 10)}`,
+          `- Safety Work (+5 working days): ${awaab.safetyWork5wdIso.slice(0, 10)}`,
+          `- Preventative Backstop (12 weeks): ${awaab.preventativeBackstop12wIso.slice(0, 10)}`,
+        ]
+      : [
+          `## Statutory Repairing Context (${postcode.country})`,
+          `- ${awaab.statutoryStatusNote}`,
+        ];
+
+    const civicLines = [
+      `## ONS Civic, Deprivation & Public Health Context`,
+      `- **Local Authority:** ${postcode.adminDistrict}${postcode.adminDistrictCode ? ` (${postcode.adminDistrictCode})` : ""}`,
+      ...(postcode.adminWard ? [`- **Ward:** ${postcode.adminWard}`] : []),
+      ...(postcode.lsoa ? [`- **LSOA:** ${postcode.lsoa}${postcode.lsoaCode ? ` (${postcode.lsoaCode})` : ""}`] : []),
+      ...(postcode.parliamentaryConstituency
+        ? [`- **Parliamentary Constituency:** ${postcode.parliamentaryConstituency}`]
+        : []),
+      ...(postcode.imdDecile
+        ? [
+            `- **Deprivation Index (${postcode.imdScaleName ?? "IMD"}):** Decile ${postcode.imdDecile}/10 (Rank ${postcode.imdRank?.toLocaleString("en-GB")} / ${postcode.imdScaleTotal?.toLocaleString("en-GB")})`,
+          ]
+        : []),
+      ...(postcode.nhsHealthBoard ? [`- **NHS Health Board / ICB:** ${postcode.nhsHealthBoard}`] : []),
+      ...(ukContext?.airQuality.available
+        ? [
+            `- **Outdoor Air Quality (Open-Meteo):** ${ukContext.airQuality.band} (NO2 ${ukContext.airQuality.no2UgM3 ?? "n/a"} ug/m3, PM2.5 ${ukContext.airQuality.pm25UgM3 ?? "n/a"} ug/m3) - ${ukContext.airQuality.windowAdvice}`,
+          ]
+        : []),
+    ];
+
+    const grantLines =
+      ukGrants.length > 0
+        ? [
+            ``,
+            `## Indicative UK Government Retrofit Schemes (subject to official checks)`,
+            ...ukGrants.map((g) => `- **${g.name}**: ${g.fundingSummary} (${g.officialUrl})`),
+          ]
+        : [];
+
     const md = [
       `# MoulderGeist Evidence Pack: ${property.label} (${property.postcode})`,
       ``,
@@ -264,16 +385,14 @@ export function ExorcismDrawer({
       `- **Corner Surface Temp (ISO 13788):** ${vtt.surfaceTempC.toFixed(1)}°C · Surface RH: ${vtt.surfaceRhPct.toFixed(0)}%`,
       `- **Assumed Fabric Fields:** ${property.audit.assumedFields.join(", ") || "None flagged"}`,
       ``,
-      `## Awaab's Law Phase 2 Statutory Reference (Reported ${reportedDate})`,
-      `- Emergency (24h): ${awaab.emergency24hIso.slice(0, 16)}Z`,
-      `- Significant Investigation (10 working days): ${awaab.investigation10wdIso.slice(0, 10)}`,
-      `- Written Summary (+3 working days): ${awaab.writtenSummary3wdIso.slice(0, 10)}`,
-      `- Safety Work (+5 working days): ${awaab.safetyWork5wdIso.slice(0, 10)}`,
-      `- Preventative Backstop (12 weeks): ${awaab.preventativeBackstop12wIso.slice(0, 10)}`,
+      ...civicLines,
+      ``,
+      ...statutoryLines,
       ``,
       `## 2030 EPC-C MEES Readiness`,
       `- 2030 EPC-C readiness (indicative single-metric check; the confirmed regime is dual-metric under the Home Energy Model and still awaits legislation): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
       `- Cap: £${mees.effectiveCapGBP.toLocaleString("en-GB")} (proposed Energy Independence Bill max penalty £30,000)`,
+      ...grantLines,
     ].join("\n");
 
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
@@ -398,8 +517,26 @@ export function ExorcismDrawer({
           </div>
         </div>
 
-        {/* Plain-English Navigation Tabs */}
-        <div className="no-print sticky top-0 z-10 grid grid-cols-3 border-b border-[#F2E9D8]/18 bg-[#140F1F]/95 p-1 text-xs backdrop-blur">
+        {/* Plain-English Navigation Tabs (4th Street Triage tab unlocked in Council mode) */}
+        <div
+          className={`no-print sticky top-0 z-10 grid border-b border-[#F2E9D8]/18 bg-[#140F1F]/95 p-1 text-xs backdrop-blur ${
+            role === "council" ? "grid-cols-4" : "grid-cols-3"
+          }`}
+        >
+          {role === "council" && (
+            <button
+              type="button"
+              onClick={() => setTab("triage")}
+              data-testid="tab-triage"
+              className={`rounded-md py-1.5 font-bold transition ${
+                tab === "triage"
+                  ? "border border-[#E87A2E]/70 bg-[#D9641A]/24 text-[#FFB37A]"
+                  : "text-[#C9BEA8] hover:text-[#F2E9D8]"
+              }`}
+            >
+              Triage ({triageSummary.totalHomes})
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTab("physics")}
@@ -441,6 +578,197 @@ export function ExorcismDrawer({
         {/* Body */}
         <div className="p-4 pb-6 text-xs">
           <AnimatePresence mode="wait">
+            {tab === "triage" && (
+              <motion.div
+                key="triage"
+                data-testid="council-triage-panel"
+                initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 1 } : { opacity: 0, y: -4 }}
+                transition={{ duration: motionTokens.duration.fast }}
+                className="space-y-3"
+              >
+                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-display text-xs font-bold text-[#FFB37A]">
+                        Council &amp; MHCLG Street Priority Triage
+                      </div>
+                      <p className="font-mono-num mt-0.5 text-[10.5px] text-[#C9BEA8]">
+                        {postcode.adminDistrict}
+                        {postcode.adminDistrictCode ? ` (${postcode.adminDistrictCode})` : ""}
+                        {postcode.adminWard ? ` · ${postcode.adminWard}` : ""}
+                        {postcode.lsoaCode ? ` · ${postcode.lsoaCode}` : ""}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={downloadCouncilCsv}
+                      data-testid="export-council-csv"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#D9641A] px-2.5 py-1.5 text-[11px] font-bold text-[#120D1A] transition hover:bg-[#E87A2E]"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5" />
+                      Export CSV
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center">
+                    <div className="rounded-lg border border-[#B83B56]/45 bg-[#120D1A] p-1.5">
+                      <div className="font-mono-num text-sm font-bold text-[#F08CA2]">
+                        {triageSummary.immediateCount}
+                      </div>
+                      <div className="text-[9.5px] text-[#C9BEA8]">Immediate</div>
+                    </div>
+                    <div className="rounded-lg border border-[#D9641A]/45 bg-[#120D1A] p-1.5">
+                      <div className="font-mono-num text-sm font-bold text-[#FFB37A]">
+                        {triageSummary.priorityCount}
+                      </div>
+                      <div className="text-[9.5px] text-[#C9BEA8]">Priority</div>
+                    </div>
+                    <div className="rounded-lg border border-[#6D4EC2]/45 bg-[#120D1A] p-1.5">
+                      <div className="font-mono-num text-sm font-bold text-[#BFB0E8]">
+                        {triageSummary.below2030Count}
+                      </div>
+                      <div className="text-[9.5px] text-[#C9BEA8]">Below C</div>
+                    </div>
+                    <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A] p-1.5">
+                      <div className="font-mono-num text-sm font-bold text-[#F2E9D8]">
+                        {triageSummary.assumedFabricCount}
+                      </div>
+                      <div className="text-[9.5px] text-[#C9BEA8]">Assumed</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 space-y-1 border-t border-[#F2E9D8]/12 pt-2 text-[10.5px] text-[#DDD3C0]">
+                    {postcode.parliamentaryConstituency && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#C9BEA8]">Constituency</span>
+                        <span className="font-semibold text-[#F2E9D8]">
+                          {postcode.parliamentaryConstituency}
+                        </span>
+                      </div>
+                    )}
+                    {postcode.imdDecile && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#C9BEA8]">{postcode.imdScaleName ?? "IMD"}</span>
+                        <span
+                          className={`font-mono-num font-bold ${
+                            postcode.imdDecile <= 2 ? "text-[#F08CA2]" : "text-[#BFB0E8]"
+                          }`}
+                        >
+                          Decile {postcode.imdDecile}/10 (Rank{" "}
+                          {postcode.imdRank?.toLocaleString("en-GB")})
+                        </span>
+                      </div>
+                    )}
+                    {postcode.nhsHealthBoard && (
+                      <div className="flex justify-between gap-2">
+                        <span className="text-[#C9BEA8]">NHS Board</span>
+                        <span className="truncate text-right font-semibold text-[#94C79E]">
+                          {postcode.nhsHealthBoard}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Filter Pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      ["all", `All (${triageSummary.totalHomes})`],
+                      ["immediate", `Immediate (${triageSummary.immediateCount})`],
+                      ["belowC", `Below 2030 C (${triageSummary.below2030Count})`],
+                      ["assumed", `Assumed (${triageSummary.assumedFabricCount})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setTriageFilter(key)}
+                      className={`rounded-md border px-2 py-1 text-[10.5px] font-bold transition ${
+                        triageFilter === key
+                          ? "border-[#E87A2E]/75 bg-[#D9641A]/24 text-[#F2E9D8]"
+                          : "border-[#F2E9D8]/18 bg-[#120D1A]/80 text-[#C9BEA8] hover:text-[#F2E9D8]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Ranked Clickable Homes List */}
+                <div className="space-y-1.5">
+                  {filteredTriageRows.map((row) => {
+                    const isCurrent = row.certificateNumber === selected.property.certificateNumber;
+                    return (
+                      <button
+                        key={row.certificateNumber}
+                        type="button"
+                        data-testid="triage-row"
+                        onClick={() => {
+                          onSelectProperty?.(row.certificateNumber);
+                        }}
+                        className={`w-full rounded-xl border p-2.5 text-left transition ${
+                          isCurrent
+                            ? "border-[#E87A2E]/80 bg-[#D9641A]/16"
+                            : "border-[#F2E9D8]/16 bg-[#120D1A]/80 hover:border-[#6D4EC2]/70"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-bold text-[#F2E9D8]">
+                            #{row.rank} {row.label}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                              row.tier === "Immediate"
+                                ? "border-[#B83B56]/65 bg-[#B83B56]/20 text-[#F08CA2]"
+                                : row.tier === "Priority"
+                                  ? "border-[#D9641A]/65 bg-[#D9641A]/20 text-[#FFB37A]"
+                                  : "border-[#4A7C59]/60 bg-[#4A7C59]/18 text-[#94C79E]"
+                            }`}
+                          >
+                            {row.tier}
+                          </span>
+                        </div>
+                        <div className="font-mono-num mt-1 flex flex-wrap items-center gap-2 text-[10px] text-[#C9BEA8]">
+                          <span>Risk {row.hauntScore}/100</span>
+                          <span>VTT {row.vttIndex.toFixed(2)}</span>
+                          <span>EPC {row.epcBand} ({row.epcScore})</span>
+                          <span>Corner {row.surfaceTempC}°C</span>
+                        </div>
+                        {row.reasons.length > 0 && (
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {row.reasons.map((reason) => (
+                              <span
+                                key={reason}
+                                className="rounded bg-[#1B1328] px-1.5 py-0.5 text-[9.5px] text-[#DDD3C0]"
+                              >
+                                {reason}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {filteredTriageRows.length === 0 && (
+                    <div className="rounded-xl border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-3 text-center text-[11px] text-[#C9BEA8]">
+                      No scanned homes match this filter.
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-3 text-[11px] leading-relaxed text-[#C9BEA8]">
+                  <strong className="text-[#F2E9D8]">This is a model, not an inspection.</strong>{" "}
+                  Mouldergeist estimates mould risk from public weather and building data and the
+                  assumptions shown. It cannot see inside a home. It is information, not legal or
+                  professional advice. For help, contact Shelter, Citizens Advice or your council&apos;s
+                  environmental health team.
+                </div>
+              </motion.div>
+            )}
+
             {tab === "physics" && (
               <motion.div
                 key="physics"
@@ -510,6 +838,34 @@ export function ExorcismDrawer({
                   indoorDewPointC={vtt.indoorDewPointC}
                   surfaceRhPct={vtt.surfaceRhPct}
                 />
+
+                {/* Outdoor Air Quality & ONS Public-Health Context */}
+                {ukContext?.airQuality.available && (
+                  <div className="rounded-xl border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[#F2E9D8]">
+                        <Wind size={14} weight="duotone" className="text-[#E87A2E]" />
+                        Outdoor Air &amp; Window Check
+                      </span>
+                      <span className="font-mono-num text-[10.5px] font-bold text-[#FFB37A]">
+                        {ukContext.airQuality.band} · NO2 {ukContext.airQuality.no2UgM3 ?? "n/a"} · PM2.5{" "}
+                        {ukContext.airQuality.pm25UgM3 ?? "n/a"}
+                      </span>
+                    </div>
+                    <p className="font-book mt-1.5 text-[11px] leading-relaxed text-[#DDD3C0]">
+                      {ukContext.airQuality.windowAdvice}
+                    </p>
+                    {(postcode.imdDecile || postcode.nhsHealthBoard) && (
+                      <p className="font-mono-num mt-1.5 border-t border-[#F2E9D8]/12 pt-1.5 text-[10px] text-[#C9BEA8]">
+                        {postcode.adminWard ? `${postcode.adminWard} · ` : ""}
+                        {postcode.imdDecile
+                          ? `${postcode.imdScaleName ?? "IMD"} Decile ${postcode.imdDecile}/10`
+                          : ""}
+                        {postcode.nhsHealthBoard ? ` · ${postcode.nhsHealthBoard}` : ""}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Technical details neatly collapsible so normal people stay uncluttered */}
                 <details className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-3">
@@ -703,38 +1059,109 @@ export function ExorcismDrawer({
                 transition={{ duration: motionTokens.duration.fast }}
                 className="space-y-3"
               >
-                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
-                  <div className="font-display text-xs font-bold text-[#FFB37A]">
-                    Awaab&apos;s Law Repair Deadlines (England)
-                  </div>
-                  <label className="mt-2 block">
-                    <span className="text-[11px] text-[#C9BEA8]">When was damp reported?</span>
-                    <input
-                      type="date"
-                      value={reportedDate}
-                      onChange={(e) => setReportedDate(e.target.value)}
-                      className="font-mono-num mt-1 w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A] px-2.5 py-1.5 text-xs text-[#F2E9D8]"
-                    />
-                  </label>
-
-                  <div className="mt-2.5 space-y-1.5 text-[11px]">
-                    {[
-                      ["Emergency check & make-safe (24h)", awaab.emergency24hIso.slice(0, 16) + "Z"],
-                      ["Full hazard inspection (10 work days)", awaab.investigation10wdIso.slice(0, 10)],
-                      ["Written summary sent (+3 work days)", awaab.writtenSummary3wdIso.slice(0, 10)],
-                      ["Safety repairs done (+5 work days)", awaab.safetyWork5wdIso.slice(0, 10)],
-                      ["Root fix started (max 12 weeks)", awaab.preventativeBackstop12wIso.slice(0, 10)],
-                    ].map(([label, dt]) => (
-                      <div
-                        key={label}
-                        className="flex items-center justify-between gap-2 rounded border border-[#F2E9D8]/14 bg-[#120D1A] px-2.5 py-1.5"
-                      >
-                        <span className="text-[#C9BEA8]">{label}</span>
-                        <span className="font-mono-num shrink-0 font-bold text-[#FFB37A]">{dt}</span>
+                <div
+                  data-testid="statutory-rights-card"
+                  className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3"
+                >
+                  {awaab.appliesInEngland ? (
+                    <>
+                      <div className="font-display text-xs font-bold text-[#FFB37A]">
+                        Awaab&apos;s Law Repair Deadlines (England)
                       </div>
-                    ))}
-                  </div>
+                      <label className="mt-2 block">
+                        <span className="text-[11px] text-[#C9BEA8]">When was damp reported?</span>
+                        <input
+                          type="date"
+                          value={reportedDate}
+                          onChange={(e) => setReportedDate(e.target.value)}
+                          className="font-mono-num mt-1 w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A] px-2.5 py-1.5 text-xs text-[#F2E9D8]"
+                        />
+                      </label>
+
+                      <div className="mt-2.5 space-y-1.5 text-[11px]">
+                        {[
+                          ["Emergency check & make-safe (24h)", awaab.emergency24hIso.slice(0, 16) + "Z"],
+                          ["Full hazard inspection (10 work days)", awaab.investigation10wdIso.slice(0, 10)],
+                          ["Written summary sent (+3 work days)", awaab.writtenSummary3wdIso.slice(0, 10)],
+                          ["Safety repairs done (+5 work days)", awaab.safetyWork5wdIso.slice(0, 10)],
+                          ["Root fix started (max 12 weeks)", awaab.preventativeBackstop12wIso.slice(0, 10)],
+                        ].map(([label, dt]) => (
+                          <div
+                            key={label}
+                            className="flex items-center justify-between gap-2 rounded border border-[#F2E9D8]/14 bg-[#120D1A] px-2.5 py-1.5"
+                          >
+                            <span className="text-[#C9BEA8]">{label}</span>
+                            <span className="font-mono-num shrink-0 font-bold text-[#FFB37A]">{dt}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="font-display text-xs font-bold text-[#BFB0E8]">
+                        {postcode.country === "Wales"
+                          ? "Renting Homes (Wales) Act 2016"
+                          : postcode.country === "Scotland"
+                            ? "Scottish Repairing Standard"
+                            : `Statutory Housing Context (${postcode.country})`}
+                      </div>
+                      <p className="font-book mt-1.5 text-[11px] leading-relaxed text-[#E5DAC7]">
+                        {awaab.statutoryStatusNote}
+                      </p>
+                    </>
+                  )}
                 </div>
+
+                {/* Indicative UK Government Retrofit Grant Matches */}
+                {ukGrants.length > 0 && (
+                  <div
+                    data-testid="uk-grants-card"
+                    className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-[#94C79E]">
+                        UK Public Grant Signposting (Indicative)
+                      </span>
+                      <span className="font-mono-num text-[10px] text-[#C9BEA8]">
+                        {postcode.country}
+                      </span>
+                    </div>
+                    <div className="mt-2 space-y-2">
+                      {ukGrants.map((grant) => (
+                        <div
+                          key={grant.id}
+                          className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A] p-2"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="font-bold text-[#F2E9D8]">{grant.name}</span>
+                            <span
+                              className={`shrink-0 rounded border px-1.5 py-0.5 text-[9.5px] font-bold ${
+                                grant.fitLevel === "strong"
+                                  ? "border-[#4A7C59]/65 bg-[#4A7C59]/20 text-[#94C79E]"
+                                  : "border-[#6D4EC2]/55 bg-[#6D4EC2]/18 text-[#BFB0E8]"
+                              }`}
+                            >
+                              {grant.fitLevel === "strong" ? "Strong Match" : "Check Fit"}
+                            </span>
+                          </div>
+                          <p className="font-mono-num mt-0.5 text-[10px] text-[#FFB37A]">
+                            {grant.fundingSummary}
+                          </p>
+                          <p className="mt-0.5 text-[10.5px] text-[#C9BEA8]">{grant.whyRelevant}</p>
+                          <a
+                            href={grant.officialUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#BFB0E8] hover:text-[#F2E9D8]"
+                          >
+                            Official scheme guidance
+                            <ExternalLink className="h-2.5 w-2.5" />
+                          </a>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
                   <div className="flex items-center justify-between">

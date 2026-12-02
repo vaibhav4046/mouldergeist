@@ -18,3 +18,9 @@ Thumbs.db
 *.log
 
 video/renders/
+CLAUDE.md
+tsconfig.tsbuildinfo
+
+
+.vercel
+.env*

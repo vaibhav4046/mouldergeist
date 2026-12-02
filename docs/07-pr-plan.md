@@ -14,17 +14,18 @@ One pull request per row. MUST rows first, in order. Times are rough guesses for
 
 | PR | Title | Spec task | Done when | Est. |
 |----|-------|-----------|-----------|------|
-| 1 | Scaffold Next.js, Tailwind, Vitest, fast-check, Playwright, CI | — | `npm test` and `npm run build` pass in CI | 30 m |
+| 1 | Scaffold Next.js, Tailwind, Vitest, fast-check, Playwright, CI, Docker, Kubernetes | — | `npm test` and `npm run build` pass in CI; `Dockerfile` + `k8s/` manifests ready | 30 m |
 | 2 | Kiro steering, hooks and agents wired; spec workflow run in Kiro | all | Hooks fire on save; Kiro-refined specs committed with the diff | 45 m (owner + Kiro) |
 | 3 | Engine: psychrometrics (`psychro.ts`) | mould-engine 1 | Unit + property tests pass | 30 m |
 | 4 | Engine: VTT mould index (`vtt.ts`) with reference parity | mould-engine 2 | Parity within 1e-9 on fixtures; PBT invariants pass | 60 m |
 | 5 | Engine: indoor estimate and attribution | mould-engine 3–4 | Property tests pass; worker wrapper in place | 45 m |
+| 5b | Groq Qwen + Karpathy `autoresearch` live evidence & remediation ratchet loop (`/api/autoresearch`) | mould-engine / haunted-map | Propose → VTT evaluate → keep/discard loop verified; server-side `GROQ_API_KEY` | 45 m |
 | 6 | Weather route with cache + demo fixtures | haunted-map 1 | Ten winters for Liverpool load in under 2 s warm | 30 m |
 | 7 | Map with LA damp layer, legend, postcode search | haunted-map 2–3 | Keyboard pan/zoom, source lines shown | 60 m |
 | 8 | Home panel: Dewey (SVG, 5 states), cause bar, banner | haunted-map 4 | States match index bands; text equivalents read by a screen reader | 60 m |
 | 9 | What-if sliders | haunted-map 5 | Re-run under 200 ms, Dewey updates | 30 m |
 | 10 | Evidence pack (print page) | exorcism-pack 1–3 | A4 PDF prints cleanly with assumptions and sources | 45 m |
-| 11 | Deploy to Vercel, env vars, smoke test | — | Public URL passes the e2e smoke test | 20 m |
+| 11 | Final Vercel deploy (once product is 100% complete & verified), env vars, smoke test | — | Public URL passes the e2e smoke test | 20 m |
 | 12 | Security pass | — | `docs/08-security.md` checklist all ticked or explained | 30 m |
 
 Phase 1 is roughly seven to eight hours of focused work. It will not fit in six with zero attention.

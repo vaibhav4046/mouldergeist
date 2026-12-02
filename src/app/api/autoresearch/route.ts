@@ -1,0 +1,84 @@
+﻿import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { runAutoresearchRatchet } from "@/lib/autoresearch";
+import type { HourlyWeatherPoint } from "@/lib/types";
+
+// ---------------------------------------------------------------------------
+// Request schema
+// ---------------------------------------------------------------------------
+
+const HourlyWeatherPointSchema = z.object({
+  time: z.string(),
+  tempC: z.number(),
+  rhPct: z.number(),
+  dewPointC: z.number(),
+  precipitationMm: z.number(),
+}) satisfies z.ZodType<HourlyWeatherPoint>;
+
+const BodySchema = z.object({
+  wallDescription: z.string().min(1).max(200),
+  currentWallUValue: z.number().min(0.1).max(5).optional(),
+  epcScore: z.number().min(1).max(100),
+  epcBand: z.string().min(1).max(1),
+  indoorTempC: z.number().min(10).max(26),
+  indoorRhPct: z.number().min(20).max(100),
+  outdoorTempC: z.number().min(-20).max(45),
+  outdoorRhPct: z.number().min(10).max(100),
+  hourlyForecast: z.array(HourlyWeatherPointSchema).max(72).optional(),
+  budgetCapGBP: z.number().min(0).max(100000).optional(),
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/autoresearch
+// ---------------------------------------------------------------------------
+
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  }
+
+  const parsed = BodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid request parameters.", issues: parsed.error.issues },
+      { status: 400 },
+    );
+  }
+
+  const {
+    wallDescription,
+    currentWallUValue,
+    epcScore,
+    epcBand,
+    indoorTempC,
+    indoorRhPct,
+    outdoorTempC,
+    outdoorRhPct,
+    hourlyForecast,
+    budgetCapGBP,
+  } = parsed.data;
+
+  try {
+    const result = await runAutoresearchRatchet({
+      wallDescription,
+      currentWallUValue,
+      epcScore,
+      epcBand,
+      indoor: { indoorTempC, indoorRhPct },
+      outdoorTempC,
+      outdoorRhPct,
+      hourlyForecast: hourlyForecast ?? [],
+      budgetCapGBP,
+    });
+
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Autoresearch ratchet failed.";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

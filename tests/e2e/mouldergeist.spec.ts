@@ -43,6 +43,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
   test("desktop 1440x900: 3D street world, voice dock, cold-snap slider, fix-it plan, and Scotland boundary", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
@@ -52,6 +53,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(page.getByTestId("three-haunted-city")).toBeVisible();
     await expect(page.getByTestId("kpi-strip")).toBeVisible();
     await expect(page.getByTestId("voice-concierge-dock")).toBeVisible();
+    await expect(page.getByTestId("voice-duplex-btn")).toBeVisible();
 
     // Wait for L15 3JA live homes to load
     const firstPin = page.getByTestId("property-pin-btn").first();
@@ -88,6 +90,17 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       .catch(() => null);
     await page.getByTestId("roam-move-north").click();
     await nearbyPromise;
+
+    // Multi-turn voice dock conversation test (real backend action + transcript log)
+    await page.getByTestId("voice-concierge-dock").getByText("Ask Dewey").click();
+    const voiceInput = page.getByTestId("voice-text-input");
+    await expect(voiceInput).toBeVisible();
+    await voiceInput.fill("Drop temp to 16 degrees");
+    await voiceInput.press("Enter");
+    const transcript = page.getByTestId("voice-transcript");
+    await expect(transcript).toBeVisible({ timeout: 15_000 });
+    await expect(transcript).toContainText("You:");
+    await expect(transcript).toContainText("Dewey:");
 
     // Lower Home Warmth slider to 14°C -> Haunt Score stays >= baseline
     const scoreEl = page.getByTestId("drawer-haunt-score");

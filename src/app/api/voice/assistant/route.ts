@@ -9,12 +9,19 @@ import {
   buildActionReply,
 } from "@/lib/voice-intent";
 
+const HistoryTurnSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string().min(1).max(400),
+});
+
 const RequestSchema = z.object({
   message: z.string().min(1).max(500),
   role: z.enum(["tenant", "landlord", "council"]),
   currentPostcode: z.string(),
   indoorTempC: z.number(),
   indoorRhPct: z.number(),
+  history: z.array(HistoryTurnSchema).max(12).optional(),
+  interrupted: z.boolean().optional(),
   selectedProperty: z
     .object({
       label: z.string(),
@@ -30,8 +37,15 @@ const GroqResponseSchema = z.object({
   action: z.union([VoiceActionSchema, z.null()]),
 });
 
-const GROQ_SYSTEM_PROMPT =
-  "You are Dewey, a warm plain-English UK housing assistant for MoulderGeist. Reply in max 2 short friendly sentences with zero jargon, framing estimates as transparent hygrothermal models rather than physical site inspections, medical claims, legal certainty, or resident blame. Respond ONLY as JSON: { \"reply\": string, \"action\": VoiceAction | null }. VoiceAction types: scan_postcode, set_temp, set_rh, set_role, open_tab, run_fix_plan, switch_view, roam_next_street, start_tutorial.";
+const GROQ_SYSTEM_PROMPT = [
+  "You are Dewey, a warm, empathetic British friend helping people explore UK homes and damp risk in 3D on MoulderGeist.",
+  "Speak naturally like a real human on a voice call: use natural contractions (it's, we're, let's, don't), short flowing spoken phrasing, and 1 to 2 crisp sentences (under 35 words total).",
+  "Never use markdown, bullet lists, asterisks, emojis, code ticks, or URLs because your reply is spoken aloud directly.",
+  "Never blame residents for condensation or damp; frame numbers gently as building-physics estimates rather than physical inspections or legal certainty.",
+  "If the user interrupted you mid-sentence (interrupted=true), acknowledge smoothly ('Got it—', 'Sure thing—', 'Right, switching over—') and answer their new point straight away.",
+  "Respond ONLY as valid JSON: {\"reply\": string, \"action\": VoiceAction | null}.",
+  "Allowed VoiceAction types: scan_postcode, set_temp, set_rh, set_role, open_tab, run_fix_plan, switch_view, roam_next_street, start_tutorial (set action null if no UI change is needed).",
+].join(" ");
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -46,8 +60,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 422 });
   }
 
-  const { message, role, currentPostcode, indoorTempC, indoorRhPct, selectedProperty } =
-    parsed.data;
+  const {
+    message,
+    role,
+    currentPostcode,
+    indoorTempC,
+    indoorRhPct,
+    history,
+    interrupted,
+    selectedProperty,
+  } = parsed.data;
+
   const fallbackAction = parseDeterministicIntent(message);
   const apiKey = process.env.GROQ_API_KEY?.trim();
 
@@ -56,11 +79,18 @@ export async function POST(request: Request) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
 
-      const contextSummary = `User context: role=${role}, postcode=${currentPostcode}, indoor=${indoorTempC}C/${indoorRhPct}%RH${
+      const contextSummary = `Live screen context: viewer=${role}, postcode=${currentPostcode}, indoorWarmth=${indoorTempC}C, indoorMoisture=${indoorRhPct}%RH${
+        interrupted ? ", userJustInterruptedYou=true" : ""
+      }${
         selectedProperty
-          ? `, selectedHome=${selectedProperty.label} (EPC ${selectedProperty.epcBand}, Haunt ${selectedProperty.hauntScore}/100, walls=${selectedProperty.walls})`
+          ? `, focusedHome=${selectedProperty.label} (EPC ${selectedProperty.epcBand}, HauntScore=${selectedProperty.hauntScore}/100, walls=${selectedProperty.walls})`
           : ""
       }`;
+
+      const priorMessages = (history ?? []).slice(-8).map((turn) => ({
+        role: turn.role,
+        content: turn.content,
+      }));
 
       const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -71,10 +101,15 @@ export async function POST(request: Request) {
         },
         body: JSON.stringify({
           model: process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b",
+          reasoning_effort: "none",
+          temperature: 0.65,
+          max_tokens: 180,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: GROQ_SYSTEM_PROMPT },
-            { role: "user", content: `${contextSummary}\nUser said: ${message}` },
+            { role: "system", content: contextSummary },
+            ...priorMessages,
+            { role: "user", content: message },
           ],
         }),
       });
@@ -101,8 +136,9 @@ export async function POST(request: Request) {
     }
   }
 
+  const baseReply = buildActionReply(fallbackAction);
   return NextResponse.json({
-    reply: buildActionReply(fallbackAction),
+    reply: interrupted ? `Got it — ${baseReply.charAt(0).toLowerCase()}${baseReply.slice(1)}` : baseReply,
     action: fallbackAction,
     reasoner: "fallback",
   });

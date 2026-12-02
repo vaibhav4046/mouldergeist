@@ -179,3 +179,95 @@ describe("parseDeterministicIntent", () => {
     expect(await parse("hello there")).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------------------
+// DuplexTurnTracker (VAD + barge-in + natural end-of-turn) & multi-turn route
+// ---------------------------------------------------------------------------
+describe("DuplexTurnTracker & conversational route", () => {
+  it("adapts noise floor gently during non-speech ambient frames", async () => {
+    const { DuplexTurnTracker } = await import("../duplex-voice");
+    const tracker = new DuplexTurnTracker();
+    const initialFloor = tracker.getNoiseFloor();
+
+    for (let i = 0; i < 10; i++) {
+      tracker.step({ rms: 0.035, dtMs: 30, agentSpeaking: false });
+    }
+    expect(tracker.getNoiseFloor()).toBeGreaterThan(initialFloor);
+    expect(tracker.getThreshold()).toBeGreaterThanOrEqual(0.055);
+  });
+
+  it("ignores brief <160ms transients while Dewey speaks (no false barge-in)", async () => {
+    const { DuplexTurnTracker } = await import("../duplex-voice");
+    const tracker = new DuplexTurnTracker();
+
+    const r1 = tracker.step({ rms: 0.14, dtMs: 40, agentSpeaking: true });
+    const r2 = tracker.step({ rms: 0.14, dtMs: 40, agentSpeaking: true });
+    const r3 = tracker.step({ rms: 0.01, dtMs: 40, agentSpeaking: true });
+
+    expect(r1.shouldBargeIn).toBe(false);
+    expect(r2.shouldBargeIn).toBe(false);
+    expect(r3.shouldBargeIn).toBe(false);
+  });
+
+  it("fires instant barge-in after >=160ms sustained human speech", async () => {
+    const { DuplexTurnTracker } = await import("../duplex-voice");
+    const tracker = new DuplexTurnTracker();
+
+    let triggered = false;
+    for (let i = 0; i < 5; i++) {
+      const res = tracker.step({ rms: 0.14, dtMs: 40, agentSpeaking: true });
+      if (res.shouldBargeIn) triggered = true;
+    }
+    expect(triggered).toBe(true);
+  });
+
+  it("commits natural user turn after >=220ms speech followed by 750ms silence", async () => {
+    const { DuplexTurnTracker } = await import("../duplex-voice");
+    const tracker = new DuplexTurnTracker();
+
+    for (let i = 0; i < 8; i++) {
+      const s = tracker.step({ rms: 0.12, dtMs: 40, agentSpeaking: false });
+      expect(s.shouldCommitTurn).toBe(false);
+    }
+
+    let committed = false;
+    for (let i = 0; i < 20; i++) {
+      const q = tracker.step({ rms: 0.01, dtMs: 40, agentSpeaking: false });
+      if (q.shouldCommitTurn) committed = true;
+    }
+    expect(committed).toBe(true);
+  });
+
+  it("/api/voice/assistant accepts multi-turn history and interrupted flag cleanly", async () => {
+    vi.stubEnv("GROQ_API_KEY", "");
+    const { POST } = await import("../../app/api/voice/assistant/route");
+    const req = new Request("http://localhost/api/voice/assistant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "Drop temp to 14 degrees",
+        role: "tenant",
+        currentPostcode: "L15 3JA",
+        indoorTempC: 19,
+        indoorRhPct: 62,
+        interrupted: true,
+        history: [
+          { role: "user", content: "Hey Dewey" },
+          { role: "assistant", content: "Hi! Want me to scan L15 3JA?" },
+        ],
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      reply: string;
+      action: { type: string; tempC?: number };
+      reasoner: string;
+    };
+    expect(json.reasoner).toBe("fallback");
+    expect(json.action).toEqual({ type: "set_temp", tempC: 14 });
+    expect(json.reply.toLowerCase()).toContain("got it");
+    vi.unstubAllEnvs();
+  });
+});

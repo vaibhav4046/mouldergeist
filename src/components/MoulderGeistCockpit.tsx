@@ -399,6 +399,7 @@ export function MoulderGeistCockpit({
         <div className="relative flex flex-1 flex-col sm:block">
           <RadarMap
             postcode={fallbackPostcode}
+            weather={fallbackWeather}
             properties={liveProperties}
             selectedCert={selectedCert}
             discoveredPostcodesCount={discoveredPostcodesCount}
@@ -422,7 +423,7 @@ export function MoulderGeistCockpit({
           )}
 
           {/* Home Heating Simulator, Flood Gauges & Outdoor Weather */}
-          <div className="z-10 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
+          <div className="z-20 p-3 sm:absolute sm:right-auto sm:bottom-3 sm:left-3 sm:p-0">
             <HygrothermalHud
               weather={fallbackWeather}
               assumptions={assumptions}

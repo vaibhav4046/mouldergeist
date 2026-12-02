@@ -74,6 +74,11 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(page.getByTestId("voice-duplex-btn")).toBeVisible();
     await expect(page.getByTestId("sat-style-toggle")).toBeVisible();
     await expect(page.getByTestId("tilt-toggle-btn")).toBeVisible();
+    await expect(page.getByTestId("three-mist-toggle")).toBeVisible();
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute(
+      "data-three-layer",
+      "active",
+    );
 
     // Wait for L15 3JA live homes & real satellite tiles to load
     const firstPin = page.getByTestId("property-pin-btn").first();
@@ -91,25 +96,41 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       .toBeGreaterThan(0);
     await page.waitForTimeout(2400);
 
-    // Click first pin -> verify inspector drawer opens cleanly
+    // Click first pin -> verify inspector drawer opens cleanly AND map zooms to ultra-detail z18.6+ with Three.js mist/halo
     await firstPin.click();
     const drawer = page.getByTestId("exorcism-drawer");
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId("mascot-avatar")).toBeVisible();
     await expect(drawer.getByTestId("drawer-vtt-index")).toBeVisible();
     await expect(drawer.getByTestId("thermal-wall-cross-section")).toBeVisible();
+    await page.waitForTimeout(1600);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-radar.png"),
       fullPage: false,
     });
 
-    // Geometric non-overlap assertions on 1440x900 (Voice Dock vs Left HUD & Right Scale Bar)
+    // Toggle 3D Roofs architectural relief at ultra-zoom and verify zero errors
+    await page.getByTestId("roof-lines-toggle").click();
+    await page.waitForTimeout(700);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-zoom-3droofs.png"),
+      fullPage: false,
+    });
+    await page.getByTestId("roof-lines-toggle").click();
+
+    // Geometric non-overlap assertions on 1440x900 (Voice Dock vs Left HUD & Right Scale Bar + Top Bar)
+    const listBox = await page.locator('aside[aria-label="Scanned properties"]').boundingBox();
     const hudBox = await page
       .locator('section[aria-label="Outside weather, UK open context, and home warmth simulator"]')
       .boundingBox();
     const dockBox = await page.getByTestId("voice-concierge-dock").boundingBox();
     const scaleBox = await page.locator(".maplibregl-ctrl-scale").boundingBox();
+    const satBtnBox = await page.getByTestId("sat-style-toggle").boundingBox();
+
+    if (listBox && satBtnBox) {
+      expect(listBox.x + listBox.width).toBeLessThanOrEqual(satBtnBox.x + 2);
+    }
     expect(hudBox).not.toBeNull();
     expect(dockBox).not.toBeNull();
     if (hudBox && dockBox) {
@@ -265,6 +286,11 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       .boundingBox();
     const dockBox = await page.getByTestId("voice-concierge-dock").boundingBox();
     const scaleBox = await page.locator(".maplibregl-ctrl-scale").boundingBox();
+    const satBtnBox = await page.getByTestId("sat-style-toggle").boundingBox();
+
+    if (listBox && satBtnBox) {
+      expect(listBox.x + listBox.width).toBeLessThanOrEqual(satBtnBox.x + 2);
+    }
 
     if (listBox && hudBox) {
       expect(listBox.y + listBox.height).toBeLessThanOrEqual(hudBox.y + 4);

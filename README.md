@@ -49,10 +49,10 @@ flowchart LR
   RadarUI --> Audio["POST /api/briefing/audio -> ElevenLabs eleven_flash_v2_5 (Web Speech fallback)"]
 ```
 
-### Real-World Geospatial Stack (Zero Toy Blocks)
-- **High-Resolution UK Aerial Photography:** Esri World Imagery Clarity (`z0–z18` overzoomed smoothly to `z20.2`), revealing real asphalt roads, lane lines, trees, parks, gardens, cars, and pitched slate roofs across every UK postcode.
-- **Live Hybrid Road & Landmark Overlay:** OpenFreeMap (`openmaptiles`) vector road guidelines, crisp street names, river labels, transit stops, and optional hairline OSM roof outlines (`Roof Lines` toggle).
-- **Real 3D Topography:** AWS Terrarium 3D DEM (`exaggeration: 1.35`) with instant `3D Terrain` ↔ `2D Top-Down` and `Satellite` ↔ `Gothic Dusk` lighting toggles.
+### Unified Real-Time Satellite + Three.js Geospatial Engine (Zero Toy Blocks)
+- **Dual-Zoom High-Resolution UK Aerial Photography:** Esri World Imagery Clarity (`z0–z18`) seamlessly cross-fading into Esri World Imagery Ultra (`z18–z19`, smooth overzoom to `z20.8`) so zooming onto any house reveals individual skylights, chimneys, garden walls, zebra crossings, trees, and cars.
+- **Embedded Three.js WebGL `CustomLayerInterface` (`src/lib/three-satellite-layer.ts`):** Shares MapLibre's live 3D camera matrix to render real-time physics-driven volumetric condensation mist plumes rising from high-risk rooftops, a rotating 3D brass surveyor halo on the inspected home, and live weather dew/rain motes driven by Open-Meteo telemetry.
+- **Live Hybrid Roads, Readable Street Labels & Optional 3D Roof Relief:** OpenFreeMap (`openmaptiles`) high-contrast white-on-obsidian street names, landmark labels, instant rich pin hover inspection cards, AWS Terrarium 3D DEM terrain, and toggleable **`3D Roofs`** real OSM building volumes.
 - **Optional Google Photorealistic 3D Tiles Upgrade:** Setting `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` unlocks `GoogleSpooky3DMap` (`@vis.gl/react-google-maps/3d`) automatically.
 
 ---

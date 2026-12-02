@@ -29,73 +29,73 @@ export function HygrothermalHud({
           <ThermometerCold size={14} weight="duotone" className="shrink-0 text-[#E87A2E]" />
           Outside Air
         </span>
-        <span className="font-mono-num whitespace-nowrap text-[10px] text-[#C9BEA8]">
-          {weather.dataSource === "live-open-meteo" ? "Open-Meteo Live" : "Cached"}
-        </span>
-      </div>
+          <span className="font-mono-num whitespace-nowrap text-[10.5px] text-[#DDD3C0]">
+            {weather.dataSource === "live-open-meteo" ? "Open-Meteo Live" : "Cached"}
+          </span>
+        </div>
 
-      <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
-        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#94C79E]">
-            {weather.current.tempC.toFixed(1)}°C
+        <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#94C79E]">
+              {weather.current.tempC.toFixed(1)}°C
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Outside</div>
           </div>
-          <div className="text-[10px] text-[#C9BEA8]">Outside</div>
-        </div>
-        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#E87A2E]">
-            {Math.round(weather.current.rhPct)}%
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#E87A2E]">
+              {Math.round(weather.current.rhPct)}%
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Air Damp</div>
           </div>
-          <div className="text-[10px] text-[#C9BEA8]">Air Damp</div>
-        </div>
-        <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/80 p-1.5">
-          <div className="font-mono-num text-xs font-bold text-[#F2E9D8]">
-            {weather.current.dewPointC.toFixed(1)}°C
-          </div>
-          <div className="text-[10px] text-[#C9BEA8]">Mist Temp</div>
-        </div>
-      </div>
-
-      {/* Live England & Wales Environment Agency + Soil + National Grid Strip */}
-      <div
-        data-testid="uk-context-strip"
-        className="mt-1.5 grid grid-cols-3 gap-1.5 text-center"
-      >
-        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#F2E9D8]">
-            <Waves size={12} weight="duotone" className="text-[#BFB0E8]" />
-            {ukContext
-              ? ukContext.floods.availableInRegion
-                ? `${ukContext.floods.activeCount} Alerts`
-                : "Regional"
-              : "..."}
-          </div>
-          <div className="truncate text-[9px] text-[#C9BEA8]">
-            {ukContext ? ukContext.floods.rivers[0] ?? "EA Rivers" : "Floods"}
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#FFFFFF]">
+              {weather.current.dewPointC.toFixed(1)}°C
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Mist Temp</div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#94C79E]">
-            <Plant size={12} weight="duotone" />
-            {ukContext
-              ? ukContext.ground.wetnessLabel.replace(" ground", "").replace(" soil", "")
-              : "..."}
+        {/* Live England & Wales Environment Agency + Soil + National Grid Strip */}
+        <div
+          data-testid="uk-context-strip"
+          className="mt-1.5 grid grid-cols-3 gap-1.5 text-center"
+        >
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#FFFFFF]">
+              <Waves size={12} weight="duotone" className="text-[#BFB0E8]" />
+              {ukContext
+                ? ukContext.floods.availableInRegion
+                  ? `${ukContext.floods.activeCount} Alerts`
+                  : "Regional"
+                : "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {ukContext ? ukContext.floods.rivers[0] ?? "EA Rivers" : "Floods"}
+            </div>
           </div>
-          <div className="text-[9px] text-[#C9BEA8]">
-            {ukContext ? `Soil ${ukContext.ground.soilMoisturePct}%` : "Ground"}
-          </div>
-        </div>
 
-        <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/80 p-1.5">
-          <div className="flex items-center justify-center gap-1 text-[10px] font-bold text-[#FFB37A]">
-            <Lightning size={12} weight="duotone" />
-            {ukContext && ukContext.grid.cleanEnergyPct !== null
-              ? `${Math.min(100, Math.round(ukContext.grid.cleanEnergyPct))}% Clean`
-              : ukContext?.grid.index ?? "..."}
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#94C79E]">
+              <Plant size={12} weight="duotone" />
+              {ukContext
+                ? ukContext.ground.wetnessLabel.replace(" ground", "").replace(" soil", "")
+                : "..."}
+            </div>
+            <div className="text-[10px] text-[#DDD3C0]">
+              {ukContext ? `Soil ${ukContext.ground.soilMoisturePct}%` : "Ground"}
+            </div>
           </div>
-          <div className="text-[9px] text-[#C9BEA8]">UK Grid</div>
+
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#FFB37A]">
+              <Lightning size={12} weight="duotone" />
+              {ukContext && ukContext.grid.cleanEnergyPct !== null
+                ? `${Math.min(100, Math.round(ukContext.grid.cleanEnergyPct))}% Clean`
+                : ukContext?.grid.index ?? "..."}
+            </div>
+            <div className="text-[10px] text-[#DDD3C0]">UK Grid</div>
+          </div>
         </div>
-      </div>
 
       {/* Plain-English Home Warmth Simulator */}
       <div className="mt-2.5 border-t border-[#F2E9D8]/16 pt-2">

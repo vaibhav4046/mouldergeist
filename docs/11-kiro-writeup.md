@@ -2,7 +2,7 @@
 
 ## Summary
 
-MoulderGeist was built spec-first using **4 specs** (`mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`), **6 steering files**, **3 agent hooks**, **3 custom agent personas**, **`.kiro/settings/mcp.json`**, **10 `fast-check` property-based tests**, **70 passing Vitest unit tests** (`autoresearch.test.ts`, `nearby-stream.test.ts`, `voice-and-cache.test.ts`, `uk-open-data.test.ts`, `smoke.test.ts`), and **4 Playwright E2E/visual verification tests** across `.kiro/`, `src/lib/__tests__/`, and `tests/`. Kiro surfaces used: **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** across **8 conductor/worker sessions** (`chat-2`, `chat-4`+`chat-5`, `chat-6`, `chat-7`, `chat-8`, `chat-9`+`chat-10`, `chat-5-1796218062`, `chat-5-1796220389`+`chat-6-1796220447`, `chat-7-1796221146`) orchestrated live over a custom stdio MCP bridge (`kirocrew` → `kiro_run_task(mode="conductor")`), paired with **Antigravity** as 3D Three.js/WebGL operator and Playwright verifier (disclosed openly for full honesty).
+MoulderGeist was built spec-first using **4 specs** (`mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`), **6 steering files**, **3 agent hooks**, **3 custom agent personas**, **`.kiro/settings/mcp.json`**, **10 `fast-check` property-based tests**, **70 Vitest unit tests** (`autoresearch.test.ts`, `nearby-stream.test.ts`, `voice-and-cache.test.ts`, `uk-open-data.test.ts`, `smoke.test.ts`), and **5 Playwright E2E tests** (4 scenario tests in `tests/e2e/mouldergeist.spec.ts` + 1 smoke test in `tests/e2e/smoke.spec.ts`) across `.kiro/`, `src/lib/__tests__/`, and `tests/`. Kiro surfaces used: **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** across **8 conductor/worker sessions** (`chat-2`, `chat-4`+`chat-5`, `chat-6`, `chat-7`, `chat-8`, `chat-9`+`chat-10`, `chat-5-1796218062`, `chat-5-1796220389`+`chat-6-1796220447`, `chat-7-1796221146`) orchestrated live over a custom stdio MCP bridge (`kirocrew` → `kiro_run_task(mode="conductor")`), paired with **Antigravity** as 3D Three.js/WebGL operator and Playwright verifier (disclosed openly for full honesty).
 
 ## Kiro IDE, CLI, Web, Crew
 
@@ -32,14 +32,17 @@ MoulderGeist was built spec-first using **4 specs** (`mouldergeist`, `mould-engi
 
 ## Property-based testing
 
-- Engine invariants enforced via `fast-check` (`src/lib/__tests__/physics.pbt.test.ts`, 8 properties × 100–120 runs each):
-  - `vttIndex` strictly bounded in `[0, 6]` and finite
-  - zero mould growth below critical surface relative humidity (`rhCrit`)
-  - higher indoor RH never lowers `vttIndex` or `hauntScore`
-  - lowering indoor temperature at constant vapour pressure never reduces `hauntScore` (found real clamping bug described above)
-  - higher wall insulation (`lower U-value`) lowers or preserves condensation risk
-  - Awaab's Law 10 working-day deadline strictly skips weekends and England & Wales bank holidays
-  - `assessMees2030` enforces the 1 Oct 2030 EPC-C threshold (`>= 69`) and £10,000 effective cap (`min(10000, 10% property value)`).
+- Engine invariants enforced via `fast-check` (`src/lib/__tests__/physics.pbt.test.ts`, 10 properties × 100–120 runs each):
+  1. Bounds: `0 <= hauntScore <= 100` and `0 <= vttIndex <= 6` for all valid inputs
+  2. Monotonicity: higher wall U-value with outdoor colder than indoor never increases surface temperature
+  3. Monotonicity: higher indoor RH never decreases surface RH or haunt score
+  4. Fuel-poverty shock: dropping indoor temperature from 20 °C to 14 °C at constant vapour load increases surface RH (found the real clamping bug described above)
+  5. Deduplication invariant: latest registration date always wins per UPRN regardless of shuffle
+  6. Assumed-fabric audit: any field containing "(assumed)" is surfaced by the audit
+  7. Awaab's Law 10 working-day deadline strictly skips weekends and England & Wales bank holidays
+  8. Regional boundary guard & MEES cap bounds: non-England/Wales returns empty EPC and MEES cap >= 0
+  9. `buildRadarProperty` keeps coordinate jitter within 0.003° of the postcode anchor
+  10. `assessVttRisk` handles arbitrary hourly-forecast lengths (0–12) and extreme outdoor temperatures (−10 to 20 °C)
 
 ## Custom agents
 

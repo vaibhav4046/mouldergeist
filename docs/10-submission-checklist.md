@@ -2,14 +2,15 @@
 
 Hard deadline: Fri 4 Dec 2026, 2:00 pm PT (22:00 UK). Target: submit by 18:00 UK. Re-read the Rules tab once before submitting; this list was built from it on 1 Dec.
 
+**Final ordered version with corrected shot list: `docs/SUBMISSION-CHECKLIST-FINAL.md` (2 Dec 2026). Follow that file for the video and the form.**
+
 ## Repo
 
 - [ ] Public on **GitHub** (not GitLab or Bitbucket)
 - [ ] Open-source licence file present and shown in the repo's About section
 - [ ] `/.kiro` at the root with specs, hooks and steering; not in `.gitignore`
 - [ ] All source, assets and run instructions included; a stranger can run it from the README
-- [ ] Pre-existing code and libraries disclosed (the VTT port, any templates)
-- [ ] History shows PR-by-PR work
+- [ ] Pre-existing code and libraries disclosed — see README "Pre-existing code" section (VTT implemented fresh from published science; no third-party VTT port used; standard frameworks only)
 
 ## App
 
@@ -22,7 +23,7 @@ Hard deadline: Fri 4 Dec 2026, 2:00 pm PT (22:00 UK). Target: submit by 18:00 UK
 - [ ] Category: **Frankenstein**
 - [ ] Bonus prizes ticked: Best Student Project, Bonus Blog, Social Blitz (Best Demo needs no tick)
 - [ ] Text description of features and functionality
-- [ ] Kiro write-up (`docs/11-kiro-writeup-template.md`, filled in truthfully)
+- [ ] Kiro write-up (`docs/11-kiro-writeup.md`, filled in truthfully)
 - [ ] Video URL (YouTube, public, under 3:00)
 - [ ] Student details: LinkedIn, student email, year and degree, school name
 - [ ] Blog post URL (third-party platform, says it is for Kiroween 2026)

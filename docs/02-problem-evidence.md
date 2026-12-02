@@ -27,8 +27,8 @@ Mould is invisible at a summer viewing and undeniable by January. When it appear
 | Energy Performance Certificates | MHCLG EPC open data (API, registration required) | Address-level data is under a copyright notice that limits use. Read it. Show building traits, not addresses | England and Wales |
 | Modelled damp rate by local authority | English Housing Survey: local authority housing stock condition modelling, 2024 (published 25 June 2026) | Open Government Licence v3.0. "Official statistics in development" | England |
 | Local authority boundaries | ONS Open Geography Portal | OGL; confirm the exact attribution text | UK |
-| Mould growth model | VTT model, Hukka & Viitanen (1999), "A mathematical model of mould growth on wooden material" | Cite the paper. If you reuse the `Oversites-io/vtt-mould-model` port, check its licence in the repo and disclose it | — |
-| Moisture classes | BS 5250 and ISO 13788 internal humidity classes | Standards are paid documents. Cite them; do not reproduce tables. Use published secondary summaries for the numbers and cite those | — |
+| Mould growth model | VTT model, Hukka & Viitanen (1999), "A mathematical model of mould growth on wooden material" | Cite the paper. If you reuse the `Oversites-io/vtt-mould-model` port, check its licence in the repo and disclose it | N/A |
+| Moisture classes | BS 5250 and ISO 13788 internal humidity classes | Standards are paid documents. Cite them; do not reproduce tables. Use published secondary summaries for the numbers and cite those | N/A |
 
 ## Honest limits to state in the product
 

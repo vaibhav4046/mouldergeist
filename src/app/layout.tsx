@@ -26,7 +26,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MoulderGeist — Gothic 3D Street Atlas of British Home Damp",
+  title: "MoulderGeist: Gothic 3D Street Atlas of British Home Damp",
   description:
     "A bookish 3D Victorian street atlas built from England and Wales home energy records, weather, river gauges, and clean grid data.",
 };

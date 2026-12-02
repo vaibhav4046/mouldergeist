@@ -63,7 +63,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
         <noscript>
           <section className="mx-auto max-w-4xl border-t border-[#F2E9D8]/20 bg-[#120D1A] p-6 text-sm text-[#F2E9D8]">
             <h1 className="font-display text-xl font-bold">
-              MoulderGeist Street Ledger — {initialRadar.postcode.normalized} (
+              MoulderGeist Street Ledger: {initialRadar.postcode.normalized} (
               {initialRadar.postcode.adminDistrict})
             </h1>
             <p className="mt-2 text-xs text-[#DDD3C0]">
@@ -78,7 +78,7 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
                     key={item.property.certificateNumber}
                     className="rounded border border-[#F2E9D8]/20 p-3 text-xs"
                   >
-                    <strong>{item.property.label}</strong> ({item.property.postcode}) — EPC{" "}
+                    <strong>{item.property.label}</strong> ({item.property.postcode}): EPC{" "}
                     {item.property.currentBand} ({item.property.currentScore}) · Modelled Damp Risk{" "}
                     {item.vtt.hauntScore}/100 · Corner {item.vtt.surfaceTempC.toFixed(1)}°C (
                     {Math.round(item.vtt.surfaceRhPct)}% RH) · {item.property.walls}

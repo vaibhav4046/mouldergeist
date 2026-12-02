@@ -23,9 +23,9 @@
 
 Cold external brick and hidden thermal bridges pull ordinary indoor air below dew point long before anyone notices a leak. MoulderGeist replaces guesswork and resident-blame with an interactive **real-world UK satellite street atlas** stitched live from seven public data & science instruments:
 
-- **Families & Tenants:** Enter any UK postcode (even commercial city centres such as `L1 1JD` — which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, track **Awaab's Law Phase 2** statutory repair deadlines (England only — Scotland and Wales show their respective regimes honestly), and export a calm printable evidence letter.
+- **Families & Tenants:** Enter any UK postcode (even commercial city centres such as `L1 1JD`, which transparently expand to nearby residential terraces within 1.2 km) to inspect real rooftops, test how heating temperature affects interior wall corners in real time, track **Awaab's Law Phase 2** statutory repair deadlines (England only - Scotland and Wales show their respective regimes honestly), and export a calm printable evidence letter.
 - **Homeowners & Landlords:** Run the AI **Fix-It Upgrade Planner** (`Groq qwen/qwen3.8-27b`) constrained by physical fabric eligibility guards (never offering cavity fill on solid brick, never duplicating existing 270 mm loft wool or double glazing, never combining PIV + MVHR, never degrading wall U-values via glazing, modelling BS 5250 draught-proofing `+2% RH` honestly, keeping a realistic non-zero residual risk floor, and never keeping a measure that worsens damp) inside the £10,000 **2030 EPC-C MEES** cap.
-- **Councils & Researchers:** Screen terraced streets alongside live **Environment Agency flood gauges (England only — NRW Wales / SEPA outside England, `EA Offline` on timeout)**, **Open-Meteo volumetric soil wetness (`m³/m³`) & 72-hour dew-point forecasts**, **National Grid clean power mix**, and explicit **Assumed Fabric** flags.
+- **Councils & Researchers:** Screen terraced streets alongside live **Environment Agency flood gauges (England only - NRW Wales / SEPA outside England, `EA Offline` on timeout)**, **Open-Meteo volumetric soil wetness (`m³/m³`) & 72-hour dew-point forecasts**, **National Grid clean power mix**, and explicit **Assumed Fabric** flags.
 
 ---
 
@@ -33,7 +33,7 @@ Cold external brick and hidden thermal bridges pull ordinary indoor air below de
 
 ```mermaid
 flowchart LR
-  Landing["1818 Gothic Book Atlas (/) + Cream Vellum Spreads + Progressive No-JS Form"] -->|Postcode / Role| RadarUI["/radar — SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (MapLibre + Three.js Mist/Halo + <noscript> Ledger)"]
+  Landing["1818 Gothic Book Atlas (/) + Cream Vellum Spreads + Progressive No-JS Form"] -->|Postcode / Role| RadarUI["/radar - SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (MapLibre + Three.js Mist/Halo + <noscript> Ledger)"]
   Voice["Full-Duplex Archivist Voice AI (Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS)"] --> RadarUI
   RadarUI --> Radar["Shared radar-service.ts + GET /api/radar & /api/radar/nearby (Redis/LRU Cache + 1.2km Fallback)"]
   RadarUI --> UkCtx["GET /api/uk-context (England EA Floods + Open-Meteo m3/m3 Soil + National Grid Clean %)"]
@@ -57,17 +57,17 @@ flowchart LR
 - **Optional Google Photorealistic 3D Tiles Upgrade:** Setting `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` unlocks `GoogleSpooky3DMap` (`@vis.gl/react-google-maps/3d`) automatically.
 - **Build history note:** this real satellite atlas replaced an earlier pure-Three.js blocky street world (PR #8, 2 Dec 2026) and removed the earlier Dewey mascot (PR #7).
 
-### The Frankenstein Stitch — Why These Parts Don't Belong Together
+### The Frankenstein Stitch - Why These Parts Don't Belong Together
 Each subsystem comes from a different discipline, joined live at the UK postcode:
-1. **1818 gothic book-atlas presentation** — cream vellum spreads, copperplate plates, woodcut art — wrapped around live government registers.
+1. **1818 gothic book-atlas presentation** (cream vellum spreads, copperplate plates, woodcut art) wrapped around live government registers.
 2. **Real satellite 3D terrain** (MapLibre + Esri + OpenFreeMap + Terrarium DEM) with an embedded **Three.js WebGL layer** painting condensation mist over real rooftops.
-3. **Building physics** — ISO 13788 internal-corner surface condensation paired with a simplified VTT-inspired mould risk index (`src/lib/vtt-engine.ts`) updating immediately in the browser.
+3. **Building physics** - ISO 13788 internal-corner surface condensation paired with a simplified VTT-inspired mould risk index (`src/lib/vtt-engine.ts`) updating immediately in the browser.
 4. **Live MHCLG EPC register data** for England & Wales, deduplicated by UPRN with an assumed-fabric audit.
-5. **UK housing law as code** — Awaab's Law working-day clocks (gated strictly to England) and the 2030 MEES £10,000 cap engine.
-6. **Live environmental context** — England Environment Agency flood gauges, Open-Meteo volumetric soil wetness (`m³/m³`), and National Grid carbon intensity.
-7. **Voice AI** — a full-duplex Archivist (Web Speech / Whisper STT + Groq Qwen + ElevenLabs TTS + voice-activity barge-in).
-8. **Karpathy-style autoresearch ratchet** — an LLM proposes retrofits while deterministic fabric guards and physics keep or discard each experiment.
-9. **Kiro spec-driven build** — specs, steering, hooks, custom agents, and Kiro Crew MCP sessions paired with Antigravity for UI/3D hardening.
+5. **UK housing law as code** - Awaab's Law working-day clocks (gated strictly to England) and the 2030 MEES £10,000 cap engine.
+6. **Live environmental context** - England Environment Agency flood gauges, Open-Meteo volumetric soil wetness (`m³/m³`), and National Grid carbon intensity.
+7. **Voice AI** - a full-duplex Archivist (Web Speech / Whisper STT + Groq Qwen + ElevenLabs TTS + voice-activity barge-in).
+8. **Karpathy-style autoresearch ratchet** - an LLM proposes retrofits while deterministic fabric guards and physics keep or discard each experiment.
+9. **Kiro spec-driven build** - specs, steering, hooks, custom agents, and Kiro Crew MCP sessions paired with Antigravity for UI/3D hardening.
 
 ---
 
@@ -79,18 +79,18 @@ We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom age
 - **5 EARS Specs (`.kiro/specs/`):** `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, and `first-place-hardening` (each with `requirements.md`, `design.md`, and `tasks.md`).
 - **6 Steering Rules (`.kiro/steering/`):** `product.md`, `tech.md`, `science.md` (bound to `src/lib/**` with `VERIFIED` constant citations), `legal-tone.md` (enforced automatically by `scripts/wording-check.mjs`), `design.md`, and `structure.md`.
 - **3 Automated Verification Hooks (`.kiro/hooks/`):**
-  - `engine-quality.json` — triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service).ts`.
-  - `verify-physics-and-guard.json` — runs `tsc --noEmit`, `npm test`, and `repo-guard.mjs` on `src/lib/*.ts` saves.
-  - `repo-guards.json` — runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components}` saves.
+  - `engine-quality.json` - triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|radar-builder|radar-service).ts`.
+  - `verify-physics-and-guard.json` - runs `tsc --noEmit`, `npm test`, and `repo-guard.mjs` on `src/lib/*.ts` saves.
+  - `repo-guards.json` - runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components}` saves.
 - **3 Custom Kiro Agents (`.kiro/agents/`):** `building-physicist.md`, `ghost-director.md`, and `housing-caseworker.md`, plus `.kiro/settings/mcp.json`.
 
 ### Honest Split: Kiro Crew vs Antigravity
-- **Built by Kiro Crew (`v0.14.0`, `KAS 0.66.117`) across recorded conductor/worker sessions (`chat-2` through `chat-10`, `chat-5-1796218062`, `chat-5-1796220389`, `chat-7-1796221146` — see `docs/kiro-proof/kiro-crew-sessions.md`):**
+- **Built by Kiro Crew (`v0.14.0`, `KAS 0.66.117`) across recorded conductor/worker sessions (`chat-2` through `chat-10`, `chat-5-1796218062`, `chat-5-1796220389`, `chat-7-1796221146` - see `docs/kiro-proof/kiro-crew-sessions.md`):**
   - `.kiro/steering/{product,tech}.md` and `.kiro/specs/mouldergeist/`
   - Core physics & statutory engines (`src/lib/vtt-engine.ts`, `src/lib/awaab-clock.ts`, `src/lib/mees-2030.ts`)
   - Autoresearch scaffold & route (`src/lib/autoresearch.ts`, `src/app/api/autoresearch/route.ts`) + initial unit tests
   - Nearby-postcode roaming (`src/lib/radar-builder.ts`, `/api/radar/nearby`) + unit tests
-  - Hybrid Redis + LRU cache (`src/lib/cache.ts`, `k8s/redis.yaml`), voice backend (`/api/voice/assistant`, `/api/voice/transcribe`), UK open-data connector scaffold (`src/lib/uk-open-data.ts`), and `fast-check` PBT invariants (`physics.pbt.test.ts` — which caught a real condensation clamping bug)
+  - Hybrid Redis + LRU cache (`src/lib/cache.ts`, `k8s/redis.yaml`), voice backend (`/api/voice/assistant`, `/api/voice/transcribe`), UK open-data connector scaffold (`src/lib/uk-open-data.ts`), and `fast-check` PBT invariants (`physics.pbt.test.ts`, which caught a real condensation clamping bug)
   - Legal-tone audit & initial judge rubric review (`chat-7-1796173224`, `chat-7-1796221146`)
 - **Built by Antigravity (orchestrator, visual/geospatial craft, hardening & deployment):**
   - 1818 Frankenstein book-atlas landing page (`LandingPage.tsx`, `HeroThreeScene.tsx`, copperplate plates)
@@ -104,25 +104,25 @@ We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom age
 
 Mouldergeist is built around the law as it actually stands on 2 December 2026. Awaab's Law is named for two-year-old Awaab Ishak, who died in December 2020 after prolonged exposure to mould in his family's social housing home.
 
-- **Awaab's Law — Phase 1 (England social housing, in force 27 October 2025):** social landlords must act on **all emergency hazards** and **all damp and mould hazards** presenting a significant risk of harm. (Hazards in Social Housing (Prescribed Requirements) (England) Regulations 2025.)
-- **Awaab's Law — Phase 2 (England social housing, in force 30 November 2026):** extends the same duties to significant hazards from **excess cold, excess heat, falls, structural collapse, fire and explosions, electrical hazards, and domestic hygiene**.
-- **The clocks the app computes (England only — gated off for Scotland, Wales, and NI):**
+- **Awaab's Law - Phase 1 (England social housing, in force 27 October 2025):** social landlords must act on **all emergency hazards** and **all damp and mould hazards** presenting a significant risk of harm. (Hazards in Social Housing (Prescribed Requirements) (England) Regulations 2025.)
+- **Awaab's Law - Phase 2 (England social housing, in force 30 November 2026):** extends the same duties to significant hazards from **excess cold, excess heat, falls, structural collapse, fire and explosions, electrical hazards, and domestic hygiene**.
+- **The clocks the app computes (England only - gated off for Scotland, Wales, and NI):**
   - Emergency hazard investigation & make-safe: **24 hours**
   - Significant hazard investigation: **10 working days** (skipping England & Wales bank holidays)
   - Written summary to tenant: **+3 working days** after investigation
   - Safety work completion: **+5 working days** after investigation
   - Preventative work start: **+5 working days** (12-week hard backstop)
-- **Private rented sector — not covered yet:** Awaab's Law does **not** currently apply to private tenancies. The government consultation *"Extending Awaab's Law to private rented tenancies and to licences"* closes at **11:59pm on 18 December 2026**.
+- **Private rented sector, not covered yet:** Awaab's Law does **not** currently apply to private tenancies. The government consultation *"Extending Awaab's Law to private rented tenancies and to licences"* closes at **11:59pm on 18 December 2026**.
 - **£7,000 Category 1 fines (in force since 22 June 2026):** councils can impose a civil penalty of **up to £7,000** where a Category 1 hazard has not been removed when reasonably practicable (Housing Act 2004 s.6A, inserted by the Renters' Rights Act 2025).
 - **2030 EPC-C PRS MEES (England & Wales):**
-  - Single compliance deadline: **1 October 2030** (score ≥ 69 on the proposed single-metric check — indicative only: the confirmed regime is dual-metric under the Home Energy Model and legislation is still awaited)
+  - Single compliance deadline: **1 October 2030** (score ≥ 69 on the proposed single-metric check - indicative only: the confirmed regime is dual-metric under the Home Energy Model and legislation is still awaited)
   - Cost cap: **£10,000** (or 10% of property value, whichever is lower); qualifying spend since **1 October 2025** counts toward the cap.
 
-Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-housing-landlords) · [Extending Awaab's Law to private rented tenancies — consultation (GOV.UK)](https://www.gov.uk/government/consultations/extending-awaabs-law-to-private-rented-tenancies-and-to-licences/extending-awaabs-law-to-private-rented-tenancies-and-to-licences) · [Crack down on dangerous rented homes as new £7k fines kick in (GOV.UK, 21 June 2026)](https://www.gov.uk/government/news/crack-down-on-dangerous-rented-homes-as-new-7k-fines-kick-in) · [What's changing under phase 2 of Awaab's law (Shelter England)](https://england.shelter.org.uk/professional_resources/news_and_updates/whats_changing_under_phase_2_of_awaabs_law)
+Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-housing-landlords) · [Extending Awaab's Law to private rented tenancies - consultation (GOV.UK)](https://www.gov.uk/government/consultations/extending-awaabs-law-to-private-rented-tenancies-and-to-licences/extending-awaabs-law-to-private-rented-tenancies-and-to-licences) · [Crack down on dangerous rented homes as new £7k fines kick in (GOV.UK, 21 June 2026)](https://www.gov.uk/government/news/crack-down-on-dangerous-rented-homes-as-new-7k-fines-kick-in) · [What's changing under phase 2 of Awaab's law (Shelter England)](https://england.shelter.org.uk/professional_resources/news_and_updates/whats_changing_under_phase_2_of_awaabs_law)
 
 ---
 
-## Data Sources — Every Engine, With Its Source
+## Data Sources - Every Engine, With Its Source
 
 | Engine | Provider / source | What it powers | Coverage |
 |---|---|---|---|
@@ -132,18 +132,18 @@ Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://ww
 | Flood alerts & river gauges | Environment Agency Flood Monitoring API ([environment.data.gov.uk/flood-monitoring](https://environment.data.gov.uk/flood-monitoring/doc/reference)) | Flood alerts and monitoring stations near the postcode | England only (Wales = NRW, Scotland = SEPA) |
 | Grid carbon intensity | National Grid ESO Carbon Intensity API ([api.carbonintensity.org.uk](https://api.carbonintensity.org.uk)) | Regional CO₂ intensity and clean-energy share | Great Britain |
 | Satellite & map tiles | Esri World Imagery Clarity, Esri World Imagery, OpenFreeMap Liberty, AWS Terrarium DEM | Real satellite 3D terrain atlas | Worldwide |
-| Fix-It planning & voice intent | Groq `qwen/qwen3.8-27b` ([groq.com](https://groq.com)) | Retrofit proposals, voice-command parsing | — |
-| Voice synthesis | ElevenLabs `eleven_flash_v2_5` ([elevenlabs.io](https://elevenlabs.io)) | Archivist voice, spoken briefings | — |
+| Fix-It planning & voice intent | Groq `qwen/qwen3.8-27b` ([groq.com](https://groq.com)) | Retrofit proposals, voice-command parsing | N/A |
+| Voice synthesis | ElevenLabs `eleven_flash_v2_5` ([elevenlabs.io](https://elevenlabs.io)) | Archivist voice, spoken briefings | N/A |
 | Mould-growth physics | ISO 13788 thermal-bridge model + simplified VTT-inspired risk index (Hukka & Viitanen 1999 `RH_crit`) | Corner surface temperature, surface RH, 0–6 mould risk index | `src/lib/vtt-engine.ts` |
 | Problem evidence | English Housing Survey 2024–25 (GOV.UK) | Damp in 6% of homes (~1.4 million households); 11% of private renters | England |
 
-**Sourced landing-page figures:** The MHCLG domestic EPC register holds **~30.4 million certificates covering 20.4 million homes** (MHCLG register file, 13 October 2026 — so "27M+" on the landing page is conservative), and the Environment Agency publishes **1,400 river gauging stations plus 1,800 river-level-only monitoring sites in England — 3,200 in total** ([data.gov.uk](https://www.data.gov.uk/dataset/0cad51d1-f428-4823-bf67-d19dba9a33ac/realtime-flood-data-river-levels)).
+**Sourced landing-page figures:** The MHCLG domestic EPC register holds **~30.4 million certificates covering 20.4 million homes** (MHCLG register file, 13 October 2026, so "27M+" on the landing page is conservative), and the Environment Agency publishes **1,400 river gauging stations plus 1,800 river-level-only monitoring sites in England - 3,200 in total** ([data.gov.uk](https://www.data.gov.uk/dataset/0cad51d1-f428-4823-bf67-d19dba9a33ac/realtime-flood-data-river-levels)).
 
 ---
 
 ## Honest Scope & Data Caveats
 
-- **ISO 13788 + Simplified VTT-Inspired Model:** Uses Alduchov & Eskridge (1996) Magnus vapour pressure, BS EN ISO 13788:2012 interior corner surface temperatures (`fRsi`), and Hukka & Viitanen (1999) `RH_crit` curve with a simplified hourly VTT-inspired risk index over the 72-hour Open-Meteo window — **not** a full multi-month timber differential-equation solver.
+- **ISO 13788 + Simplified VTT-Inspired Model:** Uses Alduchov & Eskridge (1996) Magnus vapour pressure, BS EN ISO 13788:2012 interior corner surface temperatures (`fRsi`), and Hukka & Viitanen (1999) `RH_crit` curve with a simplified hourly VTT-inspired risk index over the 72-hour Open-Meteo window - **not** a full multi-month timber differential-equation solver.
 - **England & Wales EPC Register Only:** Searching Scotland (`EH1 1YZ`) or Northern Ireland displays a **Regional Boundary Honesty Notice** with live Open-Meteo telemetry, Scottish EPC Register & SEPA links, and **zero fabricated EPC records**.
 - **England-Only EA Flood Monitoring:** Environment Agency flood alerts are queried only for England postcodes; Wales displays **NRW Wales** and Scotland displays **Regional** (SEPA); live API timeouts display **EA Offline** rather than `"0 Alerts"`.
 - **Volumetric Soil Moisture (`m³/m³`):** Open-Meteo `soil_moisture_0_to_1cm` is displayed honestly in volumetric `m³/m³` (`Dry < 0.20`, `Moist 0.20–0.43`, `Waterlogged > 0.43`, `Unavailable` when offline).
@@ -157,10 +157,10 @@ Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://ww
 
 All application code in this repository was written on 1–2 December 2026, inside the Kiroween Submission Period (30 October – 4 December 2026). The only pre-existing elements are:
 
-- **Standard open-source frameworks and libraries** — Next.js 15, React 19, MapLibre GL, Three.js, Tailwind CSS, fast-check, Vitest, Playwright, ioredis (full list in `package.json`).
-- **Published science the physics engine implements** — ISO 13788 surface-condensation equations and the Hukka & Viitanen (1999) VTT critical humidity curve, implemented fresh in TypeScript during the hackathon in `src/lib/vtt-engine.ts`. No third-party VTT port is used and no pre-existing application code was reused.
+- **Standard open-source frameworks and libraries** - Next.js 15, React 19, MapLibre GL, Three.js, Tailwind CSS, fast-check, Vitest, Playwright, ioredis (full list in `package.json`).
+- **Published science the physics engine implements** - ISO 13788 surface-condensation equations and the Hukka & Viitanen (1999) VTT critical humidity curve, implemented fresh in TypeScript during the hackathon in `src/lib/vtt-engine.ts`. No third-party VTT port is used and no pre-existing application code was reused.
 - **Live public data** accessed through the APIs listed in [Data Sources](#data-sources--every-engine-with-its-source) above.
-- **The first commit (1 December 2026)** is a starter kit of docs, `.kiro` steering/specs and crew briefs created for this project inside the Submission Period, followed by a standard Next.js + Tailwind + Vitest + fast-check + Playwright + Docker/Kubernetes scaffold — also created inside the period.
+- **The first commit (1 December 2026)** is a starter kit of docs, `.kiro` steering/specs and crew briefs created for this project inside the Submission Period, followed by a standard Next.js + Tailwind + Vitest + fast-check + Playwright + Docker/Kubernetes scaffold - also created inside the period.
 
 No other pre-existing application code, template project, or earlier project was incorporated.
 

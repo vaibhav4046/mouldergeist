@@ -63,7 +63,7 @@ function plainVerdict(
       : `Moderate screening watch (${surfaceTempC.toFixed(1)}°C corner). Review EPC fabric assumptions below.`;
   }
   return hauntScore >= 60
-    ? `Cold ${wallShort} pull your room corners down to ${surfaceTempC.toFixed(1)}°C when heating is at ${indoorTempC.toFixed(1)}°C — that moisture risk comes from heat escaping, not lifestyle.`
+    ? `Cold ${wallShort} pull your room corners down to ${surfaceTempC.toFixed(1)}°C when heating is at ${indoorTempC.toFixed(1)}°C. That moisture risk comes from heat escaping, not lifestyle.`
     : `Corners stay warmer (${surfaceTempC.toFixed(1)}°C) at ${indoorTempC.toFixed(1)}°C heating. Use the Rights & Letter tab anytime you need a timestamped record.`;
 }
 
@@ -251,7 +251,7 @@ export function ExorcismDrawer({
 
   function downloadEvidencePack() {
     const md = [
-      `# MoulderGeist Evidence Pack — ${property.label} (${property.postcode})`,
+      `# MoulderGeist Evidence Pack: ${property.label} (${property.postcode})`,
       ``,
       `> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice. For help, contact Shelter, Citizens Advice or your council's environmental health team.`,
       ``,
@@ -272,7 +272,7 @@ export function ExorcismDrawer({
       `- Preventative Backstop (12 weeks): ${awaab.preventativeBackstop12wIso.slice(0, 10)}`,
       ``,
       `## 2030 EPC-C MEES Readiness`,
-      `- 2030 EPC-C readiness (indicative, single-metric check — the confirmed regime is dual-metric under the Home Energy Model and still awaits legislation): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
+      `- 2030 EPC-C readiness (indicative single-metric check; the confirmed regime is dual-metric under the Home Energy Model and still awaits legislation): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
       `- Cap: £${mees.effectiveCapGBP.toLocaleString("en-GB")} (proposed Energy Independence Bill max penalty £30,000)`,
     ].join("\n");
 

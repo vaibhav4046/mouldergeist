@@ -13,7 +13,7 @@ const QuerySchema = z.object({
 });
 
 // UK postcode shape (area + district + sector + unit). This checks the
-// format only — a well-formed but non-existent postcode such as XX1 1XX is
+// format only - a well-formed but non-existent postcode such as XX1 1XX is
 // caught by the postcodes.io existence check below.
 const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
 
   // Existence check: a well-formed but invented postcode (XX1 1XX) must
   // 400, not return 200 with null-filled ground/flood data. Fail open if
-  // the lookup itself errors — a postcodes.io outage must not block real
+  // the lookup itself errors - a postcodes.io outage must not block real
   // postcodes.
   let resolvedCountry = country;
   try {
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
       if (json?.result?.country) resolvedCountry = json.result.country;
     }
   } catch {
-    // Lookup unavailable — proceed with the supplied coordinates.
+    // Lookup unavailable - proceed with the supplied coordinates.
   }
 
   const context = await fetchUkOpenContext({

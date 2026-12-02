@@ -9,7 +9,7 @@ import { assessVttRisk } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
 
 // ---------------------------------------------------------------------------
-// Catalog — physically grounded UK retrofit interventions
+// Catalog - physically grounded UK retrofit interventions
 // Costs & impacts calibrated against Energy Saving Trust (EST 2025/26) & BRE SAP 10.2
 // ---------------------------------------------------------------------------
 
@@ -222,7 +222,7 @@ export function isInterventionEligible(
     if (roof.includes("another dwelling above")) {
       return {
         eligible: false,
-        skipReason: "No cold roof space — another dwelling sits directly above.",
+        skipReason: "No cold roof space: another dwelling sits directly above.",
       };
     }
     if (/(250|270|300|350|400)\s*mm/i.test(roof)) {

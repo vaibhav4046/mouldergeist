@@ -10,11 +10,11 @@
 
 ## The core loop
 
-1. **Find** — land on a dark UK map. Search a postcode or click a place.
-2. **Meet the ghost** — Dewey appears, sized by the ten-winter mould index for that place and building type.
-3. **See the cause** — a three-part bar: weather, building, habits.
-4. **Starve it** — move sliders (heat, ventilate, dry clothes outside, insulate). The ghost shrinks or does not.
-5. **Banish** — download the evidence pack.
+1. **Find** - land on a dark UK map. Search a postcode or click a place.
+2. **Meet the ghost** - Dewey appears, sized by the ten-winter mould index for that place and building type.
+3. **See the cause** - a three-part bar: weather, building, habits.
+4. **Starve it** - move sliders (heat, ventilate, dry clothes outside, insulate). The ghost shrinks or does not.
+5. **Banish** - download the evidence pack.
 
 ## Functional requirements
 

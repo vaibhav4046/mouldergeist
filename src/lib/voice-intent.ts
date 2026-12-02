@@ -130,7 +130,7 @@ export function buildActionReply(action: VoiceAction | null): string {
     case "scan_postcode":
       return `Flying over to ${action.postcode} on the real satellite map now.`;
     case "set_temp":
-      return `Setting indoor warmth to ${action.tempC}°C — watch how cold external walls react in real time.`;
+      return `Setting indoor warmth to ${action.tempC}°C. Watch how cold external walls react in real time.`;
     case "set_rh":
       return `Updating indoor humidity to ${action.rhPct}% across every house on the street.`;
     case "set_role":
@@ -144,10 +144,10 @@ export function buildActionReply(action: VoiceAction | null): string {
     case "run_fix_plan":
       return "Running the Fix-It planner to find the most affordable upgrades under your cap.";
     case "switch_view":
-      return "Keeping the live UK satellite map active — use 3D Terrain or Gothic Dusk in the top bar.";
+      return "Keeping the live UK satellite map active. Use 3D Terrain or Gothic Dusk in the top bar.";
     case "roam_next_street":
       return "Drifting down to the next street block and streaming neighbouring EPC homes.";
     case "start_tutorial":
-      return "Starting the quick 4-step walkthrough — I will guide you step by step.";
+      return "Starting the quick 4-step walkthrough. I will guide you step by step.";
   }
 }

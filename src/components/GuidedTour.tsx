@@ -22,7 +22,7 @@ interface GuidedTourProps {
 const TOUR_STEPS = [
   {
     title: "Choose Your Perspective",
-    body: "MoulderGeist adapts every ledger note into calm, plain English — whether you live in the home, own or manage it, or review streets for a council.",
+    body: "MoulderGeist adapts every ledger note into calm, plain English, whether you live in the home, own or manage it, or review streets for a council.",
     icon: UsersThree,
   },
   {
@@ -32,7 +32,7 @@ const TOUR_STEPS = [
   },
   {
     title: "Test How Cold Walls Trigger Condensation",
-    body: "Drag 'Home Warmth' down to 14°C to see uninsulated masonry cool below dew point — evidence that cold surfaces cause damp, never resident blame.",
+    body: "Drag 'Home Warmth' down to 14°C to see uninsulated masonry cool below dew point: evidence that cold surfaces cause damp, never resident blame.",
     icon: ThermometerCold,
   },
   {

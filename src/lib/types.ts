@@ -121,7 +121,7 @@ export interface AwaabDeadlines {
   statutoryStatusNote: string;
   // Awaab's Law is England social-housing law. False for Scotland, Wales
   // and Northern Ireland, where the dates above are NOT statutory deadlines
-  // (the ISO fields are then empty strings — see computeAwaabDeadlines).
+  // (the ISO fields are then empty strings - see computeAwaabDeadlines).
   appliesInEngland: boolean;
 }
 

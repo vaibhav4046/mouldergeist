@@ -16,11 +16,11 @@ Scope: a small public web app with three proxy routes and optional Google sign-i
 
 ## Headers (set in `next.config` or middleware)
 
-- `Content-Security-Policy` — default-src 'self'; allow only the tile host, and `worker-src 'self' blob:` for MapLibre
+- `Content-Security-Policy` - default-src 'self'; allow only the tile host, and `worker-src 'self' blob:` for MapLibre
 - `Strict-Transport-Security` (Vercel serves HTTPS)
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: strict-origin-when-cross-origin`
-- `Permissions-Policy` — deny camera, microphone, geolocation unless used
+- `Permissions-Policy` - deny camera, microphone, geolocation unless used
 
 ## About "encryption"
 

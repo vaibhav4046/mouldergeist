@@ -34,7 +34,7 @@ interface MoulderGeistCockpitProps {
 }
 
 function bandFromScore(score: number | null): string {
-  if (score === null) return "—";
+  if (score === null) return "N/A";
   if (score >= 92) return "A";
   if (score >= 81) return "B";
   if (score >= 69) return "C";
@@ -248,7 +248,7 @@ export function MoulderGeistCockpit({
       return {
         scannedCount: 0,
         avgEpcScore: null,
-        avgEpcBand: "—",
+        avgEpcBand: "N/A",
         belowCPercent: 0,
         criticalMouldCount: 0,
         assumedFabricRatePct: 0,

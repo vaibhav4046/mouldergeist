@@ -161,7 +161,7 @@ export function HygrothermalHud({
 
         {assumptions.indoorTempC < 18 && (
           <p className="mt-2 rounded-lg border border-[#D9641A]/50 bg-[#120D1A]/85 px-2.5 py-1.5 text-[11px] leading-snug text-[#FFB37A]">
-            Below 18°C — cold rooms chill old brick walls and reflect heating cost, never blame.
+            Below 18°C: cold rooms chill old brick walls and reflect heating cost, never blame.
           </p>
         )}
       </div>

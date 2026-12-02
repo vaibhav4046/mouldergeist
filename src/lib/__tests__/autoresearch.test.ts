@@ -8,7 +8,7 @@ import {
 } from "@/lib/autoresearch";
 import type { AutoresearchResult } from "@/lib/types";
 
-// Shared fixture — solid-brick worst-case scenario
+// Shared fixture - solid-brick worst-case scenario
 const BASE_PARAMS = {
   wallDescription: "Solid brick, no insulation",
   currentWallUValue: 2.1,
@@ -92,7 +92,7 @@ describe("runAutoresearchRatchet (disableNetwork=true)", () => {
     expect(result.baseline.epcScore).toBe(42);
   });
 
-  it("custom budget cap is respected — no KEEP iteration exceeds it", async () => {
+  it("custom budget cap is respected - no KEEP iteration exceeds it", async () => {
     const tightBudget = { ...BASE_PARAMS, budgetCapGBP: 2000 };
     const result = await runAutoresearchRatchet(tightBudget);
     for (const iter of result.iterations) {

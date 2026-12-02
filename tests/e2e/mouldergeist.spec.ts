@@ -222,7 +222,12 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     });
 
     // Switch to Cardiff CF24 4AJ -> Wales statutory accuracy (Renting Homes Wales Act, NOT England Awaab's Law)
+    const cardiffRadarRes = page.waitForResponse(
+      (res) => res.url().includes("/api/radar") && res.url().includes("CF24"),
+      { timeout: 25_000 },
+    );
     await page.getByTestId("hotspot-chip-CF244AJ").click();
+    await cardiffRadarRes;
     await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({ timeout: 20_000 });
     await page.getByTestId("property-pin-btn").first().click();
     await page.getByTestId("tab-legal").click();

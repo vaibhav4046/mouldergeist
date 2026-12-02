@@ -41,7 +41,7 @@ flowchart LR
   Radar --> Weather[\"Open-Meteo (Live + 72h T, RH, Dew Point)\"]
   Radar --> EPC[\"GOV.UK MHCLG Beta EPC API (UPRN Dedup + Assumed Fabric Audit)\"]
   Postcodes -->|Scotland / NI| Honesty[\"Regional Boundary Honesty Banner (Zero Fabricated EPCs)\"]
-  Weather --> VTT[\"Pure Finnish VTT + ISO 13788 Engine (<5ms client recalculation)\"]
+  Weather --> VTT[\"ISO 13788 surface-condensation model with a VTT-style 0–6 risk index\"]
   EPC --> VTT
   VTT --> RadarUI
   RadarUI --> Auto[\"POST /api/autoresearch -> Groq qwen/qwen3.8-27b (KEEP/DISCARD Fix Plan)\"]
@@ -50,7 +50,7 @@ flowchart LR
 ```
 
 ### Unified Real-Time Satellite + Three.js Geospatial Engine (Zero Toy Blocks)
-- **Dual-Zoom High-Resolution UK Aerial Photography:** Esri World Imagery Clarity (`z0–z18`) seamlessly cross-fading into Esri World Imagery Ultra (`z18–z19`, smooth overzoom to `z20.8`) so zooming onto any house reveals individual skylights, chimneys, garden walls, zebra crossings, trees, and cars.
+- **Dual-Zoom High-Resolution UK Aerial Photography:** Esri World Imagery Clarity (`z0–z18`) seamlessly cross-fading into Esri World Imagery (high-zoom, `z18–z19`, smooth overzoom to `z20.8`) so zooming onto any house reveals individual skylights, chimneys, garden walls, zebra crossings, trees, and cars.
 - **Embedded Three.js WebGL `CustomLayerInterface` (`src/lib/three-satellite-layer.ts`):** Shares MapLibre's live 3D camera matrix to render real-time physics-driven volumetric condensation mist plumes rising from high-risk rooftops, a rotating 3D brass surveyor halo on the inspected home, and live weather dew/rain motes driven by Open-Meteo telemetry.
 - **Live Hybrid Roads, Readable Street Labels & Optional 3D Roof Relief:** OpenFreeMap (`openmaptiles`) high-contrast white-on-obsidian street names, landmark labels, instant rich pin hover inspection cards, AWS Terrarium 3D DEM terrain, and toggleable **`3D Roofs`** real OSM building volumes.
 - **Optional Google Photorealistic 3D Tiles Upgrade:** Setting `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` unlocks `GoogleSpooky3DMap` (`@vis.gl/react-google-maps/3d`) automatically.
@@ -98,7 +98,7 @@ Mouldergeist is built around the law as it actually stands on 2 December 2026. A
 - **Private rented sector — not covered yet:** Awaab's Law does **not** currently apply to private tenancies. The government consultation *"Extending Awaab's Law to private rented tenancies and to licences"* (opened 9 October 2026) **closes at 11:59pm on 18 December 2026**; the earliest it could start is 2027.
 - **£7,000 Category 1 fines (in force since 22 June 2026):** councils can impose a civil penalty of **up to £7,000** where a Category 1 hazard has not been removed when it would have been reasonably practicable to do so (Housing Act 2004 s.6A, inserted by the Renters' Rights Act 2025).
 - **2030 EPC-C PRS MEES (England & Wales):**
-  - Single compliance deadline: **1 October 2030** (score ≥ 69)
+  - Single compliance deadline: **1 October 2030** (score ≥ 69 on the proposed single-metric check — indicative only: the confirmed regime is dual-metric under the Home Energy Model and legislation is still awaited)
   - Cost cap: **£10,000** (or 10% of property value, whichever is lower); qualifying spend since **1 October 2025** counts toward the cap.
 
 Sources: [Awaab's Law Phase 2 guidance for social landlords (GOV.UK)](https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-landlords) · [Extending Awaab's Law to private rented tenancies — consultation (GOV.UK)](https://www.gov.uk/government/consultations/extending-awaabs-law-to-private-rented-tenancies-and-to-licences/extending-awaabs-law-to-private-rented-tenancies-and-to-licences) · [Crack down on dangerous rented homes as new £7k fines kick in (GOV.UK, 21 June 2026)](https://www.gov.uk/government/news/crack-down-on-dangerous-rented-homes-as-new-7k-fines-kick-in) · [What's changing under phase 2 of Awaab's law (Shelter England)](https://england.shelter.org.uk/professional_resources/news_and_updates/whats_changing_under_phase_2_of_awaabs_law)

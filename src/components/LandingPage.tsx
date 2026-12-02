@@ -249,6 +249,7 @@ export function LandingPage() {
                 hauntScore={speaking ? 58 : 22}
                 speaking={speaking}
                 speechLevel={speechLevel}
+                priority
               />
 
               <div className="space-y-2">
@@ -332,6 +333,8 @@ export function LandingPage() {
                 <img
                   src="/art/wall-section-plate.jpg"
                   alt="Copperplate architectural cutaway of cold brick wall meeting warm indoor air"
+                  loading="lazy"
+                  decoding="async"
                   className="h-auto w-full object-cover"
                 />
               </div>
@@ -451,6 +454,8 @@ export function LandingPage() {
                 <img
                   src="/art/bride-scholar.jpg"
                   alt="Engraved Victorian scholar measuring moisture with a brass barometer and condenser flask"
+                  loading="lazy"
+                  decoding="async"
                   className="h-auto w-full object-cover"
                 />
               </div>

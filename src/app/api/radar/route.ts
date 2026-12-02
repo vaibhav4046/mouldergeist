@@ -56,18 +56,25 @@ export async function GET(req: NextRequest) {
       buildRadarProperty(prop, postcode.latitude, postcode.longitude, idx, assumptions, weather),
     );
 
-    // Adjacent postcode enrichment — England & Wales only
+    // Adjacent postcode enrichment — England & Wales only. Radius widened
+    // to 800 m with up to 3 targets: city-centre postcodes (e.g. L1 8JQ)
+    // often hold no domestic EPC records themselves but sit metres from
+    // residential streets that do.
+    // Track where the shown properties actually came from, so the
+    // epcDataSource label below reflects reality.
+    let adjacentSource: "live-mhclg" | "cached-snapshot" | null = null;
+    const adjacentPostcodes: string[] = [];
     if (postcode.isEnglandOrWales) {
       const adjacentPcs = await lookupNearbyPostcodes(
         postcode.latitude,
         postcode.longitude,
-        350,
-        3,
+        800,
+        6,
       ).catch(() => []);
 
       const adjTargets = adjacentPcs
         .filter((p) => p.isEnglandOrWales && p.normalized !== postcode.normalized)
-        .slice(0, 2);
+        .slice(0, 3);
 
       if (adjTargets.length > 0) {
         const adjEpcResults = await Promise.all(
@@ -89,6 +96,11 @@ export async function GET(req: NextRequest) {
             const prop = adjEpcResults[pi].properties[i];
             if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
             seenCerts.add(prop.certificateNumber);
+            if (!adjacentPostcodes.includes(p.normalized)) adjacentPostcodes.push(p.normalized);
+            if (adjEpcResults[pi].source === "live-mhclg") adjacentSource = "live-mhclg";
+            else if (adjEpcResults[pi].source === "cached-snapshot" && adjacentSource === null) {
+              adjacentSource = "cached-snapshot";
+            }
             properties.push(
               buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
             );
@@ -111,14 +123,41 @@ export async function GET(req: NextRequest) {
     ).length;
 
     const fetchedAt = new Date().toISOString();
+
+    // epcDataSource must describe where the returned properties actually
+    // came from. The old code reported the base postcode's result even
+    // when every property came from adjacent postcodes, so BS2 8XJ and
+    // SW1A 1AA showed real homes labelled "none-found".
+    const baseCount = epcResult.properties.length;
+    const effectiveSource =
+      baseCount > 0
+        ? epcResult.source
+        : adjacentSource ?? epcResult.source;
+
+    const message =
+      scannedCount === 0
+        ? postcode.isEnglandOrWales
+          ? `No EPC records were found for ${postcode.normalized} or for nearby postcodes within about 800 m. City-centre, commercial and very new postcodes often have no domestic EPC certificates yet — try a nearby residential postcode, for example on the next street.`
+          : `The EPC register covers England and Wales only, so no EPC records exist for ${postcode.normalized} (${postcode.country}). Live weather is shown instead — for certificates in ${postcode.country}, use that nation's EPC register.`
+        : adjacentPostcodes.length > 0 && baseCount === 0
+          ? `No EPC records exist for ${postcode.normalized} itself; the ${scannedCount} homes shown are from nearby postcodes (${adjacentPostcodes.join(", ")}).`
+          : undefined;
+
     const payload: RadarResponse = {
       fetchedAt,
       postcode,
       weather,
       assumptions,
-      epcDataSource: epcResult.source,
+      epcDataSource: effectiveSource,
       properties,
-      awaabPreview: computeAwaabDeadlines(fetchedAt),
+      awaabPreview: computeAwaabDeadlines(
+        fetchedAt,
+        undefined,
+        postcode.country === "England",
+        postcode.country,
+      ),
+      ...(message ? { message } : {}),
+      ...(adjacentPostcodes.length > 0 ? { adjacentPostcodes } : {}),
       kpis: {
         scannedCount,
         avgEpcScore,

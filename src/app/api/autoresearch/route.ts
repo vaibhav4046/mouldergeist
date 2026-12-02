@@ -26,6 +26,10 @@ const BodySchema = z.object({
   outdoorRhPct: z.number().min(10).max(100),
   hourlyForecast: z.array(HourlyWeatherPointSchema).max(72).optional(),
   budgetCapGBP: z.number().min(0).max(100000).optional(),
+  // EPC fabric evidence beyond the walls string (roofs, floors, windows),
+  // used to skip measures the EPC already lists as present.
+  fabricNotes: z.string().max(500).optional(),
+  existingMeasureIds: z.array(z.string().max(64)).max(16).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -59,6 +63,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     outdoorRhPct,
     hourlyForecast,
     budgetCapGBP,
+    fabricNotes,
+    existingMeasureIds,
   } = parsed.data;
 
   try {
@@ -72,6 +78,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       outdoorRhPct,
       hourlyForecast: hourlyForecast ?? [],
       budgetCapGBP,
+      fabricNotes,
+      existingMeasureIds,
     });
 
     return NextResponse.json(result, {

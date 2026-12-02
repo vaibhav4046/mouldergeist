@@ -1,5 +1,12 @@
 import type { IndoorAssumptions, HourlyWeatherPoint, HourlySurfacePoint, VttAssessment, MascotState } from "@/lib/types";
 
+// Honesty note: this is an ISO 13788 surface-condensation model with a
+// VTT-STYLE 0–6 risk index — a custom excess-RH heuristic calibrated to
+// the shape of the VTT mould model (Hukka & Viitanen 1999). It is NOT the
+// VTT model itself and must not be called "Pure Finnish VTT" anywhere in
+// copy. No benchmark exists for client recalculation speed, so no timing
+// claim is made here either.
+
 export function saturationVapourPressurePa(tempC: number): number {
   return 610.94 * Math.exp((17.625 * tempC) / (tempC + 243.04));
 }

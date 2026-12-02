@@ -82,7 +82,11 @@ export function HygrothermalHud({
                 : "..."}
             </div>
             <div className="text-[10px] text-[#DDD3C0]">
-              {ukContext ? `Soil ${ukContext.ground.soilMoisturePct}%` : "Ground"}
+              {ukContext
+                ? ukContext.ground.soilMoisturePct !== null
+                  ? `Soil ${ukContext.ground.soilMoisturePct}%`
+                  : "Soil unavailable"
+                : "Ground"}
             </div>
           </div>
 

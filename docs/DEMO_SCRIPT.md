@@ -1,0 +1,13 @@
+# MoulderGeist Demo Video Script (2m 45s)
+
+*Target max length: 3:00 (2m 45s keeps a 15s safety margin). Record real screen footage only.*
+
+| Time | Visual / Screen | Spoken Voiceover |
+|---|---|---|
+| **0:00 – 0:20** | Cold open on dark Obsidian radar loading `L15 3JA` (Liverpool). Show live Open-Meteo weather + MHCLG EPC pins glowing crimson/cyan. | "Every winter, UK renters reporting black mould hear the same excuse: *open a window.* MoulderGeist replaces blame with real-time building physics." |
+| **0:20 – 0:50** | Click `331 Smithdown Road`. Point to Dewey (`breach` crimson lantern), `Assumed Fabric (2)` badge, Corner `Tsi` vs Dew Point, and 72-hour SVG trajectory. | "We stitch live GOV.UK EPC certificates—deduplicated to the latest UPRN record and audited for assumed fields—with 72-hour Open-Meteo telemetry and the Finnish VTT mould model." |
+| **0:50 – 1:15** | Drag **Indoor Temperature** slider down from `19 °C` to `14 °C`. Watch Haunt Score jump to `100`, pins shift crimson, and neutral fuel-poverty banner appear in `<5 ms`. | "When heating becomes unaffordable and indoor temperatures drop to 14 degrees, constant moisture hits cold solid-brick corners—spiking condensation risk instantly in the browser." |
+| **1:15 – 1:45** | Open **Autoresearch** tab and click **Run Karpathy Autoresearch**. Watch Groq `qwen/qwen3.8-27b` stream 5 `KEEP / DISCARD` iterations (`100 -> 0 · £8,800`). | "Inspired by Karpathy's autoresearch, Groq `qwen/qwen3.8-27b` proposes retrofits inside the £10,000 2030 EPC-C cap, while our deterministic VTT engine accepts or discards each experiment." |
+| **1:45 – 2:10** | Open **Legal & Export** tab (Awaab's Law Phase 2 clock + Print PDF), click **Play Voice Brief** (ElevenLabs), then click **Edinburgh EH1 1YZ** chip to show the **Regional Boundary Honesty Banner**. | "We compute exact Awaab's Law Phase 2 working-day deadlines, play role-tailored ElevenLabs briefs, and refuse to fake Scotland EPCs outside the England & Wales register." |
+| **2:10 – 2:40** | **30s Real Kiro Crew Proof Clip:** Switch to Kiro Crew Desktop / terminal showing `.kiro/specs/mouldergeist/`, real conductor sessions (`chat-4`, `chat-6`, `chat-7`), the `verify-physics-and-guard` hook, and the `fast-check` PBT counterexample fix. | "Under the hood, Antigravity orchestrated Kiro Crew (`v0.14.0`) over MCP—authoring our EARS specs, building the VTT and autoresearch engines, catching a real condensation-clamping bug via `fast-check`, and auditing our legal-tone banner." |
+| **2:40 – 2:45** | End card: MoulderGeist logo + Docker/Kubernetes & GitHub repo URL. | "MoulderGeist: building physics, not blame." |

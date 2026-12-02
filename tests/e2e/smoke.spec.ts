@@ -7,6 +7,6 @@ test("home and health endpoints respond", async ({ page, request }) => {
   expect(body.status).toBe("ok");
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Mouldergeist" })).toBeVisible();
-  await expect(page.getByText("This is a model, not an inspection.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MoulderGeist" })).toBeVisible();
+  await expect(page.getByTestId("kpi-strip")).toBeVisible();
 });

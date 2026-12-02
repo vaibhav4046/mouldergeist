@@ -49,6 +49,7 @@ export function RadarMap({
 }: RadarMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
@@ -142,6 +143,8 @@ export function RadarMap({
     });
 
     return () => {
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
       map.remove();
       mapRef.current = null;
       setMapReady(false);
@@ -161,18 +164,52 @@ export function RadarMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return;
-    const src = map.getSource("mould-pins") as maplibregl.GeoJSONSource | undefined;
-    if (src) {
-      src.setData(geojson);
+    if (!map) return;
+
+    if (mapReady) {
+      const src = map.getSource("mould-pins") as maplibregl.GeoJSONSource | undefined;
+      if (src) {
+        src.setData(geojson);
+      }
     }
-  }, [geojson, mapReady]);
+
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = properties.map((item) => {
+      const color = scoreColor(item.vtt.hauntScore);
+      const isSelected = selectedCert === item.property.certificateNumber;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.title = `${item.property.label} · Haunt ${item.vtt.hauntScore}/100`;
+      el.setAttribute("aria-label", `${item.property.label}, Haunt Score ${item.vtt.hauntScore}`);
+      el.style.width = isSelected ? "22px" : "16px";
+      el.style.height = isSelected ? "22px" : "16px";
+      el.style.borderRadius = "9999px";
+      el.style.backgroundColor = color;
+      el.style.border = isSelected ? "3px solid #F8FAFC" : "2px solid #080B10";
+      el.style.boxShadow = `0 0 18px ${color}`;
+      el.style.cursor = "pointer";
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onSelectProperty(item.property.certificateNumber);
+      });
+      return new maplibregl.Marker({ element: el })
+        .setLngLat([item.longitude, item.latitude])
+        .addTo(map);
+    });
+  }, [geojson, mapReady, properties, selectedCert, onSelectProperty]);
 
   return (
-    <div data-testid="radar-map-container" className="relative h-full w-full overflow-hidden bg-[#080B10]">
+    <div
+      data-testid="radar-map-container"
+      className="relative h-full w-full overflow-hidden bg-[#080B10] bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.09)_0%,rgba(168,85,247,0.05)_38%,transparent_72%)]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.05)_1px,transparent_1px)] bg-[size:48px_48px]"
+      />
       <div
         ref={containerRef}
-        className="h-full w-full"
+        className="relative h-full w-full"
         aria-label="Interactive UK mould risk radar map"
       />
 

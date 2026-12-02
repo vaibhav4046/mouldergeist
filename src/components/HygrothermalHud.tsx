@@ -63,12 +63,12 @@ export function HygrothermalHud({
 
       {/* Fuel Poverty / Heating-Off Simulator */}
       <div className="mt-3 border-t border-slate-400/15 pt-2.5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider text-amber-300 uppercase">
             <Flame className="h-3 w-3" />
-            Heating &amp; Moisture Simulator
+            Heating Simulator
           </span>
-          <span className="text-[10px] text-slate-400">&lt;5ms VTT recalculation</span>
+          <span className="text-[10px] text-slate-400">&lt;5ms live VTT</span>
         </div>
 
         <label className="mt-2 block">

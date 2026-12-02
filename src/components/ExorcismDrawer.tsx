@@ -68,8 +68,8 @@ function TrajectorySparkline({ points }: { points: RadarProperty["vtt"]["hourlyT
         strokeDasharray="4 4"
         strokeWidth="1"
       />
-      <text x={w - 92} y={threshY - 4} fill="#FDA4AF" fontSize="9">
-        80% VTT risk line
+      <text x={pad + 2} y={h - 6} fill="#FDA4AF" fontSize="9">
+        Dashed line: 80% VTT risk threshold
       </text>
       <path d={path} fill="none" stroke="#22D3EE" strokeWidth="2" />
     </svg>
@@ -183,7 +183,7 @@ export function ExorcismDrawer({
     const md = [
       `# MoulderGeist Evidence Pack — ${property.label} (${property.postcode})`,
       ``,
-      `> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.`,
+      `> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice. For help, contact Shelter, Citizens Advice or your council's environmental health team.`,
       ``,
       `- **UPRN:** ${property.uprn}`,
       `- **Certificate:** ${property.certificateNumber} (registered ${property.registrationDate || "n/a"})`,

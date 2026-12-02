@@ -1,0 +1,38 @@
+# Kiro Crew Proof & Audit Log — MoulderGeist (Kiroween 2026)
+
+MoulderGeist was engineered using a verified dual-agent architecture: **Antigravity** (main architect, data connectors, UI/UX, Playwright QA) orchestrating **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** directly over a custom stdio MCP bridge (`kirocrew-mcp/server.py` → `kiro_run_task(mode="conductor")`).
+
+All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Users\lalwa\.kiro\crew\sessions\`) and remain available in Kiro Crew Desktop for live video verification.
+
+---
+
+## 1. Verified Kiro Crew Conductor & Worker Sessions
+
+| Session Slot | Role / Phase | Created (UTC) | Tool Calls | Credits | Wall Time | Verified Output |
+|---|---|---|---|---|---|---|
+| `chat-2-1796171588` | **PR 2:** Steering & EARS Specs | `2026-12-02T00:33Z` | 39+ | — | — | Rewrote `.kiro/steering/product.md`, `.kiro/steering/tech.md`, and `.kiro/specs/mouldergeist/{requirements,design,tasks}.md` |
+| `chat-4-1796172383` + worker `chat-5-1796172463` | **PR 4:** Deterministic Physics & Statutory Clock | `2026-12-02T00:46:23Z` | 14 + 14 (28 total) | `3.6118` | `152.7s` | Conductor spawned a live Kiro Crew worker (`chat-5-1796172463`) to implement `src/lib/vtt-engine.ts`, `src/lib/awaab-clock.ts`, and `src/lib/mees-2030.ts` |
+| `chat-6-1796172678` | **PR 5:** Karpathy Autoresearch Ratchet | `2026-12-02T00:51:18Z` | 23 | `3.5732` | `126.9s` | Implemented `src/lib/autoresearch.ts`, `src/app/api/autoresearch/route.ts`, and `src/lib/__tests__/autoresearch.test.ts` (14 unit tests passing) |
+| `chat-7-1796173224` | **PR 9:** Legal-Tone & Product Audit | `2026-12-02T01:00:25Z` | 25 | `2.7308` | `73.9s` | Audited `ExorcismDrawer.tsx`, `RegionalBoundaryBanner.tsx`, `MoulderGeistCockpit.tsx`; caught and fixed truncated evidence-pack disclaimer banner; ticked `.kiro/specs/mouldergeist/tasks.md` |
+
+---
+
+## 2. Real Bugs Caught by Property-Based Testing & Kiro Audit
+
+### Bug #1 — Surface Condensation Clamping Anomaly (Caught by `fast-check` PBT #4)
+- **Property Tested (`src/lib/__tests__/physics.pbt.test.ts`):** Dropping indoor temperature from `20°C` to `14°C` at constant indoor vapour pressure (simulating heating turned off due to fuel poverty) must never decrease surface condensation risk or `hauntScore`.
+- **Counterexample Found by `fast-check`:** `rhAt20 = 49.51387042778607%`, `outdoorTempC = 0°C` (`seed: 1291554879`, shrunk 26 times) → `expected 56 >= 57`.
+- **Root Cause:** `assessVttRisk()` clamped `surfaceRhPct` to `100%` *before* subtracting `rhCritCurvePct(Tsi)`. Because `rhCrit` rises as `Tsi` drops from `9.5°C` (`90.5%`) to `6.65°C` (`93.35%`), clamping `surfaceRhPct` at `100%` made the excess `100 - 93.35 = 6.65` slightly smaller than `97.6 - 90.5 = 7.1`, even though liquid condensation (`118.4%` saturation ratio) had already formed on the colder corner.
+- **Fix Applied (`src/lib/vtt-engine.ts`):** Retained `rawSurfaceRhPct` for VTT excess computation while clamping displayed `surfaceRhPct` to `[0, 100]`. Re-ran all 120 property iterations → green.
+
+### Bug #2 — Truncated Legal Disclaimer in Markdown Evidence Export (Caught by Kiro Crew Audit `chat-7-1796173224`)
+- **Finding:** Kiro Crew audited `src/components/ExorcismDrawer.tsx` against `.kiro/steering/legal-tone.md` and found the downloadable `.md` Evidence Pack omitted the final sentence (`"For help, contact Shelter, Citizens Advice or your council's environmental health team."`).
+- **Fix Applied:** Kiro Crew patched line 186 of `ExorcismDrawer.tsx` directly and updated `.kiro/specs/mouldergeist/tasks.md`.
+
+---
+
+## 3. Tracked `.kiro/` Artifacts in Repo
+- `.kiro/steering/`: `product.md`, `tech.md`, `science.md`, `design.md`, `legal-tone.md`, `structure.md`
+- `.kiro/specs/mouldergeist/`: `requirements.md` (EARS), `design.md`, `tasks.md`
+- `.kiro/hooks/`: `verify-physics-and-guard.json`, `engine-quality.json`, `repo-guards.json`
+- `.kiro/agents/`: `building-physicist.md`, `ghost-director.md`, `housing-caseworker.md`

@@ -4,9 +4,28 @@ import type { RadarResponse } from "@/lib/types";
 
 interface KpiStripProps {
   kpis: RadarResponse["kpis"];
+  // While the first radar response is still loading, show dashes and a
+  // "Loading…" label instead of zeros — zeros would falsely claim
+  // "0 homes scanned".
+  loading?: boolean;
 }
 
-export function KpiStrip({ kpis }: KpiStripProps) {
+export function KpiStrip({ kpis, loading = false }: KpiStripProps) {
+  if (loading) {
+    return (
+      <footer
+        data-testid="kpi-strip"
+        className="kiro-glass no-print z-20 flex flex-wrap items-center justify-between gap-3 border-x-0 border-b-0 border-t border-[#F2E9D8]/20 px-4 py-2 text-xs"
+      >
+        <span className="font-display text-sm font-bold text-[#F2E9D8]">
+          Loading live radar data…
+        </span>
+        <span className="font-mono-num text-[11px] text-[#DDD3C0]">
+          Avg EPC — · Below 2030 C — · Assumed fabric —
+        </span>
+      </footer>
+    );
+  }
   return (
     <footer
       data-testid="kpi-strip"

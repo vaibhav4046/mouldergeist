@@ -42,7 +42,9 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Positive input ventilation (PIV)",
     costGBP: 1250,
     deltaRhPct: -11,
-    deltaEpcScore: 2,
+    // Ventilation alone does not change the SAP fabric score much: EPC gain
+    // is small. Do not let non-fabric measures drive a large EPC climb.
+    deltaEpcScore: 1,
     summary: "Loft-mounted PIV unit circulates filtered air, reducing indoor relative humidity by approximately 11 percentage points.",
   },
   {
@@ -50,7 +52,9 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Mechanical ventilation with heat recovery (MVHR)",
     costGBP: 4800,
     deltaRhPct: -15,
-    deltaEpcScore: 4,
+    // As above: a ventilation unit is not a fabric upgrade; keep its EPC
+    // contribution small so the EPC total stays tied to real fabric work.
+    deltaEpcScore: 2,
     summary: "Whole-house MVHR system recovers heat from exhaust air and reduces indoor humidity by approximately 15 percentage points.",
   },
   {
@@ -67,7 +71,8 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     name: "Smart TRV balancing",
     costGBP: 650,
     deltaIndoorTempC: 1.1,
-    deltaEpcScore: 3,
+    // Controls-only measure: small EPC contribution, not a fabric upgrade.
+    deltaEpcScore: 2,
     summary: "Thermostatic radiator valves with smart controls and room-by-room balancing, estimated to raise average indoor temperature by 1.1 °C.",
   },
   {
@@ -76,10 +81,108 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
     costGBP: 450,
     deltaIndoorTempC: 0.4,
     deltaRhPct: -4,
-    deltaEpcScore: 2,
+    // Sealing gaps helps comfort but is not a fabric upgrade; small EPC gain.
+    deltaEpcScore: 1,
     summary: "Sealing gaps around windows, doors and floorboards reduces cold-air infiltration and lowers indoor humidity slightly.",
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Fabric awareness
+// ---------------------------------------------------------------------------
+//
+// The EPC already records some measures as present (e.g. "Pitched, 270 mm
+// loft insulation"). Recommending those again is physically wrong, so the
+// ratchet excludes any catalogue measure the supplied fabric text already
+// evidences. Detection is deliberately conservative: a measure is treated
+// as present only on a positive match with no loft/wall-specific negation
+// ("no loft insulation", "loft insulation: none") nearby. "No insulation"
+// on the walls must NOT cancel a loft-insulation match, so negations are
+// checked per element, not on the whole string.
+
+// A home can only sensibly have ONE whole-house ventilation system. Keeping
+// both PIV and MVHR wastes budget and double-counts the same humidity drop.
+function ventilationSibling(id: string): string | null {
+  if (id === "piv-ventilation") return "mvhr-ventilation";
+  if (id === "mvhr-ventilation") return "piv-ventilation";
+  return null;
+}
+
+// Residual risk is never zero: one intervention cannot remove every mould
+// driver (cold bridges, occupancy moisture, weather) in a real home. The
+// planner therefore floors the reported post-intervention risk instead of
+// ever claiming absolute-zero mould risk.
+export const RESIDUAL_HAUNT_FLOOR = 8;
+export const RESIDUAL_VTT_FLOOR = 0.4;
+
+// EPC gains are tied to fabric work. Non-fabric measures (ventilation,
+// draught proofing, controls) may each add a little, but their combined
+// EPC gain is capped so the score cannot climb steeply while the wall
+// U-value stays unchanged.
+const NON_FABRIC_IDS = new Set([
+  "piv-ventilation",
+  "mvhr-ventilation",
+  "smart-trv-balancing",
+  "draught-proofing",
+]);
+export const NON_FABRIC_EPC_CAP = 4;
+
+export function detectAlreadyPresentMeasures(
+  wallDescription: string,
+  fabricNotes = "",
+): Set<string> {
+  const walls = wallDescription.toLowerCase();
+  const fabric = fabricNotes.toLowerCase();
+  const all = `${walls} ${fabric}`;
+  const present = new Set<string>();
+
+  // Loft: positive evidence is a stated depth (270/300 mm) or an explicit
+  // "loft insulation" phrase, unless the roof text negates it.
+  const loftNegated =
+    /no loft insulation|loft insulation.{0,25}(none|missing|not present)|no insulation to (the )?loft/.test(
+      fabric,
+    ) || /loft.{0,25}no insulation/.test(fabric);
+  if (
+    !loftNegated &&
+    (/270\s*mm|300\s*mm/.test(fabric) || /loft insulation/.test(all))
+  ) {
+    present.add("loft-insulation-270mm");
+  }
+
+  // Cavity fill needs a cavity. Solid brick / solid stone / system-built
+  // walls have none to fill, and an already-filled cavity needs no refill.
+  if (
+    /solid brick|solid wall|solid stone|stone wall|system built|no cavity/.test(walls) ||
+    /filled cavity|cavity.{0,20}insulat|insulated cavity/.test(all)
+  ) {
+    present.add("cavity-wall-insulation");
+  }
+
+  // Internal wall insulation already fitted.
+  if (/internal wall insulation|internal.{0,20}insulat/.test(all)) {
+    present.add("internal-wall-insulation");
+  }
+
+  // Glazing already double/triple glazed (and not single glazed).
+  if (
+    (/double glaz|triple glaz/.test(all)) &&
+    !/single glaz/.test(all)
+  ) {
+    present.add("double-glazing");
+  }
+
+  // Ventilation already present.
+  if (/positive input ventilation|\bpiv\b|mechanical ventilation|mvhr/.test(all)) {
+    present.add("piv-ventilation");
+    present.add("mvhr-ventilation");
+  }
+
+  // Controls / draught proofing already present.
+  if (/thermostatic radiator|\btrv\b/.test(all)) present.add("smart-trv-balancing");
+  if (/draught[- ]proof/.test(all)) present.add("draught-proofing");
+
+  return present;
+}
 
 // ---------------------------------------------------------------------------
 // Ratchet params
@@ -97,6 +200,13 @@ interface RatchetParams {
   budgetCapGBP?: number;
   maxIterations?: number;
   disableNetwork?: boolean;
+  // Free-text EPC fabric evidence beyond the walls string (roofs, floors,
+  // windows), e.g. "Pitched, 270 mm loft insulation | Suspended, no
+  // insulation (assumed) | Fully double glazed". Used only to skip measures
+  // the EPC already lists as present.
+  fabricNotes?: string;
+  // Explicit catalogue ids already installed, when the caller knows them.
+  existingMeasureIds?: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -119,16 +229,29 @@ function buildSystemPrompt(
   remainingBudgetGBP: number,
   currentHaunt: number,
   currentEpc: number,
+  excludedIds: string[] = [],
+  fabricEvidence = "",
 ): string {
   const candidateList = catalog.map((c) => `- id: "${c.id}", name: "${c.name}", cost: £${c.costGBP}, summary: ${c.summary}`).join("\n");
   const keptIds = kept.map((k) => k.interventionId).join(", ") || "none";
   const discardedIds = discarded.map((d) => `${d.interventionId} (${d.reason})`).join(", ") || "none";
+  const excludedLine =
+    excludedIds.length > 0
+      ? `Already installed or not applicable to this home (NEVER propose these): ${excludedIds.join(", ")}.`
+      : "No measures are excluded for this home.";
+  const fabricLine = fabricEvidence
+    ? `EPC fabric evidence for this home: ${fabricEvidence}`
+    : "No EPC fabric evidence supplied beyond the wall description.";
 
   return [
     "You are a UK building retrofit adviser evaluating which intervention to propose next.",
     "Rules: respond ONLY with a valid JSON object { \"interventionId\": \"<id>\", \"rationale\": \"<one sentence>\" }.",
     "Pick one intervention from the remaining candidates that is most likely to reduce mould risk.",
     "Never use forbidden words: proves, detects, diagnoses, guaranteed.",
+    "Never recommend a measure the EPC already lists as installed, and never recommend both PIV and MVHR ventilation systems for the same home — one whole-house ventilation system only.",
+    "",
+    fabricLine,
+    excludedLine,
     "",
     `Current haunt score (0-100, lower is better): ${currentHaunt}`,
     `Current EPC score (higher is better): ${currentEpc}`,
@@ -150,6 +273,8 @@ async function groqPropose(
   remainingBudgetGBP: number,
   currentHaunt: number,
   currentEpc: number,
+  excludedIds: string[] = [],
+  fabricEvidence = "",
 ): Promise<GroqProposal | null> {
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return null;
@@ -157,7 +282,7 @@ async function groqPropose(
   const remaining = catalog.filter((c) => candidateIds.includes(c.id));
   if (remaining.length === 0) return null;
 
-  const systemPrompt = buildSystemPrompt(remaining, kept, discarded, remainingBudgetGBP, currentHaunt, currentEpc);
+  const systemPrompt = buildSystemPrompt(remaining, kept, discarded, remainingBudgetGBP, currentHaunt, currentEpc, excludedIds, fabricEvidence);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
@@ -240,7 +365,21 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     budgetCapGBP = 10000,
     maxIterations = 5,
     disableNetwork = false,
+    fabricNotes = "",
+    existingMeasureIds = [],
   } = params;
+
+  // Fabric-aware exclusions: never propose a measure the EPC already lists
+  // as present, or one that cannot apply to this wall type (e.g. cavity
+  // fill on solid brick). These stay excluded for the whole run and are
+  // also passed to the LLM prompt so it cannot re-propose them.
+  const excludedIds = new Set<string>([
+    ...detectAlreadyPresentMeasures(wallDescription, fabricNotes),
+    ...existingMeasureIds,
+  ]);
+  const fabricEvidence = [wallDescription, fabricNotes].filter(Boolean).join(" | ");
+  // The ventilation sibling of a kept system is excluded once chosen.
+  const blockedVentilation = new Set<string>();
 
   // Baseline evaluation
   const baselineVtt = assessVttRisk({
@@ -266,6 +405,10 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   let currentUValue = baseline.wallUValue;
   let currentIndoor = { ...indoor };
   let cumulativeCost = 0;
+  // EPC points earned so far from non-fabric measures (capped: see
+  // NON_FABRIC_EPC_CAP). Fabric measures are uncapped — they change the
+  // U-value the EPC score is actually tied to.
+  let nonFabricEpcGain = 0;
 
   const iterations: AutoresearchIteration[] = [];
   const keptInterventions: AutoresearchIntervention[] = [];
@@ -275,7 +418,11 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
 
   for (let i = 1; i <= maxIterations; i++) {
     const remainingCandidates = RETROFIT_CATALOG.filter(
-      (c) => !usedIds.has(c.id) && cumulativeCost + c.costGBP <= budgetCapGBP,
+      (c) =>
+        !usedIds.has(c.id) &&
+        !excludedIds.has(c.id) &&
+        !blockedVentilation.has(c.id) &&
+        cumulativeCost + c.costGBP <= budgetCapGBP,
     ).map((c) => c.id);
 
     if (remainingCandidates.length === 0) {
@@ -315,6 +462,8 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
         budgetCapGBP - cumulativeCost,
         currentHaunt,
         currentEpc,
+        [...excludedIds, ...blockedVentilation],
+        fabricEvidence,
       );
       if (groqResult) {
         groqSucceeded = true;
@@ -350,12 +499,28 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     overrideWallUValue: newUValue,
     });
 
-    const afterHaunt = afterVttAssessment.hauntScore;
-    const afterVtt = afterVttAssessment.vttIndex;
-    const afterEpc = currentEpc + intervention.deltaEpcScore;
+    const afterHauntRaw = afterVttAssessment.hauntScore;
+    const afterVttRaw = afterVttAssessment.vttIndex;
+    // Residual-risk floor: no single intervention takes a real home to
+    // absolute-zero mould risk. Report the floored values so the plan can
+    // never claim haunt 0 / VTT 0.
+    const afterHaunt = Math.max(RESIDUAL_HAUNT_FLOOR, afterHauntRaw);
+    const afterVtt = Math.max(RESIDUAL_VTT_FLOOR, afterVttRaw);
+    // Tie EPC deltas to real savings: cap the EPC gain a non-fabric
+    // measure can still add once the non-fabric cap is reached, so the
+    // score cannot climb steeply while the wall U-value is unchanged.
+    // EPC scores are also hard-capped at 100.
+    let effectiveDeltaEpc = intervention.deltaEpcScore;
+    if (NON_FABRIC_IDS.has(intervention.id)) {
+      effectiveDeltaEpc = Math.max(
+        0,
+        Math.min(effectiveDeltaEpc, NON_FABRIC_EPC_CAP - nonFabricEpcGain),
+      );
+    }
+    const afterEpc = Math.min(100, currentEpc + effectiveDeltaEpc);
     const deltaHaunt = afterHaunt - currentHaunt;
     const deltaVtt = afterVtt - currentVtt;
-    const deltaEpc = intervention.deltaEpcScore;
+    const deltaEpc = afterEpc - currentEpc;
     const newCumulative = cumulativeCost + intervention.costGBP;
 
     // Ratchet rule: KEEP only if improvement AND within budget AND not duplicate
@@ -409,6 +574,10 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       currentUValue = newUValue;
       currentIndoor = newIndoor;
       cumulativeCost = newCumulative;
+      if (NON_FABRIC_IDS.has(intervention.id)) nonFabricEpcGain += deltaEpc;
+      // One whole-house ventilation system only: block its sibling.
+      const sibling = ventilationSibling(intervention.id);
+      if (sibling) blockedVentilation.add(sibling);
       keptInterventions.push(intervention);
     }
   }
@@ -416,7 +585,7 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   const meesResult = assessMees2030(currentEpc, params.epcBand);
 
   return {
-    reasoner: groqSucceeded ? "groq/qwen3.8-27b" : "deterministic-fallback",
+    reasoner: groqSucceeded ? "qwen/qwen3.8-27b" : "deterministic-fallback",
     budgetCapGBP,
     baseline,
     finalState: {

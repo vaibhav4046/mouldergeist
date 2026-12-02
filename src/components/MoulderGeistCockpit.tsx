@@ -29,6 +29,10 @@ interface MoulderGeistCockpitProps {
   initialPostcode?: string;
   initialRole?: PersonaRole;
   skipTourDefault?: boolean;
+  // Radar payload fetched server-side by /radar so the first paint already
+  // shows real KPIs instead of "Loading…" and zeroed counts. The client
+  // still re-fetches on search; this is only the first-paint seed.
+  initialRadar?: RadarResponse | null;
 }
 
 function bandFromScore(score: number | null): string {
@@ -46,9 +50,10 @@ export function MoulderGeistCockpit({
   initialPostcode = "L15 3JA",
   initialRole = "tenant",
   skipTourDefault = false,
+  initialRadar = null,
 }: MoulderGeistCockpitProps) {
-  const [radar, setRadar] = useState<RadarResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [radar, setRadar] = useState<RadarResponse | null>(initialRadar);
+  const [loading, setLoading] = useState(!initialRadar);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<PersonaRole>(initialRole);
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
@@ -174,8 +179,24 @@ export function MoulderGeistCockpit({
   }, []);
 
   useEffect(() => {
+    if (initialRadar) return; // Server-side seed already present; no flash of zeroed KPIs.
     void scanPostcode(initialPostcode);
-  }, [scanPostcode, initialPostcode]);
+  }, [scanPostcode, initialPostcode, initialRadar]);
+
+  // Seed derived state from the server-side radar payload (selection,
+  // discovered postcodes) so the first paint matches a post-fetch state.
+  useEffect(() => {
+    if (!initialRadar) return;
+    const nextSet = new Set<string>([initialRadar.postcode.normalized]);
+    for (const item of initialRadar.properties) {
+      if (item.property.postcode) nextSet.add(item.property.postcode);
+    }
+    discoveredPostcodesRef.current = nextSet;
+    setDiscoveredPostcodesCount(nextSet.size);
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setSelectedCert(initialRadar.properties[0]?.property.certificateNumber ?? null);
+    }
+  }, [initialRadar]);
 
   useEffect(() => {
     if (!radar?.postcode) return;
@@ -460,6 +481,15 @@ export function MoulderGeistCockpit({
               {error}
             </div>
           )}
+
+          {radar?.message && !loading && (
+            <div
+              role="status"
+              className="kiro-glass absolute top-4 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
+            >
+              {radar.message}
+            </div>
+          )}
         </div>
 
         {selectedProperty && (
@@ -488,7 +518,7 @@ export function MoulderGeistCockpit({
         onClose={closeTour}
       />
 
-      <KpiStrip kpis={liveKpis} />
+      <KpiStrip kpis={liveKpis} loading={loading && !radar} />
     </div>
   );
 }

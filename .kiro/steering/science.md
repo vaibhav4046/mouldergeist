@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "src/engine/**"
+fileMatchPattern: "src/lib/**"
 ---
 
 # Science

@@ -11,6 +11,19 @@ const QuerySchema = z.object({
   england: z.enum(["true", "false"]).default("true"),
 });
 
+// UK postcode shape (area + district + sector + unit). This checks the
+// format only — a well-formed but non-existent postcode such as XX1 1XX is
+// caught by the postcodes.io existence check below.
+const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+
+// Rough UK bounding box. Coordinates outside it (e.g. 0, 0 in the Atlantic)
+// cannot belong to a UK postcode and are rejected rather than answered
+// with null-filled ground/flood data.
+const UK_LAT_MIN = 49;
+const UK_LAT_MAX = 61;
+const UK_LNG_MIN = -9;
+const UK_LNG_MAX = 2;
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const parsed = QuerySchema.safeParse({
@@ -23,6 +36,40 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
   const { lat, lng, postcode, england } = parsed.data;
+
+  const compactPostcode = postcode.trim().toUpperCase().replace(/\s+/g, '');
+  if (!UK_POSTCODE_RE.test(postcode.trim())) {
+    return NextResponse.json(
+      { error: `Postcode "${postcode.trim()}" is not a valid UK postcode format.` },
+      { status: 400 },
+    );
+  }
+  if (lat < UK_LAT_MIN || lat > UK_LAT_MAX || lng < UK_LNG_MIN || lng > UK_LNG_MAX) {
+    return NextResponse.json(
+      { error: `Coordinates (${lat}, ${lng}) are outside the United Kingdom.` },
+      { status: 400 },
+    );
+  }
+
+  // Existence check: a well-formed but invented postcode (XX1 1XX) must
+  // 400, not return 200 with null-filled ground/flood data. Fail open if
+  // the lookup itself errors — a postcodes.io outage must not block real
+  // postcodes.
+  try {
+    const lookup = await fetch(
+      `https://api.postcodes.io/postcodes/${encodeURIComponent(compactPostcode)}`,
+      { signal: AbortSignal.timeout(4000) },
+    );
+    if (lookup.status === 404) {
+      return NextResponse.json(
+        { error: `Postcode "${postcode.trim()}" was not found.` },
+        { status: 400 },
+      );
+    }
+  } catch {
+    // Lookup unavailable — proceed with the supplied coordinates.
+  }
+
   const context = await fetchUkOpenContext({
     lat,
     lng,

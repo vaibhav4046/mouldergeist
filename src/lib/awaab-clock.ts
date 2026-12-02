@@ -36,8 +36,41 @@ export function addWorkingDays(startDate: Date, workingDays: number, holidays?: 
   return current;
 }
 
-export function computeAwaabDeadlines(reportedAtIso: string, holidays?: Set<string>): AwaabDeadlines {
+export function computeAwaabDeadlines(
+  reportedAtIso: string,
+  holidays?: Set<string>,
+  // Awaab's Law applies to social housing in England only. Pass false for
+  // Scotland, Wales and Northern Ireland: the returned dates are then empty
+  // strings and the note explains which regime applies instead, so the API
+  // never presents English statutory deadlines for a home outside England.
+  // Wales note: repairing duties there sit under the Renting Homes (Wales)
+  // Act 2016, not Awaab's Law. Scotland note: the Scottish repairing
+  // standard applies instead.
+  appliesInEngland = true,
+  country = "England",
+): AwaabDeadlines {
   const reported = new Date(reportedAtIso);
+
+  if (!appliesInEngland) {
+    const empty = "";
+    const note =
+      country === "Scotland"
+        ? "Awaab's Law does not apply in Scotland: it is England social-housing law. Scottish homes are covered by the Scottish repairing standard instead, so no Awaab deadlines are shown here."
+        : country === "Wales"
+          ? "Awaab's Law does not apply in Wales: it is England social-housing law. Welsh homes are covered by landlord repairing duties under the Renting Homes (Wales) Act 2016 instead, so no Awaab deadlines are shown here."
+          : "Awaab's Law does not apply here: it is England social-housing law, so no Awaab deadlines are shown for this postcode.";
+    return {
+      reportedAtIso: reported.toISOString(),
+      emergency24hIso: empty,
+      investigation10wdIso: empty,
+      writtenSummary3wdIso: empty,
+      safetyWork5wdIso: empty,
+      preventativeStart5wdIso: empty,
+      preventativeBackstop12wIso: empty,
+      statutoryStatusNote: note,
+      appliesInEngland: false,
+    };
+  }
 
   // Emergency: +24 continuous hours
   const emergency24h = new Date(reported.getTime() + 24 * 60 * 60 * 1000);
@@ -67,5 +100,6 @@ export function computeAwaabDeadlines(reportedAtIso: string, holidays?: Set<stri
     preventativeStart5wdIso: preventativeStart5wd.toISOString(),
     preventativeBackstop12wIso: preventativeBackstop12w.toISOString(),
     statutoryStatusNote,
+    appliesInEngland: true,
   };
 }

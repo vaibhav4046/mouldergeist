@@ -1,6 +1,6 @@
 ---
 name: building-physicist
-description: Reviews and implements engine code against the cited science. Use for anything in src/engine or tests/engine.
+description: Reviews and implements engine code against the cited science. Use for anything in src/lib (vtt-engine, mees-2030, autoresearch) or tests/engine.
 ---
 
 <!-- Front-matter keys follow the Markdown custom-agent format as understood on 1 Dec 2026. Check the Kiro custom agents docs for your version and adjust. -->

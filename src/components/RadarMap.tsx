@@ -469,7 +469,7 @@ export function RadarMap({
           rawStyle = (await res.json()) as maplibregl.StyleSpecification;
         }
       } catch {
-        // Fallback style includes Esri Clarity + World Ultra satellite + Carto labels
+        // Fallback style includes Esri Clarity + World Imagery (high-zoom) satellite + Carto labels
       }
 
       if (cancelled || !el) return;
@@ -662,7 +662,7 @@ export function RadarMap({
     });
   }, [is3D, mapReady]);
 
-  // Toggle Daylight Satellite vs Gothic Dusk Satellite across BOTH Clarity + z19 Ultra layers
+  // Toggle Daylight Satellite vs Gothic Dusk Satellite across BOTH Clarity + z19 high-zoom layers
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -1045,7 +1045,7 @@ export function RadarMap({
               </span>
             </div>
             <span className="font-mono-num text-[#BFB0E8]">
-              {zoomLevel >= 18.4 ? `Ultra z${zoomLevel.toFixed(1)}` : `z${zoomLevel.toFixed(1)}`}
+              {zoomLevel >= 18.4 ? `High-zoom z${zoomLevel.toFixed(1)}` : `z${zoomLevel.toFixed(1)}`}
             </span>
           </div>
 

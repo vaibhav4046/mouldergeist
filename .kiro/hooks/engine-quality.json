@@ -5,7 +5,7 @@
       "name": "engine-tests-on-save",
       "description": "Run unit and property-based tests whenever an engine file is saved.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|mees-2030|autoresearch)\\.ts$",
       "action": { "type": "command", "command": "npx vitest run tests/engine" },
       "timeout": 120,
       "enabled": true
@@ -14,7 +14,7 @@
       "name": "cite-your-constants",
       "description": "Ask the agent to check that every numeric constant in the saved engine file has a source comment.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "matcher": "src[\\\\/]lib[\\\\/](vtt-engine|mees-2030|autoresearch)\\.ts$",
       "action": {
         "type": "agent",
         "prompt": "Review the engine file that was just saved. List every numeric constant other than 0, 1, 2 and 100. For each, check that a comment on the same or previous line names a source and a status of VERIFIED or UNVERIFIED, and that the value matches .kiro/steering/science.md. Report mismatches and missing comments. Do not change any value yourself."

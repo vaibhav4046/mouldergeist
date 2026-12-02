@@ -1,3 +1,5 @@
+> **STALE IN PARTS — do not record as written (2 Dec 2026).** This script describes Dewey (removed, PR #7), the pure-Three.js "Haunted UK Street World" with "Press E near a crimson spire" (replaced by the real satellite atlas, PR #8), "Hear Dewey Explain" (now "Hear the Archivist"), and a Fix-It result of "100 -> 0" (the live review found the planner can show risk falling to absolute zero — do not narrate that). Use the corrected shot list in `docs/SUBMISSION-CHECKLIST-FINAL.md` instead. The timing structure below is still usable.
+
 # MoulderGeist Demo Video Script (2m 45s)
 
 *Target max length: 3:00 (2m 45s keeps a 15s safety margin). Record real screen footage only.*

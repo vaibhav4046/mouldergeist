@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { createRequestId } from "@/lib/api-guard";
 import { fetchUkOpenContext } from "@/lib/uk-open-data";
 
 const QuerySchema = z.object({
@@ -85,6 +86,7 @@ export async function GET(req: NextRequest) {
     // Lookup unavailable - proceed with the supplied coordinates.
   }
 
+  const requestId = createRequestId();
   const context = await fetchUkOpenContext({
     lat,
     lng,
@@ -92,5 +94,13 @@ export async function GET(req: NextRequest) {
     isEnglandOrWales: england === "true",
     country: resolvedCountry,
   });
-  return NextResponse.json({ context });
+  return NextResponse.json(
+    { context },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        "X-Request-Id": requestId,
+      },
+    },
+  );
 }

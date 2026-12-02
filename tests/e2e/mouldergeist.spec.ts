@@ -198,6 +198,31 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(transcript).toContainText("You:");
     await expect(transcript).toContainText("Archivist:");
 
+    // Verify expanded Voice Dock + Stop / End / Mic / Title controls never overlap horizontally
+    const expandedDockBox = await page.getByTestId("voice-concierge-dock").boundingBox();
+    const duplexBtnBox = await page.getByTestId("voice-duplex-btn").boundingBox();
+    const micBtnBox = await page.getByTestId("voice-mic-btn").boundingBox();
+    const stopBtn = page.getByTestId("voice-stop-btn");
+    expect(expandedDockBox).not.toBeNull();
+    expect(duplexBtnBox).not.toBeNull();
+    expect(micBtnBox).not.toBeNull();
+    if (duplexBtnBox && micBtnBox) {
+      expect(duplexBtnBox.x + duplexBtnBox.width).toBeLessThanOrEqual(micBtnBox.x + 1);
+    }
+    if ((await stopBtn.count()) > 0 && (await stopBtn.first().isVisible())) {
+      const stopBox = await stopBtn.first().boundingBox();
+      if (stopBox && duplexBtnBox) {
+        const overlapsHorizontally =
+          stopBox.x < duplexBtnBox.x + duplexBtnBox.width - 1 &&
+          stopBox.x + stopBox.width > duplexBtnBox.x + 1;
+        const overlapsVertically =
+          stopBox.y < duplexBtnBox.y + duplexBtnBox.height - 1 &&
+          stopBox.y + stopBox.height > duplexBtnBox.y + 1;
+        expect(overlapsHorizontally && overlapsVertically).toBe(false);
+      }
+      await stopBtn.first().click();
+    }
+
     // Lower Home Warmth slider to 14°C -> risk stays >= baseline
     const scoreEl = page.getByTestId("drawer-haunt-score");
     const beforeScore = parseInt((await scoreEl.innerText()).split("/")[0].trim(), 10);

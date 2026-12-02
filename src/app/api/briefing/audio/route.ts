@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
 
 const RequestSchema = z.object({
   role: z.enum(["tenant", "landlord", "council"]).default("tenant"),
@@ -63,6 +64,12 @@ function buildRoleScript(data: z.infer<typeof RequestSchema>): string {
 }
 
 export async function POST(req: NextRequest) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(req, "briefing-audio", 40, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   let raw: unknown;
   try {
     raw = await req.json();

@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { cacheGet, cacheSet } from "@/lib/cache";
+import { singleFlight } from "@/lib/single-flight";
 
 const FloodsSchema = z.object({
   availableInRegion: z.boolean(),
@@ -85,7 +86,11 @@ export async function fetchUkOpenContext(params: {
   const cached = await cacheGet(cacheKey);
   if (cached) return cached as UkOpenContext;
 
-  const [floodRaw, stationRaw, meteoRaw, gridRaw, aqRaw] = await Promise.all([
+  return singleFlight(cacheKey, async () => {
+    const cachedAgain = await cacheGet(cacheKey);
+    if (cachedAgain) return cachedAgain as UkOpenContext;
+
+    const [floodRaw, stationRaw, meteoRaw, gridRaw, aqRaw] = await Promise.all([
     isEnglandOnly
       ? fetch(
           `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${params.lat}&long=${params.lng}&dist=15`,
@@ -296,4 +301,5 @@ export async function fetchUkOpenContext(params: {
     await cacheSet(cacheKey, result, 600);
   }
   return result;
+  });
 }

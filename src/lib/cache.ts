@@ -1,16 +1,15 @@
 ﻿// src/lib/cache.ts
-// Hybrid Redis + bounded in-memory TTL cache.
-// Falls back silently to memory when REDIS_URL is absent or Redis is unreachable.
+// Hybrid Redis + bounded true-LRU in-memory TTL cache with single-flight coalescing
+// and 30-second circuit-breaker recovery if Redis temporarily drops.
+
+import { singleFlight } from "@/lib/single-flight";
 
 interface CacheEntry<T> {
   value: T;
   expiresAt: number;
 }
 
-// ---------------------------------------------------------------------------
-// In-memory store
-// ---------------------------------------------------------------------------
-const MAX_MEMORY_ENTRIES = 500;
+const MAX_MEMORY_ENTRIES = 600;
 const memoryStore = new Map<string, CacheEntry<unknown>>();
 
 function memoryGet<T>(key: string): T | null {
@@ -20,34 +19,44 @@ function memoryGet<T>(key: string): T | null {
     memoryStore.delete(key);
     return null;
   }
+  // True LRU promotion: move accessed key to newest slot
+  memoryStore.delete(key);
+  memoryStore.set(key, entry);
   return entry.value;
 }
 
 function memorySet<T>(key: string, value: T, ttlSeconds: number): void {
-  if (memoryStore.size >= MAX_MEMORY_ENTRIES) {
-    // Evict the oldest entry
-    const firstKey = memoryStore.keys().next().value;
-    if (firstKey !== undefined) memoryStore.delete(firstKey);
+  if (memoryStore.has(key)) {
+    memoryStore.delete(key);
+  } else if (memoryStore.size >= MAX_MEMORY_ENTRIES) {
+    const oldestKey = memoryStore.keys().next().value;
+    if (oldestKey !== undefined) memoryStore.delete(oldestKey);
   }
   memoryStore.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
 }
 
-// ---------------------------------------------------------------------------
-// Redis lazy singleton
-// ---------------------------------------------------------------------------
+// Redis lazy singleton with 30s self-healing retry cooldown
+const REDIS_RETRY_COOLDOWN_MS = 30_000;
 let redisClient: import("ioredis").Redis | null = null;
 let redisConnected = false;
 let redisAttempted = false;
+let redisNextRetryAt = 0;
 
 async function getRedis(): Promise<import("ioredis").Redis | null> {
   const url = process.env.REDIS_URL?.trim();
   if (!url) return null;
 
-  if (redisAttempted && !redisConnected) return null;
   if (redisClient && redisConnected) return redisClient;
+  if (redisAttempted && !redisConnected && Date.now() < redisNextRetryAt) return null;
 
   redisAttempted = true;
+  redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
+
   try {
+    if (redisClient) {
+      redisClient.disconnect();
+      redisClient = null;
+    }
     const { default: Redis } = await import("ioredis");
     const client = new Redis(url, {
       maxRetriesPerRequest: 1,
@@ -58,6 +67,7 @@ async function getRedis(): Promise<import("ioredis").Redis | null> {
 
     client.on("error", () => {
       redisConnected = false;
+      redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
     });
     client.on("ready", () => {
       redisConnected = true;
@@ -71,16 +81,13 @@ async function getRedis(): Promise<import("ioredis").Redis | null> {
       redisClient = client;
       return redisClient;
     }
+    client.disconnect();
     return null;
   } catch {
     redisConnected = false;
     return null;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
   const redis = await getRedis();
@@ -91,7 +98,7 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
       return JSON.parse(raw) as T;
     } catch {
       redisConnected = false;
-      // fall through to memory
+      redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
     }
   }
   return memoryGet<T>(key);
@@ -100,7 +107,7 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
 export async function cacheSet<T>(
   key: string,
   value: T,
-  ttlSeconds: number
+  ttlSeconds: number,
 ): Promise<void> {
   const redis = await getRedis();
   if (redis) {
@@ -109,10 +116,34 @@ export async function cacheSet<T>(
       return;
     } catch {
       redisConnected = false;
-      // fall through to memory
+      redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
     }
   }
   memorySet(key, value, ttlSeconds);
+}
+
+/**
+ * Cache-aside helper with single-flight coalescing so concurrent callers for
+ * the same cold key share a single upstream load.
+ */
+export async function cacheGetOrLoad<T>(
+  key: string,
+  ttlSeconds: number,
+  loader: () => Promise<T>,
+  shouldCache: (val: T) => boolean = () => true,
+): Promise<T> {
+  const hit = await cacheGet<T>(key);
+  if (hit !== null) return hit;
+
+  return singleFlight(key, async () => {
+    const doubleCheck = await cacheGet<T>(key);
+    if (doubleCheck !== null) return doubleCheck;
+    const value = await loader();
+    if (shouldCache(value)) {
+      await cacheSet(key, value, ttlSeconds);
+    }
+    return value;
+  });
 }
 
 export function getCacheStatus(): { backend: "redis" | "memory"; connected: boolean } {

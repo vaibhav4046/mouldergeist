@@ -137,6 +137,7 @@ export interface MicMonitorCallbacks {
 export interface MicMonitorController {
   stream: MediaStream;
   setAgentSpeaking: (speaking: boolean) => void;
+  setMicMuted: (muted: boolean) => void;
   resetTurn: () => void;
   stop: () => void;
 }
@@ -155,6 +156,7 @@ export async function createMicMonitor(
 
   const tracker = new DuplexTurnTracker(config);
   let agentSpeaking = false;
+  let micMuted = false;
   let stopped = false;
   let rafId = 0;
   let speechNotified = false;
@@ -181,6 +183,12 @@ export async function createMicMonitor(
       if (stopped) return;
       const dtMs = Math.max(8, now - lastTs);
       lastTs = now;
+
+      if (micMuted) {
+        callbacks.onMicLevel?.(0);
+        rafId = window.requestAnimationFrame(loop);
+        return;
+      }
 
       analyser.getByteTimeDomainData(data);
       let sumSq = 0;
@@ -216,6 +224,17 @@ export async function createMicMonitor(
     setAgentSpeaking: (next: boolean) => {
       agentSpeaking = next;
     },
+    setMicMuted: (next: boolean) => {
+      micMuted = next;
+      stream.getAudioTracks().forEach((track) => {
+        track.enabled = !next;
+      });
+      if (next) {
+        speechNotified = false;
+        tracker.resetTurn();
+        callbacks.onMicLevel?.(0);
+      }
+    },
     resetTurn: () => {
       speechNotified = false;
       tracker.resetTurn();
@@ -233,11 +252,28 @@ export async function createMicMonitor(
   };
 }
 
+const HALT_PHRASE_RE =
+  /^(?:stop|stop talking|stop speaking|pause|wait|hold on|one second|quiet|be quiet|cancel|never mind|nevermind)[\s.!?]*$/i;
+
+/**
+ * Recognizes brief natural halt cues so users can silence the Archivist mid-sentence
+ * without triggering a redundant LLM round-trip.
+ */
+export function isHaltCommand(candidate: string): boolean {
+  return HALT_PHRASE_RE.test(candidate.trim());
+}
+
 /**
  * Prevents laptop speaker leakage from re-triggering the voice loop by comparing
  * incoming words against the assistant's active or just-finished spoken sentence.
  */
-export function isLikelySelfEcho(candidate: string, activeSpoken: string): boolean {
+export function isLikelySelfEcho(
+  candidate: string,
+  activeSpoken: string,
+  strictSingleWord = false,
+): boolean {
+  if (isHaltCommand(candidate)) return false;
+
   const norm = (s: string) =>
     s
       .toLowerCase()
@@ -247,11 +283,17 @@ export function isLikelySelfEcho(candidate: string, activeSpoken: string): boole
 
   const candWords = norm(candidate);
   const spokenSet = new Set(norm(activeSpoken));
-  if (candWords.length < 2 || spokenSet.size === 0) return false;
+  if (spokenSet.size === 0 || candWords.length === 0) return false;
+
+  if (candWords.length === 1) {
+    if (!strictSingleWord) return false;
+    return candWords[0].length >= 4 && spokenSet.has(candWords[0]);
+  }
 
   let hits = 0;
   for (const w of candWords) {
     if (spokenSet.has(w)) hits++;
   }
-  return hits / candWords.length >= 0.55;
+  const threshold = strictSingleWord ? 0.5 : 0.55;
+  return hits / candWords.length >= threshold;
 }

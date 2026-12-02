@@ -9,7 +9,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
   });
 
-  test("desktop 1440x900: Kiroween 3D landing page + postcode launch flow", async ({
+  test("desktop 1440x900: Gothic book-atlas landing page + postcode launch flow", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -22,14 +22,15 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(page.getByTestId("brand-logo")).toBeVisible();
     await expect(page.getByTestId("landing-postcode-input")).toBeVisible();
     await expect(page.getByTestId("landing-launch-btn")).toBeVisible();
-    await expect(page.getByTestId("landing-hear-dewey-btn")).toBeVisible();
+    await expect(page.getByTestId("landing-hear-archivist-btn")).toBeVisible();
     await expect(page.getByTestId("persona-card-tenant")).toBeVisible();
     await expect(page.getByTestId("persona-card-landlord")).toBeVisible();
     await expect(page.getByTestId("persona-card-council")).toBeVisible();
-    // Anti-slop & zero-Dewey guarantee
+    // Anti-slop & zero-Dewey guarantee (visible text + raw DOM)
     await expect(page.getByText("VOICE GUIDE READY")).toHaveCount(0);
     await expect(page.getByText("KIROWEEN 2026")).toHaveCount(0);
     await expect(page.getByText(/Dewey/i)).toHaveCount(0);
+    expect(await page.content()).not.toMatch(/dewey/i);
 
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(1200);
@@ -49,36 +50,46 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("desktop 1440x900: 3D street world, voice dock, cold-snap slider, fix-it plan, and Scotland boundary", async ({
+  test("desktop 1440x900: real satellite 3D hybrid atlas, voice dock, heating slider, fix-it plan, and Scotland boundary", async ({
     page,
   }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(70_000);
     const pageErrors: string[] = [];
+    let satTileSuccessCount = 0;
     page.on("pageerror", (err) => pageErrors.push(err.message));
+    page.on("response", (res) => {
+      if (res.url().includes("clarity.maptiles.arcgis.com") && res.status() === 200) {
+        satTileSuccessCount += 1;
+      }
+    });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/radar?skipTour=1");
 
-    await expect(page.getByTestId("three-haunted-city")).toBeVisible();
+    await expect(page.getByTestId("radar-map-container")).toBeVisible();
     await expect(page.getByTestId("brand-logo")).toBeVisible();
     await expect(page.getByTestId("uk-context-strip")).toBeVisible();
     await expect(page.getByTestId("kpi-strip")).toBeVisible();
     await expect(page.getByTestId("voice-concierge-dock")).toBeVisible();
     await expect(page.getByTestId("voice-duplex-btn")).toBeVisible();
+    await expect(page.getByTestId("sat-style-toggle")).toBeVisible();
+    await expect(page.getByTestId("tilt-toggle-btn")).toBeVisible();
 
-    // Wait for L15 3JA live homes to load
+    // Wait for L15 3JA live homes & real satellite tiles to load
     const firstPin = page.getByTestId("property-pin-btn").first();
     await expect(firstPin).toBeVisible({ timeout: 25_000 });
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    await expect(page.getByTestId("three-haunted-city")).toHaveAttribute(
-      "data-scene-ready",
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute(
+      "data-map-ready",
       "true",
-      { timeout: 25_000 }
+      { timeout: 25_000 },
     );
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1200);
+    await expect
+      .poll(() => satTileSuccessCount, { timeout: 15_000 })
+      .toBeGreaterThan(0);
+    await page.waitForTimeout(2400);
 
     // Click first pin -> verify inspector drawer opens cleanly
     await firstPin.click();
@@ -93,6 +104,15 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       fullPage: false,
     });
 
+    // Test Gothic Dusk satellite toggle & screenshot
+    await page.getByTestId("sat-style-toggle").click();
+    await page.waitForTimeout(800);
+    await page.screenshot({
+      path: path.join(SCREENSHOT_DIR, "desktop-radar-dusk.png"),
+      fullPage: false,
+    });
+    await page.getByTestId("sat-style-toggle").click();
+
     // Explore Next Street live /api/radar/nearby streaming
     const nearbyPromise = page
       .waitForResponse((res) => res.url().includes("/api/radar/nearby"), {
@@ -104,7 +124,10 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
 
     // Multi-turn voice dock conversation test (real backend action + transcript log, zero Dewey)
     await expect(page.getByText(/Dewey/i)).toHaveCount(0);
-    await page.getByTestId("voice-concierge-dock").getByText("Ask the Archivist", { exact: true }).click();
+    await page
+      .getByTestId("voice-concierge-dock")
+      .getByText("Ask the Archivist", { exact: true })
+      .click();
     const voiceInput = page.getByTestId("voice-text-input");
     await expect(voiceInput).toBeVisible();
     await voiceInput.fill("Drop temp to 16 degrees");
@@ -114,7 +137,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await expect(transcript).toContainText("You:");
     await expect(transcript).toContainText("Archivist:");
 
-    // Lower Home Warmth slider to 14°C -> Haunt Score stays >= baseline
+    // Lower Home Warmth slider to 14°C -> risk stays >= baseline
     const scoreEl = page.getByTestId("drawer-haunt-score");
     const beforeScore = parseInt((await scoreEl.innerText()).split("/")[0].trim(), 10);
 
@@ -139,10 +162,11 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
 
     // Switch to Edinburgh EH1 1YZ -> Scotland Regional Boundary Honesty Banner, 0 EPC rows
     await page.getByTestId("hotspot-chip-EH11YZ").click();
-    await expect(page.getByTestId("regional-boundary-banner")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId("regional-boundary-banner")).toBeVisible({
+      timeout: 20_000,
+    });
     expect(await page.getByTestId("property-pin-btn").count()).toBe(0);
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1600);
+    await page.waitForTimeout(3600);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, "desktop-scotland-boundary.png"),
@@ -152,7 +176,7 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test("mobile 390x844: live L15 3JA 3D street renders cleanly without overflow", async ({
+  test("mobile 390x844: live L15 3JA real satellite view renders cleanly without overflow", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -161,19 +185,21 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/radar?skipTour=1");
 
-    await expect(page.getByTestId("three-haunted-city")).toBeVisible();
+    await expect(page.getByTestId("radar-map-container")).toBeVisible();
     await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({
       timeout: 25_000,
     });
     const scannedText = await page.getByTestId("kpi-scanned").innerText();
     expect(Number(scannedText)).toBeGreaterThan(0);
 
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(1200);
-
-    const scrollWidth = await page.evaluate(
-      () => document.documentElement.scrollWidth
+    await expect(page.getByTestId("radar-map-container")).toHaveAttribute(
+      "data-map-ready",
+      "true",
+      { timeout: 25_000 },
     );
+    await page.waitForTimeout(2400);
+
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollWidth).toBeLessThanOrEqual(392);
 
     await page.screenshot({

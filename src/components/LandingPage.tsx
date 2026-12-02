@@ -36,7 +36,7 @@ const QUICK_POSTCODES = [
 ];
 
 const INTRO_SCRIPT =
-  "Welcome to MoulderGeist. Cold uninsulated brick draws moisture from ordinary indoor air long before anyone notices a leak. Enter any postcode and we'll inspect your street together in 3D.";
+  "Welcome to MoulderGeist. Cold uninsulated brick draws moisture from ordinary indoor air long before anyone notices a leak. Enter any postcode and we'll inspect your real street together on the satellite atlas.";
 
 export function LandingPage() {
   const router = useRouter();
@@ -142,17 +142,17 @@ export function LandingPage() {
               className="inline-flex items-center gap-2 rounded-lg border border-[#E87A2E]/80 bg-[#D9641A] px-4 py-2 text-xs font-bold text-[#120D1A] transition hover:bg-[#E87A2E]"
             >
               <Compass size={15} weight="duotone" />
-              Open 3D Atlas
+              Open Satellite Atlas
             </Link>
           </nav>
         </div>
       </header>
 
-      {/* Clothbound Gothic Cover Hero with Copperplate Etching & Live Three.js Atmosphere */}
+      {/* Clothbound Gothic Cover Hero with Copperplate Etching & Live Atmosphere */}
       <section className="cloth-cover relative overflow-hidden border-b border-[#F2E9D8]/18">
-        {/* Engraved Victorian Gothic Street backdrop softly layered beneath Three.js mist/pumpkins */}
+        {/* Engraved Victorian Gothic Street backdrop clearly visible beneath transparent atmospheric embers */}
         <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-26 mix-blend-luminosity"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-44"
           style={{ backgroundImage: "url('/art/gothic-street-plate.jpg')" }}
           aria-hidden="true"
         />
@@ -161,7 +161,7 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(18,13,26,0.92) 0%, rgba(18,13,26,0.72) 55%, rgba(18,13,26,0.88) 100%)",
+              "linear-gradient(90deg, rgba(18,13,26,0.90) 0%, rgba(18,13,26,0.58) 52%, rgba(18,13,26,0.84) 100%)",
           }}
           aria-hidden="true"
         />
@@ -171,7 +171,7 @@ export function LandingPage() {
             <div className="flex items-center gap-3 text-xs tracking-[0.2em] text-[#E87A2E] uppercase">
               <span className="h-px w-8 bg-[#E87A2E]/70" aria-hidden="true" />
               <span className="font-editorial font-semibold">
-                England &amp; Wales Living Street Atlas
+                England &amp; Wales Real Satellite Street Atlas
               </span>
             </div>
 
@@ -183,10 +183,10 @@ export function LandingPage() {
             </h1>
 
             <p className="font-book max-w-lg text-base leading-relaxed text-[#DDD2BF] sm:text-lg">
-              Enter any UK postcode to walk a 3D Victorian street stitched from
-              live government energy records, weather, river flood gauges, and
-              clean electricity — clear at a glance, grounded in real building
-              physics.
+              Enter any UK postcode to inspect real satellite roads, trees, and
+              rooftops enriched with live government energy records, weather,
+              river flood gauges, and clean electricity — grounded in real
+              building physics.
             </p>
 
             {/* Tactile Postcode Launcher */}
@@ -259,8 +259,8 @@ export function LandingPage() {
                   The Archivist
                 </h2>
                 <p className="font-book text-xs leading-relaxed text-[#D8CEBE]">
-                  Ask by voice inside the 3D atlas to inspect cold walls, test
-                  heating temperatures, or compare repair costs.
+                  Ask by voice inside the satellite atlas to inspect cold walls,
+                  test heating temperatures, or compare repair costs.
                 </p>
               </div>
             </div>
@@ -272,7 +272,7 @@ export function LandingPage() {
             <div className="mt-4 flex flex-wrap gap-2.5">
               <button
                 type="button"
-                data-testid="landing-hear-dewey-btn"
+                data-testid="landing-hear-archivist-btn"
                 onClick={handleHearArchivist}
                 className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition ${
                   speaking
@@ -513,12 +513,12 @@ export function LandingPage() {
                 <div className="border-t border-[#191321]/20 pt-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#191321]">
                     <Compass size={16} weight="duotone" className="text-[#C85A17]" />
-                    3D Gothic Street &amp; Satellite Toggle
+                    Real Satellite 3D Terrain &amp; Voice
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#52475A]">
-                    Walk textured Victorian streets in Three.js or compare
-                    instantly with geospatial 3D maps and full-duplex voice
-                    navigation.
+                    Inspect real aerial rooftops, trees, and roads with 3D
+                    terrain relief, Gothic dusk view, and live full-duplex voice
+                    guidance.
                   </p>
                 </div>
               </div>

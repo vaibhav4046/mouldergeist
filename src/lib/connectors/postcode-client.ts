@@ -29,7 +29,7 @@ export async function lookupPostcode(rawQuery: string): Promise<PostcodeInfo> {
 
   const compact = normalized.replace(/\s+/g, "");
   const postcodeUrl = `https://api.postcodes.io/postcodes/${encodeURIComponent(compact)}`;
-  const res = await fetch(postcodeUrl, { signal: AbortSignal.timeout(6000) });
+  const res = await fetch(postcodeUrl, { signal: AbortSignal.timeout(10000) });
 
   if (res.ok) {
     const json = (await res.json()) as {

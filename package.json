@@ -12,9 +12,13 @@
     "guard": "node scripts/repo-guard.mjs && node scripts/wording-check.mjs"
   },
   "dependencies": {
+    "lucide-react": "^1.85.0",
+    "maplibre-gl": "^6.20.0",
     "next": "^15.3.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",

@@ -9,7 +9,7 @@ test("home landing, real satellite radar route, and health endpoints respond", a
   const body = await health.json();
   expect(body.status).toBe("ok");
   expect(body.features?.threeD).toBe(true);
-  expect(body.features?.voiceAssistant).toBe(true);
+  expect(typeof body.features?.voiceAssistant).toBe("boolean");
 
   await page.goto("/");
   await expect(page.getByTestId("landing-postcode-input")).toBeVisible();

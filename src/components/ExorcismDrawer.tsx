@@ -339,13 +339,15 @@ export function ExorcismDrawer({
             </button>
           </div>
 
-          <div className="grid grid-cols-[100px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-2.5">
+          <div className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/80 p-2.5">
             <ArchivistPortrait
               variant="creature"
               state={vtt.mascotState}
               hauntScore={vtt.hauntScore}
               speaking={audioPlaying}
               speechLevel={audioPlaying ? 0.65 : 0}
+              compact
+              className="h-[84px] w-[84px]"
             />
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-1">

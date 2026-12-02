@@ -128,7 +128,7 @@ export function buildActionReply(action: VoiceAction | null): string {
   }
   switch (action.type) {
     case "scan_postcode":
-      return `Flying over to ${action.postcode} now so you can explore the street in 3D.`;
+      return `Flying over to ${action.postcode} on the real satellite map now.`;
     case "set_temp":
       return `Setting indoor warmth to ${action.tempC}°C — watch how cold external walls react in real time.`;
     case "set_rh":
@@ -144,9 +144,7 @@ export function buildActionReply(action: VoiceAction | null): string {
     case "run_fix_plan":
       return "Running the Fix-It planner to find the most affordable upgrades under your cap.";
     case "switch_view":
-      return action.view === "three"
-        ? "Switching to the 3D Haunted UK Street explorer."
-        : "Switching to the geospatial 3D map radar.";
+      return "Keeping the live UK satellite map active — use 3D Terrain or Gothic Dusk in the top bar.";
     case "roam_next_street":
       return "Drifting down to the next street block and streaming neighbouring EPC homes.";
     case "start_tutorial":

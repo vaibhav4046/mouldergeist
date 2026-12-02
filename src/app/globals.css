@@ -125,6 +125,14 @@ body {
   color: #c9bea8 !important;
 }
 
+.maplibregl-ctrl-scale {
+  background-color: rgba(18, 13, 26, 0.88) !important;
+  color: #f2e9d8 !important;
+  border-color: rgba(242, 233, 216, 0.45) !important;
+  font-family: var(--font-mono), ui-monospace, monospace !important;
+  font-size: 10px !important;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,

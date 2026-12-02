@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Box, PanelRightOpen } from "lucide-react";
+import { PanelRightOpen } from "lucide-react";
 import { TelemetryHeader } from "@/components/TelemetryHeader";
-import { ThreeHauntedCity } from "@/components/ThreeHauntedCity";
 import { RadarMap } from "@/components/RadarMap";
 import { HygrothermalHud } from "@/components/HygrothermalHud";
 import { type DrawerTab, ExorcismDrawer } from "@/components/ExorcismDrawer";
@@ -53,7 +52,6 @@ export function MoulderGeistCockpit({
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<PersonaRole>(initialRole);
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"three" | "geo">("three");
   const [forcedTab, setForcedTab] = useState<DrawerTab | undefined>(undefined);
   const [runPlanSignal, setRunPlanSignal] = useState(0);
   const [tourOpen, setTourOpen] = useState(false);
@@ -339,7 +337,7 @@ export function MoulderGeistCockpit({
         setRunPlanSignal((n) => n + 1);
         break;
       case "switch_view":
-        setViewMode(action.view);
+        // Real satellite atlas is always active; pan smoothly on request
         break;
       case "roam_next_street": {
         const baseLat = radar?.postcode.latitude ?? 53.395;
@@ -399,39 +397,15 @@ export function MoulderGeistCockpit({
 
       <main id="main-content" className="relative flex flex-1 flex-col sm:flex-row sm:overflow-hidden">
         <div className="relative flex flex-1 flex-col sm:block">
-          {viewMode === "three" ? (
-            <ThreeHauntedCity
-              postcode={fallbackPostcode}
-              properties={liveProperties}
-              selectedCert={selectedCert}
-              discoveredPostcodesCount={discoveredPostcodesCount}
-              streaming={streaming}
-              onSelectProperty={handleSelectProperty}
-              onRoamStream={handleRoamStream}
-              onSwitchToGeoMap={() => setViewMode("geo")}
-            />
-          ) : (
-            <div className="relative h-full w-full">
-              <RadarMap
-                postcode={fallbackPostcode}
-                properties={liveProperties}
-                selectedCert={selectedCert}
-                discoveredPostcodesCount={discoveredPostcodesCount}
-                streaming={streaming}
-                onSelectProperty={handleSelectProperty}
-                onRoamStream={handleRoamStream}
-              />
-              <button
-                type="button"
-                onClick={() => setViewMode("three")}
-                data-testid="switch-to-three-btn"
-                className="kiro-glass no-print absolute top-3 left-1/2 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border-[#7B4DFF]/65 px-3.5 py-1.5 text-xs font-bold text-[#F4EFE6] hover:border-[#FF7A1A]"
-              >
-                <Box className="h-3.5 w-3.5 text-[#C9B8FF]" />
-                Back to Three.js 3D Street
-              </button>
-            </div>
-          )}
+          <RadarMap
+            postcode={fallbackPostcode}
+            properties={liveProperties}
+            selectedCert={selectedCert}
+            discoveredPostcodesCount={discoveredPostcodesCount}
+            streaming={streaming}
+            onSelectProperty={handleSelectProperty}
+            onRoamStream={handleRoamStream}
+          />
 
           <SpookyDistrictToast toast={districtToast} />
 

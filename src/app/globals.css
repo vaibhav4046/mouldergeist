@@ -135,6 +135,18 @@ body {
   font-size: 10px !important;
 }
 
+.mg-hover-popup .maplibregl-popup-content {
+  background: rgba(15, 11, 22, 0.96) !important;
+  border: 1px solid rgba(242, 233, 216, 0.3) !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 14px 32px rgba(5, 3, 12, 0.82) !important;
+}
+
+.mg-hover-popup .maplibregl-popup-tip {
+  border-top-color: rgba(15, 11, 22, 0.96) !important;
+}
+
 /* Custom Bookish Gothic Scrollbars — zero bright-grey default OS scrollbars */
 * {
   scrollbar-width: thin;

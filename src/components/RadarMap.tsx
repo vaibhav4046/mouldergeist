@@ -4,19 +4,25 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import {
   BookOpen,
+  Building2,
   Compass,
-  Eye,
   Layers,
   Moon,
   RotateCcw,
   Satellite,
+  Sparkles,
   Sun,
 } from "lucide-react";
-import type { PostcodeInfo, RadarProperty } from "@/lib/types";
+import type { PostcodeInfo, RadarProperty, WeatherSnapshot } from "@/lib/types";
 import { GoogleSpooky3DMap } from "@/components/GoogleSpooky3DMap";
+import {
+  createThreeSatelliteLayer,
+  type ThreeSatelliteLayerController,
+} from "@/lib/three-satellite-layer";
 
 interface RadarMapProps {
   postcode: PostcodeInfo;
+  weather: WeatherSnapshot;
   properties: RadarProperty[];
   selectedCert: string | null;
   discoveredPostcodesCount?: number;
@@ -28,6 +34,8 @@ interface RadarMapProps {
 const LIBERTY_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const ESRI_CLARITY_TILES =
   "https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const ESRI_WORLD_ULTRA_TILES =
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const AWS_TERRARIUM_DEM_TILES =
   "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 const CARTO_LABELS_FALLBACK_TILES =
@@ -37,7 +45,7 @@ const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() ?? 
 
 function riskColor(score: number): string {
   if (score >= 70) return "#E85D75";
-  if (score >= 35) return "#E86F1F";
+  if (score >= 35) return "#E87A2E";
   return "#5EA876";
 }
 
@@ -50,6 +58,14 @@ function riskLabel(score: number): string {
 function shortAddress(label: string): string {
   const first = label.split(",")[0]?.trim() ?? label;
   return first.length > 26 ? `${first.slice(0, 24)}…` : first;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
 }
 
 function haversineMeters(aLat: number, aLng: number, bLat: number, bLng: number): number {
@@ -83,7 +99,7 @@ function buildHeatmapPoints(
   };
 }
 
-function buildSatelliteHybridStyle(
+function buildUnifiedSatelliteStyle(
   rawStyle: maplibregl.StyleSpecification | null,
   initialHeat: GeoJSON.FeatureCollection<GeoJSON.Point>,
 ): maplibregl.StyleSpecification {
@@ -94,6 +110,13 @@ function buildSatelliteHybridStyle(
       tileSize: 256,
       maxzoom: 18,
       attribution: "© Esri · © OpenFreeMap / OSM",
+    },
+    "uk-satellite-ultra": {
+      type: "raster",
+      tiles: [ESRI_WORLD_ULTRA_TILES],
+      tileSize: 256,
+      minzoom: 18,
+      maxzoom: 19,
     },
     "uk-terrain-dem": {
       type: "raster-dem",
@@ -113,26 +136,57 @@ function buildSatelliteHybridStyle(
   if (rawStyle?.sources?.openmaptiles) {
     sources.openmaptiles = rawStyle.sources.openmaptiles;
 
-    // 1. Subtle architectural roof footprint outlines (toggled OFF by default so real roofs shine cleanly)
+    // 1. Optional Real OSM 3D Building Relief + Crisp Roof Outlines (toggled via "3D Roofs")
+    const building3d = (rawStyle.layers ?? []).find((l) => l.id === "building-3d");
     const buildingBase = (rawStyle.layers ?? []).find((l) => l.id === "building");
+
+    if (building3d && "source" in building3d && "source-layer" in building3d) {
+      hybridVectorLayers.push({
+        id: "osm-buildings-3d-glass",
+        type: "fill-extrusion",
+        source: building3d.source,
+        "source-layer": building3d["source-layer"],
+        minzoom: 15,
+        layout: {
+          visibility: "none",
+        },
+        paint: {
+          "fill-extrusion-color": [
+            "interpolate",
+            ["linear"],
+            ["coalesce", ["get", "render_height"], 8],
+            0,
+            "#2B213D",
+            14,
+            "#3C2D56",
+            32,
+            "#543E78",
+          ],
+          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 8],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
+          "fill-extrusion-opacity": 0.42,
+        },
+      } as maplibregl.LayerSpecification);
+    }
+
     if (buildingBase && "source" in buildingBase && "source-layer" in buildingBase) {
       hybridVectorLayers.push({
         id: "osm-building-outlines",
         type: "line",
         source: buildingBase.source,
         "source-layer": buildingBase["source-layer"],
-        minzoom: 15,
+        minzoom: 15.5,
         layout: {
           visibility: "none",
         },
         paint: {
-          "line-color": "rgba(232, 111, 31, 0.52)",
-          "line-width": 1.1,
+          "line-color": "rgba(232, 122, 46, 0.62)",
+          "line-width": 1.15,
         },
       } as maplibregl.LayerSpecification);
     }
 
-    // 2. Subtle Google-Maps-Hybrid road guidelines (fade down at close zoom so real painted asphalt dominates)
+    // 2. Subtle Google-Maps-Hybrid road guidelines (fade down at close zoom so real painted asphalt shines)
     const allowedRoadIds = new Set([
       "road_motorway",
       "road_trunk_primary",
@@ -151,12 +205,12 @@ function buildSatelliteHybridStyle(
         const paint: Record<string, unknown> = {
           ...(layer.paint as Record<string, unknown> | undefined),
           "line-color": isRail
-            ? "rgba(183, 166, 232, 0.45)"
+            ? "rgba(191, 176, 232, 0.48)"
             : isMajor
-              ? "rgba(240, 178, 86, 0.72)"
+              ? "rgba(240, 178, 86, 0.78)"
               : isSecondary
-                ? "rgba(244, 234, 213, 0.56)"
-                : "rgba(244, 234, 213, 0.28)",
+                ? "rgba(246, 239, 226, 0.62)"
+                : "rgba(246, 239, 226, 0.30)",
           "line-opacity": [
             "interpolate",
             ["linear"],
@@ -164,41 +218,68 @@ function buildSatelliteHybridStyle(
             12,
             isMajor ? 0.72 : 0.45,
             16,
-            isMajor ? 0.42 : 0.24,
-            18,
-            isMajor ? 0.22 : 0.12,
+            isMajor ? 0.40 : 0.22,
+            18.5,
+            isMajor ? 0.16 : 0.08,
           ],
         };
         hybridVectorLayers.push({ ...layer, paint } as maplibregl.LayerSpecification);
         continue;
       }
 
-      // 3. Crisp Google-Maps-Hybrid street names, river names, parks, stations & places
+      // 3. High-Readability Google-Maps-Style Labels (filter noisy micro-POI clutter)
       if (
         layer.type === "symbol" &&
         !id.includes("one_way") &&
         !id.includes("shield-us") &&
-        !id.includes("country")
+        !id.includes("country") &&
+        id !== "poi_r20"
       ) {
         const isWater = id.includes("water");
         const isMajorPlace =
           id.includes("city") || id.includes("town") || id.includes("village");
+        const isRoadLabel = id.includes("highway-name");
+
+        const layout: Record<string, unknown> = {
+          ...(layer.layout as Record<string, unknown> | undefined),
+        };
+        if (isRoadLabel) {
+          layout["text-size"] = [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            13,
+            11,
+            16,
+            13,
+            19,
+            15.5,
+          ];
+        } else if (isMajorPlace) {
+          layout["text-size"] = [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            10,
+            13,
+            15,
+            16,
+            18,
+            18,
+          ];
+        }
+
         const paint: Record<string, unknown> = {
           ...(layer.paint as Record<string, unknown> | undefined),
-          "text-color": isWater
-            ? "#B9D8F6"
-            : isMajorPlace
-              ? "#FFF7E8"
-              : "#F6EFE2",
-          "text-halo-color": "rgba(13, 10, 20, 0.92)",
-          "text-halo-width": isMajorPlace ? 2.2 : 1.75,
+          "text-color": isWater ? "#CBE4FF" : "#FFFFFF",
+          "text-halo-color": "rgba(10, 7, 16, 0.96)",
+          "text-halo-width": isMajorPlace ? 2.8 : 2.4,
           "text-halo-blur": 0.45,
         };
-        hybridVectorLayers.push({ ...layer, paint } as maplibregl.LayerSpecification);
+        hybridVectorLayers.push({ ...layer, layout, paint } as maplibregl.LayerSpecification);
       }
     }
   } else {
-    // Offline/fallback label raster if OpenFreeMap style fetch fails
     sources["carto-labels-fallback"] = {
       type: "raster",
       tiles: [CARTO_LABELS_FALLBACK_TILES],
@@ -209,13 +290,13 @@ function buildSatelliteHybridStyle(
       id: "carto-labels-layer",
       type: "raster",
       source: "carto-labels-fallback",
-      paint: { "raster-opacity": 0.92 },
+      paint: { "raster-opacity": 0.95 },
     });
   }
 
   return {
     version: 8,
-    name: "MoulderGeist UK Satellite Hybrid",
+    name: "MoulderGeist Unified Real-Time Satellite + Three.js Atlas",
     glyphs:
       rawStyle?.glyphs ?? "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sprite: rawStyle?.sprite,
@@ -232,9 +313,23 @@ function buildSatelliteHybridStyle(
         source: "uk-satellite-clarity",
         paint: {
           "raster-brightness-min": 0.02,
-          "raster-brightness-max": 0.98,
-          "raster-contrast": 0.08,
-          "raster-saturation": 0.06,
+          "raster-brightness-max": 0.99,
+          "raster-contrast": 0.1,
+          "raster-saturation": 0.08,
+          "raster-hue-rotate": 0,
+        },
+      },
+      {
+        id: "uk-satellite-ultra-layer",
+        type: "raster",
+        source: "uk-satellite-ultra",
+        minzoom: 18,
+        paint: {
+          "raster-opacity": ["interpolate", ["linear"], ["zoom"], 18.0, 0, 18.6, 1],
+          "raster-brightness-min": 0.02,
+          "raster-brightness-max": 0.99,
+          "raster-contrast": 0.12,
+          "raster-saturation": 0.08,
           "raster-hue-rotate": 0,
         },
       },
@@ -242,12 +337,12 @@ function buildSatelliteHybridStyle(
         id: "mould-heatmap",
         type: "heatmap",
         source: "mould-heat-points",
-        maxzoom: 20,
+        maxzoom: 21,
         paint: {
           "heatmap-weight": ["get", "weight"],
-          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 17.5, 1.05],
-          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 13, 22, 17.5, 36],
-          "heatmap-opacity": 0.34,
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 13, 0.65, 18, 0.95],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 13, 20, 18, 34],
+          "heatmap-opacity": 0.3,
           "heatmap-color": [
             "interpolate",
             ["linear"],
@@ -255,11 +350,11 @@ function buildSatelliteHybridStyle(
             0,
             "rgba(16, 12, 24, 0)",
             0.25,
-            "rgba(123, 77, 255, 0.24)",
+            "rgba(109, 78, 194, 0.22)",
             0.55,
-            "rgba(232, 111, 31, 0.48)",
+            "rgba(232, 122, 46, 0.45)",
             1,
-            "rgba(232, 93, 117, 0.76)",
+            "rgba(232, 93, 117, 0.72)",
           ],
         },
       },
@@ -270,6 +365,7 @@ function buildSatelliteHybridStyle(
 
 export function RadarMap({
   postcode,
+  weather,
   properties,
   selectedCert,
   discoveredPostcodesCount = 1,
@@ -280,6 +376,8 @@ export function RadarMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
+  const threeCtrlRef = useRef<ThreeSatelliteLayerController | null>(null);
 
   const selectRef = useRef(onSelectProperty);
   selectRef.current = onSelectProperty;
@@ -298,8 +396,10 @@ export function RadarMap({
   const [webglUnavailable, setWebglUnavailable] = useState(false);
   const [is3D, setIs3D] = useState(true);
   const [satMood, setSatMood] = useState<"daylight" | "dusk">("daylight");
-  const [showRoofLines, setShowRoofLines] = useState(false);
+  const [show3DRoofs, setShow3DRoofs] = useState(false);
+  const [showThreeMist, setShowThreeMist] = useState(true);
   const [showList, setShowList] = useState(true);
+  const [zoomLevel, setZoomLevel] = useState<number>(17.2);
   const [mapEngine, setMapEngine] = useState<"google-3d" | "satellite-3d">(
     googleMapsApiKey.length > 0 ? "google-3d" : "satellite-3d",
   );
@@ -311,6 +411,14 @@ export function RadarMap({
   const heatPoints = useMemo(() => buildHeatmapPoints(properties), [properties]);
   const latestHeatRef = useRef(heatPoints);
   latestHeatRef.current = heatPoints;
+  const latestPropsRef = useRef(properties);
+  latestPropsRef.current = properties;
+  const latestSelectedRef = useRef(selectedCert);
+  latestSelectedRef.current = selectedCert;
+  const latestWeatherRef = useRef(weather);
+  latestWeatherRef.current = weather;
+  const latestDuskRef = useRef(satMood === "dusk");
+  latestDuskRef.current = satMood === "dusk";
 
   // Smoothly explore down the real street (~175m) & stream neighboring EPC homes
   const exploreNextStreet = useCallback(() => {
@@ -339,7 +447,7 @@ export function RadarMap({
     map.flyTo({
       center: [postcode.longitude, postcode.latitude],
       zoom: postcode.isEnglandOrWales ? 17.2 : 16.0,
-      pitch: is3D ? 42 : 0,
+      pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
       duration: 850,
       essential: true,
@@ -361,12 +469,12 @@ export function RadarMap({
           rawStyle = (await res.json()) as maplibregl.StyleSpecification;
         }
       } catch {
-        // Fallback style includes Esri Clarity satellite + Carto labels
+        // Fallback style includes Esri Clarity + World Ultra satellite + Carto labels
       }
 
       if (cancelled || !el) return;
 
-      const style = buildSatelliteHybridStyle(rawStyle, latestHeatRef.current);
+      const style = buildUnifiedSatelliteStyle(rawStyle, latestHeatRef.current);
 
       try {
         maplibregl.setWorkerUrl("/maplibre-gl-worker.js");
@@ -376,10 +484,10 @@ export function RadarMap({
           center: [postcode.longitude, postcode.latitude],
           zoom: postcode.isEnglandOrWales ? 17.2 : 16.0,
           minZoom: 5.5,
-          maxZoom: 20.2,
-          pitch: 42,
+          maxZoom: 20.8,
+          pitch: 44,
           bearing: -16,
-          maxPitch: 66,
+          maxPitch: 68,
           canvasContextAttributes: { antialias: true },
           attributionControl: false,
         });
@@ -393,9 +501,12 @@ export function RadarMap({
         new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }),
         "top-right",
       );
-      map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: "metric" }), "bottom-right");
+      map.addControl(
+        new maplibregl.ScaleControl({ maxWidth: 100, unit: "metric" }),
+        "bottom-right",
+      );
       map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
-      // Collapse attribution pill by default (MapLibre v6 uses <details open>)
+
       const collapseAttrib = () => {
         const attrib = el.querySelector(".maplibregl-ctrl-attrib");
         attrib?.removeAttribute("open");
@@ -403,8 +514,19 @@ export function RadarMap({
       };
       window.requestAnimationFrame(collapseAttrib);
 
+      hoverPopupRef.current = new maplibregl.Popup({
+        closeButton: false,
+        closeOnClick: false,
+        offset: 36,
+        className: "mg-hover-popup",
+      });
+
       map.on("error", () => {
-        // Ignore transient tile errors in headless/offline contexts
+        // Ignore transient tile errors in offline/headless contexts
+      });
+
+      map.on("zoom", () => {
+        if (map) setZoomLevel(Math.round(map.getZoom() * 10) / 10);
       });
 
       // Stream live neighboring EPC streets seamlessly as user pans across real UK roads
@@ -444,6 +566,34 @@ export function RadarMap({
         } catch {
           // Atmospheric sky optional
         }
+
+        // Mount unified real-time Three.js CustomLayer directly on MapLibre's live WebGL camera
+        try {
+          const ctrl = createThreeSatelliteLayer({
+            lat: postcode.latitude,
+            lng: postcode.longitude,
+          });
+          threeCtrlRef.current = ctrl;
+          map.addLayer(ctrl.layer);
+          ctrl.updateState({
+            properties: latestPropsRef.current,
+            selectedCert: latestSelectedRef.current,
+            weather: latestWeatherRef.current,
+            duskMode: latestDuskRef.current,
+          });
+          // Re-sync rooftop terrain elevations once DEM tiles finish settling
+          map.once("idle", () => {
+            threeCtrlRef.current?.updateState({
+              properties: latestPropsRef.current,
+              selectedCert: latestSelectedRef.current,
+              weather: latestWeatherRef.current,
+              duskMode: latestDuskRef.current,
+            });
+          });
+        } catch {
+          // Gracefully skip Three.js custom layer if WebGL context restricts custom layers
+        }
+
         setMapReady(true);
       });
     }
@@ -452,14 +602,45 @@ export function RadarMap({
 
     return () => {
       cancelled = true;
+      hoverPopupRef.current?.remove();
+      hoverPopupRef.current = null;
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
+      threeCtrlRef.current = null;
       map?.remove();
       mapRef.current = null;
       setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Push live heating slider / weather / selection changes directly into the Three.js layer (<2ms)
+  useEffect(() => {
+    if (!mapReady || !threeCtrlRef.current) return;
+    threeCtrlRef.current.updateState({
+      properties,
+      selectedCert,
+      weather,
+      duskMode: satMood === "dusk",
+    });
+  }, [properties, selectedCert, weather, satMood, mapReady]);
+
+  // Toggle Three.js live mist/halo layer visibility
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    try {
+      if (map.getLayer("mouldergeist-three-atmosphere")) {
+        map.setLayoutProperty(
+          "mouldergeist-three-atmosphere",
+          "visibility",
+          showThreeMist ? "visible" : "none",
+        );
+      }
+    } catch {
+      // Optional layer
+    }
+  }, [showThreeMist, mapReady]);
 
   // Toggle 3D Terrain Tilt vs 2D Top-Down Satellite View
   useEffect(() => {
@@ -475,30 +656,32 @@ export function RadarMap({
       // Ignore if terrain unsupported
     }
     map.easeTo({
-      pitch: is3D ? 42 : 0,
+      pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
       duration: 600,
     });
   }, [is3D, mapReady]);
 
-  // Toggle Daylight Satellite vs Gothic Dusk Satellite seamlessly without reloading tiles
+  // Toggle Daylight Satellite vs Gothic Dusk Satellite across BOTH Clarity + z19 Ultra layers
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+    const rasterIds = ["uk-satellite-layer", "uk-satellite-ultra-layer"];
     try {
-      if (map.getLayer("uk-satellite-layer")) {
+      for (const layerId of rasterIds) {
+        if (!map.getLayer(layerId)) continue;
         if (satMood === "dusk") {
-          map.setPaintProperty("uk-satellite-layer", "raster-brightness-min", 0.0);
-          map.setPaintProperty("uk-satellite-layer", "raster-brightness-max", 0.54);
-          map.setPaintProperty("uk-satellite-layer", "raster-contrast", 0.28);
-          map.setPaintProperty("uk-satellite-layer", "raster-saturation", -0.36);
-          map.setPaintProperty("uk-satellite-layer", "raster-hue-rotate", -18);
+          map.setPaintProperty(layerId, "raster-brightness-min", 0.0);
+          map.setPaintProperty(layerId, "raster-brightness-max", 0.56);
+          map.setPaintProperty(layerId, "raster-contrast", 0.26);
+          map.setPaintProperty(layerId, "raster-saturation", -0.34);
+          map.setPaintProperty(layerId, "raster-hue-rotate", -16);
         } else {
-          map.setPaintProperty("uk-satellite-layer", "raster-brightness-min", 0.02);
-          map.setPaintProperty("uk-satellite-layer", "raster-brightness-max", 0.98);
-          map.setPaintProperty("uk-satellite-layer", "raster-contrast", 0.08);
-          map.setPaintProperty("uk-satellite-layer", "raster-saturation", 0.06);
-          map.setPaintProperty("uk-satellite-layer", "raster-hue-rotate", 0);
+          map.setPaintProperty(layerId, "raster-brightness-min", 0.02);
+          map.setPaintProperty(layerId, "raster-brightness-max", 0.99);
+          map.setPaintProperty(layerId, "raster-contrast", 0.1);
+          map.setPaintProperty(layerId, "raster-saturation", 0.08);
+          map.setPaintProperty(layerId, "raster-hue-rotate", 0);
         }
       }
     } catch {
@@ -506,22 +689,22 @@ export function RadarMap({
     }
   }, [satMood, mapReady]);
 
-  // Toggle optional hairline OSM building outlines
+  // Toggle Real OSM 3D Building Relief + Crisp Roof Outlines
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
+    const vis = show3DRoofs ? "visible" : "none";
     try {
+      if (map.getLayer("osm-buildings-3d-glass")) {
+        map.setLayoutProperty("osm-buildings-3d-glass", "visibility", vis);
+      }
       if (map.getLayer("osm-building-outlines")) {
-        map.setLayoutProperty(
-          "osm-building-outlines",
-          "visibility",
-          showRoofLines ? "visible" : "none",
-        );
+        map.setLayoutProperty("osm-building-outlines", "visibility", vis);
       }
     } catch {
-      // Optional layer
+      // Optional layers
     }
-  }, [showRoofLines, mapReady]);
+  }, [show3DRoofs, mapReady]);
 
   // Fly smoothly whenever searched postcode changes
   useEffect(() => {
@@ -534,14 +717,14 @@ export function RadarMap({
     map.flyTo({
       center: [postcode.longitude, postcode.latitude],
       zoom: postcode.isEnglandOrWales ? 17.2 : 16.0,
-      pitch: is3D ? 42 : 0,
+      pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
       duration: 850,
       essential: true,
     });
   }, [postcode.latitude, postcode.longitude, postcode.isEnglandOrWales, is3D]);
 
-  // Update thermal roof heatmap & grounded architectural property markers
+  // Update thermal roof heatmap & high-readability grounded property pins + instant hover card
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -556,10 +739,9 @@ export function RadarMap({
 
       const wrapper = document.createElement("button");
       wrapper.type = "button";
-      wrapper.title = `${item.property.label} · EPC ${item.property.currentBand} · Damp Risk ${item.vtt.hauntScore}/100`;
       wrapper.setAttribute(
         "aria-label",
-        `${item.property.label}, Damp Risk ${item.vtt.hauntScore}`,
+        `${item.property.label}, EPC ${item.property.currentBand}, Damp Risk ${item.vtt.hauntScore}`,
       );
       wrapper.style.display = "flex";
       wrapper.style.flexDirection = "column";
@@ -568,58 +750,88 @@ export function RadarMap({
       wrapper.style.background = "transparent";
       wrapper.style.border = "none";
       wrapper.style.padding = "0";
-      wrapper.style.zIndex = isSelected ? "20" : "5";
+      wrapper.style.zIndex = isSelected ? "12" : "5";
 
       if (isSelected) {
         const tag = document.createElement("span");
-        tag.textContent = shortAddress(item.property.label);
-        tag.style.marginBottom = "4px";
-        tag.style.padding = "2px 7px";
-        tag.style.borderRadius = "4px";
-        tag.style.background = "rgba(18, 13, 26, 0.94)";
-        tag.style.border = "1px solid rgba(232, 111, 31, 0.85)";
-        tag.style.color = "#F2E9D8";
-        tag.style.fontSize = "10px";
-        tag.style.fontWeight = "600";
+        tag.textContent = `${shortAddress(item.property.label)} · ${riskLabel(item.vtt.hauntScore)}`;
+        tag.style.marginBottom = "5px";
+        tag.style.padding = "3px 9px";
+        tag.style.borderRadius = "6px";
+        tag.style.background = "rgba(15, 11, 22, 0.96)";
+        tag.style.border = `1.5px solid ${color}`;
+        tag.style.color = "#FFFFFF";
+        tag.style.fontSize = "11px";
+        tag.style.fontWeight = "700";
+        tag.style.letterSpacing = "0.01em";
         tag.style.whiteSpace = "nowrap";
-        tag.style.boxShadow = "0 4px 12px rgba(0,0,0,0.6)";
+        tag.style.boxShadow = "0 6px 18px rgba(0,0,0,0.72)";
         wrapper.appendChild(tag);
       }
 
       const badge = document.createElement("span");
       badge.textContent = String(item.vtt.hauntScore);
-      badge.style.width = isSelected ? "30px" : "24px";
-      badge.style.height = isSelected ? "30px" : "24px";
+      badge.style.width = isSelected ? "34px" : "28px";
+      badge.style.height = isSelected ? "34px" : "28px";
       badge.style.borderRadius = "9999px";
-      badge.style.backgroundColor = "rgba(18, 13, 26, 0.94)";
-      badge.style.color = "#F2E9D8";
+      badge.style.backgroundColor = "rgba(15, 11, 22, 0.96)";
+      badge.style.color = "#FFFFFF";
       badge.style.fontFamily = "var(--font-mono), monospace";
-      badge.style.fontSize = isSelected ? "11px" : "10px";
+      badge.style.fontSize = isSelected ? "12px" : "11px";
       badge.style.fontWeight = "700";
       badge.style.display = "flex";
       badge.style.alignItems = "center";
       badge.style.justifyContent = "center";
-      badge.style.border = isSelected ? "2.5px solid #E86F1F" : `2px solid ${color}`;
+      badge.style.border = isSelected ? `2.5px solid #E87A2E` : `2px solid ${color}`;
       badge.style.boxShadow = isSelected
-        ? "0 0 0 4px rgba(232,111,31,0.34), 0 6px 16px rgba(0,0,0,0.75)"
-        : `0 4px 10px rgba(0,0,0,0.65), 0 0 8px ${color}55`;
+        ? "0 0 0 4px rgba(232,122,46,0.36), 0 8px 20px rgba(0,0,0,0.82)"
+        : `0 4px 12px rgba(0,0,0,0.75), 0 0 8px ${color}66`;
       wrapper.appendChild(badge);
 
       const pointer = document.createElement("span");
       pointer.style.width = "0";
       pointer.style.height = "0";
-      pointer.style.borderLeft = "5px solid transparent";
-      pointer.style.borderRight = "5px solid transparent";
-      pointer.style.borderTop = isSelected ? "7px solid #E86F1F" : `6px solid ${color}`;
+      pointer.style.borderLeft = "6px solid transparent";
+      pointer.style.borderRight = "6px solid transparent";
+      pointer.style.borderTop = isSelected ? "8px solid #E87A2E" : `7px solid ${color}`;
       pointer.style.marginTop = "-1px";
       wrapper.appendChild(pointer);
 
+      wrapper.addEventListener("mouseenter", () => {
+        if (!hoverPopupRef.current) return;
+        const safeLabel = escapeHtml(item.property.label);
+        const safeWalls = escapeHtml(item.property.walls.split(",")[0] ?? item.property.walls);
+        const safeRisk = escapeHtml(riskLabel(item.vtt.hauntScore));
+        hoverPopupRef.current
+          .setLngLat([item.longitude, item.latitude])
+          .setHTML(
+            `<div style="min-width:205px;font-family:var(--font-sans),sans-serif;color:#F2E9D8;">
+              <div style="font-size:12px;font-weight:700;line-height:1.25;color:#FFFFFF;">${safeLabel}</div>
+              <div style="margin-top:4px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;">
+                <span style="color:${color};font-weight:700;">${safeRisk} · ${item.vtt.hauntScore}/100</span>
+                <span style="color:#DDD3C0;">EPC ${escapeHtml(item.property.currentBand)}</span>
+              </div>
+              <div style="margin-top:4px;border-top:1px solid rgba(242,233,216,0.16);padding-top:4px;font-size:10.5px;color:#DDD3C0;">
+                Corner <strong style="color:#FFFFFF;">${item.vtt.surfaceTempC.toFixed(1)}°C</strong> · Surface <strong style="color:#FFB37A;">${Math.round(item.vtt.surfaceRhPct)}% RH</strong>
+              </div>
+              <div style="margin-top:2px;font-size:10px;color:#BFB0E8;">${safeWalls}</div>
+            </div>`,
+          )
+          .addTo(map);
+      });
+
+      wrapper.addEventListener("mouseleave", () => {
+        hoverPopupRef.current?.remove();
+      });
+
       wrapper.addEventListener("click", (ev) => {
         ev.stopPropagation();
+        hoverPopupRef.current?.remove();
         selectRef.current(item.property.certificateNumber);
         map.easeTo({
           center: [item.longitude, item.latitude],
-          duration: 550,
+          zoom: Math.max(map.getZoom(), 18.6),
+          duration: 650,
         });
       });
 
@@ -633,11 +845,12 @@ export function RadarMap({
     <div
       data-testid="radar-map-container"
       data-map-ready={effectiveReady ? "true" : "false"}
+      data-three-layer={showThreeMist ? "active" : "hidden"}
       className="relative flex h-full w-full flex-col overflow-hidden bg-[#100C18] sm:block"
     >
       <div
         className="relative h-72 w-full shrink-0 sm:h-full"
-        aria-label="Interactive UK real satellite damp and thermal atlas"
+        aria-label="Unified real-time UK satellite and Three.js 3D damp atlas"
       >
         <div
           className={`${mapEngine === "google-3d" && googleMapsApiKey.length > 0 ? "hidden" : ""} h-full w-full`}
@@ -665,7 +878,7 @@ export function RadarMap({
       {satMood === "dusk" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(109,78,194,0.16)_0%,rgba(22,12,42,0.42)_72%,rgba(12,8,20,0.62)_100%)] mix-blend-multiply"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(109,78,194,0.16)_0%,rgba(22,12,42,0.40)_72%,rgba(12,8,20,0.60)_100%)] mix-blend-multiply"
         />
       )}
       <div
@@ -673,8 +886,8 @@ export function RadarMap({
         className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#120D1A]/65 via-[#120D1A]/18 to-transparent"
       />
 
-      {/* Top-Right Real Satellite Controls */}
-      <div className="no-print absolute top-3 right-12 z-10 flex flex-wrap items-center justify-end gap-1.5">
+      {/* Top-Right Unified Real-Time Satellite + Three.js Controls */}
+      <div className="no-print absolute top-3 right-12 z-30 flex flex-wrap items-center justify-end gap-1">
         {googleMapsApiKey.length > 0 && (
           <button
             type="button"
@@ -685,7 +898,7 @@ export function RadarMap({
               );
               setGoogleFallbackNote(null);
             }}
-            className="kiro-glass inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
+            className="kiro-glass inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
           >
             <Satellite className="h-3.5 w-3.5 text-[#E87A2E]" aria-hidden="true" />
             {mapEngine === "google-3d" ? "Google 3D" : "Esri Satellite"}
@@ -696,7 +909,7 @@ export function RadarMap({
           type="button"
           data-testid="sat-style-toggle"
           onClick={() => setSatMood((prev) => (prev === "daylight" ? "dusk" : "daylight"))}
-          className="kiro-glass inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
         >
           {satMood === "daylight" ? (
             <>
@@ -716,7 +929,7 @@ export function RadarMap({
           data-testid="tilt-toggle-btn"
           onClick={() => setIs3D((prev) => !prev)}
           aria-pressed={is3D}
-          className="kiro-glass inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
         >
           <Layers className="h-3.5 w-3.5 text-[#BFB0E8]" aria-hidden="true" />
           {is3D ? "3D Terrain" : "2D Top-Down"}
@@ -724,36 +937,51 @@ export function RadarMap({
 
         <button
           type="button"
-          data-testid="roof-lines-toggle"
-          onClick={() => setShowRoofLines((prev) => !prev)}
-          aria-pressed={showRoofLines}
-          className={`kiro-glass hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold transition sm:inline-flex ${
-            showRoofLines
-              ? "border-[#E87A2E]/75 text-[#F6C89F]"
-              : "text-[#C9BEA8] hover:border-[#D9641A] hover:text-[#F2E9D8]"
+          data-testid="three-mist-toggle"
+          onClick={() => setShowThreeMist((prev) => !prev)}
+          aria-pressed={showThreeMist}
+          className={`kiro-glass hidden items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition sm:inline-flex ${
+            showThreeMist
+              ? "border-[#E87A2E]/75 text-[#FFF2E2]"
+              : "text-[#DDD3C0] hover:border-[#D9641A] hover:text-[#FFFFFF]"
           }`}
         >
-          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          Roof Lines
+          <Sparkles className="h-3.5 w-3.5 text-[#E87A2E]" aria-hidden="true" />
+          3D Mist
+        </button>
+
+        <button
+          type="button"
+          data-testid="roof-lines-toggle"
+          onClick={() => setShow3DRoofs((prev) => !prev)}
+          aria-pressed={show3DRoofs}
+          className={`kiro-glass hidden items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition md:inline-flex ${
+            show3DRoofs
+              ? "border-[#BFB0E8]/75 text-[#FFFFFF]"
+              : "text-[#DDD3C0] hover:border-[#D9641A] hover:text-[#FFFFFF]"
+          }`}
+        >
+          <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+          3D Roofs
         </button>
 
         <button
           type="button"
           data-testid="roam-move-north"
           onClick={exploreNextStreet}
-          className="kiro-glass inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
+          className="kiro-glass inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
         >
           <Compass className="h-3.5 w-3.5 text-[#E87A2E]" aria-hidden="true" />
-          {streaming ? "Loading..." : "Explore Next Street"}
+          {streaming ? "Loading..." : "Next Street"}
         </button>
 
         <button
           type="button"
           onClick={resetCamera}
-          className="kiro-glass hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-[#C9BEA8] transition hover:border-[#D9641A] hover:text-[#F2E9D8] md:inline-flex"
+          className="kiro-glass hidden items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#DDD3C0] transition hover:border-[#D9641A] hover:text-[#FFFFFF] 2xl:inline-flex"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Reset View
+          Reset
         </button>
       </div>
 
@@ -779,29 +1007,50 @@ export function RadarMap({
         </div>
       )}
 
-      {/* Top-Left Bookish Street Homes Index */}
+      {/* Top-Left High-Readability Street Homes Index + Inline Risk Legend */}
       {properties.length > 0 && (
         <aside
           aria-label="Scanned properties"
-          className="kiro-glass no-print z-10 mx-3 mt-3 rounded-lg p-2.5 shadow-2xl sm:absolute sm:top-3 sm:left-3 sm:mx-0 sm:mt-0 sm:w-72"
+          className="kiro-glass no-print z-20 mx-3 mt-3 rounded-lg p-2.5 shadow-2xl sm:absolute sm:top-3 sm:left-3 sm:mx-0 sm:mt-0 sm:w-64 2xl:w-72"
         >
           <button
             type="button"
             onClick={() => setShowList((v) => !v)}
-            className="flex w-full items-center justify-between border-b border-[#F2E9D8]/15 px-1 pb-1.5 text-left"
+            className="flex w-full items-center justify-between border-b border-[#F2E9D8]/16 px-1 pb-1.5 text-left"
           >
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F2E9D8]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF]">
               <BookOpen className="h-3.5 w-3.5 text-[#E87A2E]" aria-hidden="true" />
               {properties.length} Homes · {postcode.normalized}
             </span>
-            <span className="font-mono-num text-[10px] text-[#C9BEA8]">
+            <span className="font-mono-num text-[11px] text-[#DDD3C0]">
               {discoveredPostcodesCount} {discoveredPostcodesCount === 1 ? "street" : "streets"}{" "}
               {showList ? "▾" : "▸"}
             </span>
           </button>
 
+          {/* Compact High-Readability Map Legend + Live Zoom Readout */}
+          <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[10px] text-[#DDD3C0]">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#5EA876]" />
+                Low
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#E87A2E]" />
+                Watch
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full bg-[#E85D75]" />
+                High
+              </span>
+            </div>
+            <span className="font-mono-num text-[#BFB0E8]">
+              {zoomLevel >= 18.4 ? `Ultra z${zoomLevel.toFixed(1)}` : `z${zoomLevel.toFixed(1)}`}
+            </span>
+          </div>
+
           {showList && (
-            <div className="mt-2 max-h-36 space-y-1 overflow-y-auto pr-0.5 xl:max-h-52">
+            <div className="mt-2 max-h-32 space-y-1 overflow-y-auto pr-0.5 xl:max-h-48">
               {properties.map((item) => {
                 const active = selectedCert === item.property.certificateNumber;
                 const color = riskColor(item.vtt.hauntScore);
@@ -814,27 +1063,27 @@ export function RadarMap({
                       onSelectProperty(item.property.certificateNumber);
                       mapRef.current?.easeTo({
                         center: [item.longitude, item.latitude],
-                        zoom: Math.max(mapRef.current.getZoom(), 17.6),
-                        duration: 550,
+                        zoom: Math.max(mapRef.current.getZoom(), 18.6),
+                        duration: 650,
                       });
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition ${
                       active
-                        ? "border-[#E86F1F] bg-[#E86F1F]/16 text-[#F2E9D8]"
-                        : "border-[#F2E9D8]/12 bg-[#120D1A]/65 text-[#C9BEA8] hover:border-[#F2E9D8]/35 hover:text-[#F2E9D8]"
+                        ? "border-[#E87A2E] bg-[#E87A2E]/18 text-[#FFFFFF]"
+                        : "border-[#F2E9D8]/14 bg-[#120D1A]/75 text-[#DDD3C0] hover:border-[#F2E9D8]/40 hover:text-[#FFFFFF]"
                     }`}
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-medium text-[#F2E9D8]">
+                      <div className="truncate font-semibold text-[#FFFFFF]">
                         {item.property.label}
                       </div>
-                      <div className="font-mono-num text-[10px] text-[#C9BEA8]">
+                      <div className="font-mono-num text-[10.5px] text-[#DDD3C0]">
                         EPC {item.property.currentBand} · {riskLabel(item.vtt.hauntScore)}
                       </div>
                     </div>
                     <span
-                      style={{ color, borderColor: `${color}88` }}
-                      className="font-mono-num shrink-0 rounded border bg-[#120D1A]/90 px-1.5 py-0.5 text-[11px] font-bold"
+                      style={{ color, borderColor: `${color}99` }}
+                      className="font-mono-num shrink-0 rounded border bg-[#120D1A]/95 px-1.5 py-0.5 text-[11px] font-bold"
                     >
                       {item.vtt.hauntScore}
                     </span>

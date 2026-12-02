@@ -29,19 +29,19 @@ export function KpiStrip({ kpis }: KpiStripProps) {
       </div>
 
       {/* Inline secondary metrics */}
-      <div className="font-mono-num flex flex-wrap items-center gap-4 text-[11px] text-[#C9BEA8]">
+      <div className="font-mono-num flex flex-wrap items-center gap-4 text-[11px] text-[#DDD3C0]">
         <span>
           Avg EPC{" "}
-          <strong className="text-[#F2E9D8]">
+          <strong className="text-[#FFFFFF]">
             {kpis.avgEpcBand}
             {kpis.avgEpcScore !== null ? ` (${kpis.avgEpcScore})` : ""}
           </strong>
         </span>
         <span>
-          Below 2030 C <strong className="text-[#E87A2E]">{kpis.belowCPercent}%</strong>
+          Below 2030 C <strong className="text-[#FFB37A]">{kpis.belowCPercent}%</strong>
         </span>
         <span>
-          Assumed fabric <strong className="text-[#F2E9D8]">{kpis.assumedFabricRatePct}%</strong>
+          Assumed fabric <strong className="text-[#FFFFFF]">{kpis.assumedFabricRatePct}%</strong>
         </span>
       </div>
     </footer>

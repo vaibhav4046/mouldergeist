@@ -102,7 +102,7 @@ export function TelemetryHeader({
             >
               MoulderGeist
             </Link>
-            <p className="font-mono-num text-[11px] text-[#C9BEA8]">
+            <p className="font-mono-num text-[11px] text-[#DDD3C0]">
               {adminDistrict} · {londonTime} UK · {epcLabel} · {weatherLabel}
             </p>
           </div>

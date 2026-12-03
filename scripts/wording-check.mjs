@@ -1,14 +1,15 @@
-// Scans UI source for words the legal-tone steering file bans.
+// Scans UI and user-facing library source for words banned by .kiro/steering/legal-tone.md.
 // Exits 1 with file:line for each hit. No dependencies.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { BANNED } from "./banned-wording.mjs";
 
-const ROOTS = ["src/app", "src/components"];
+const ROOTS = ["src/app", "src/components", "src/lib"];
 const hits = [];
 
 function walk(dir) {
   for (const name of readdirSync(dir)) {
+    if (name === "__tests__") continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p);
     else if (/\.(tsx?|mdx?)$/.test(name)) scan(p);

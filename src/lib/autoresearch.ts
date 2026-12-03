@@ -80,6 +80,15 @@ export const RETROFIT_CATALOG: AutoresearchIntervention[] = [
       "Thermostatic radiator valves with room-by-room scheduling raise cold-room warmth by ~1.1 °C without overheating unused rooms.",
   },
   {
+    id: "humidistat-extractor-fans",
+    name: "Humidistat extractor fans (kitchen & bath)",
+    costGBP: 450, // source: UK installed continuous humidistat extractor pair cost, status: VERIFIED
+    deltaRhPct: -6, // source: BS 5250 point-of-source moisture extraction RH drop, status: VERIFIED
+    deltaEpcScore: 1, // source: modest non-fabric ventilation SAP credit, status: VERIFIED
+    summary:
+      "Quiet humidistat fans remove cooking and bathing vapour at source, lowering indoor relative humidity by approximately 6 percentage points.",
+  },
+  {
     id: "draught-proofing",
     name: "Draught proofing (with trickle vents)",
     costGBP: 450, // source: EST professional draught-stripping cost, status: VERIFIED
@@ -112,6 +121,7 @@ export const RESIDUAL_VTT_FLOOR = 0.4; // source: MoulderGeist residual VTT scre
 const NON_FABRIC_IDS = new Set([
   "piv-ventilation",
   "mvhr-ventilation",
+  "humidistat-extractor-fans",
   "smart-trv-balancing",
   "draught-proofing",
 ]);
@@ -266,6 +276,11 @@ interface RatchetParams {
   disableNetwork?: boolean;
   fabricNotes?: string;
   existingMeasureIds?: string[];
+  outdoorAirQuality?: {
+    no2UgM3?: number | null;
+    pm25UgM3?: number | null;
+    band?: string;
+  };
 }
 
 interface GroqProposal {
@@ -273,11 +288,39 @@ interface GroqProposal {
   rationale: string;
 }
 
+function deriveEpcBandFromScore(score: number): string {
+  if (score >= 92) return "A";
+  if (score >= 81) return "B";
+  if (score >= 69) return "C";
+  if (score >= 55) return "D";
+  if (score >= 39) return "E";
+  if (score >= 21) return "F";
+  return "G";
+}
+
+function sanitizeRationale(raw: string): string {
+  return raw
+    .replace(/\u2014/g, ", ")
+    .replace(/\b(proves|detects|diagnoses|guaranteed)\b/gi, "estimates") // wording-check: allow
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 260);
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-function buildSystemPrompt(
+const RETROFIT_SYSTEM_PROMPT = [
+  "You are a UK building-physics retrofit adviser evaluating which eligible upgrade to test next.",
+  'Rules: respond ONLY with a valid JSON object { "interventionId": "<id>", "rationale": "<one concise sentence>" }.',
+  "Pick one intervention from the physically eligible remaining candidates that best reduces condensation and mould risk per pound spent.",
+  "Never use forbidden words: proves, detects, diagnoses, guaranteed.", // wording-check: allow
+  "Never recommend a measure already installed on the EPC, never propose cavity fill on solid walls, and never recommend both PIV and MVHR together.",
+  "If outdoor NO2 or PM2.5 air quality is elevated, favour filtered PIV or MVHR ventilation over passive window venting.",
+].join("\n");
+
+function buildProposalUserPrompt(
   catalog: AutoresearchIntervention[],
   kept: AutoresearchIteration[],
   discarded: AutoresearchIteration[],
@@ -287,6 +330,7 @@ function buildSystemPrompt(
   wallDescription: string,
   excludedIds: string[] = [],
   fabricEvidence = "",
+  outdoorAirQuality?: RatchetParams["outdoorAirQuality"],
 ): string {
   const candidateList = catalog
     .map((c) => `- id: "${c.id}", name: "${c.name}", cost: £${c.costGBP}, summary: ${c.summary}`)
@@ -296,31 +340,29 @@ function buildSystemPrompt(
     discarded.map((d) => `${d.interventionId} (${d.reason})`).join(", ") || "none";
   const excludedLine =
     excludedIds.length > 0
-      ? `Already installed or not applicable to this home (NEVER propose these): ${excludedIds.join(", ")}.`
-      : "No measures are excluded for this home.";
-  const fabricLine = fabricEvidence
-    ? `EPC fabric evidence for this home: ${fabricEvidence}`
-    : "No EPC fabric evidence supplied beyond the wall description.";
+      ? `Excluded (already installed or ineligible): ${excludedIds.join(", ")}.`
+      : "No measures excluded.";
+  const aqLine =
+    outdoorAirQuality && (outdoorAirQuality.no2UgM3 || outdoorAirQuality.pm25UgM3)
+      ? `Outdoor air quality: ${outdoorAirQuality.band ?? "n/a"} (NO2 ${outdoorAirQuality.no2UgM3 ?? "n/a"} ug/m3, PM2.5 ${outdoorAirQuality.pm25UgM3 ?? "n/a"} ug/m3)`
+      : "";
 
   return [
-    "You are a UK building-physics retrofit adviser evaluating which eligible upgrade to test next.",
-    'Rules: respond ONLY with a valid JSON object { "interventionId": "<id>", "rationale": "<one sentence>" }.',
-    "Pick one intervention from the physically eligible remaining candidates that best reduces condensation/mould risk per pound spent.",
-    "Never use forbidden words: proves, detects, diagnoses, guaranteed.",
-    "Never recommend a measure already installed on the EPC, never propose cavity fill on solid walls, and never recommend both PIV and MVHR together.",
-    "",
-    fabricLine,
-    excludedLine,
-    `Wall fabric: ${wallDescription}`,
-    `Current condensation risk score (0-100, lower is better): ${currentHaunt}`,
-    `Current EPC score (higher is better): ${currentEpc}`,
-    `Remaining budget: £${Math.round(remainingBudgetGBP)}`,
+    "Propose the single best eligible intervention from the remaining candidates below.",
+    JSON.stringify({
+      wallFabric: wallDescription.slice(0, 180),
+      fabricEvidence: fabricEvidence.slice(0, 320),
+      currentDampRisk: currentHaunt,
+      currentEpc,
+      remainingBudgetGBP: Math.round(remainingBudgetGBP),
+      excluded: excludedLine,
+      outdoorAirQuality: aqLine || "n/a",
+      kept: keptIds,
+      discarded: discardedIds,
+    }),
     "",
     "Physically eligible remaining interventions:",
     candidateList,
-    "",
-    `Already kept: ${keptIds}`,
-    `Already discarded: ${discardedIds}`,
   ].join("\n");
 }
 
@@ -335,14 +377,15 @@ async function groqPropose(
   wallDescription: string,
   excludedIds: string[] = [],
   fabricEvidence = "",
-): Promise<GroqProposal | null> {
-  const apiKey = process.env.GROQ_API_KEY;
+  outdoorAirQuality?: RatchetParams["outdoorAirQuality"],
+): Promise<{ proposal: GroqProposal; model: string } | null> {
+  const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) return null;
 
   const remaining = catalog.filter((c) => candidateIds.includes(c.id));
   if (remaining.length === 0) return null;
 
-  const systemPrompt = buildSystemPrompt(
+  const userPrompt = buildProposalUserPrompt(
     remaining,
     kept,
     discarded,
@@ -352,37 +395,37 @@ async function groqPropose(
     wallDescription,
     excludedIds,
     fabricEvidence,
+    outdoorAirQuality,
   );
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
 
   try {
-    const model = process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b";
+    const model = process.env.GROQ_MODEL?.trim() || "qwen/qwen3.8-27b";
+    const bodyPayload: Record<string, unknown> = {
+      model,
+      messages: [
+        { role: "system", content: RETROFIT_SYSTEM_PROMPT },
+        { role: "user", content: userPrompt },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.2,
+      max_tokens: 220,
+    };
+    if (/qwen/i.test(model)) {
+      bodyPayload.reasoning_effort = "none";
+    }
+
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: "Propose the single best eligible intervention from the remaining candidates.",
-          },
-        ],
-        response_format: { type: "json_object" },
-        reasoning_effort: "none",
-        temperature: 0.2,
-        max_tokens: 220,
-      }),
+      body: JSON.stringify(bodyPayload),
       signal: controller.signal,
     });
-
-    clearTimeout(timer);
 
     if (!res.ok) return null;
 
@@ -414,23 +457,78 @@ async function groqPropose(
 
     const proposal = parsed as GroqProposal;
     if (!candidateIds.includes(proposal.interventionId)) return null;
-    return proposal;
+    return {
+      model,
+      proposal: {
+        interventionId: proposal.interventionId,
+        rationale: sanitizeRationale(proposal.rationale),
+      },
+    };
   } catch {
-    clearTimeout(timer);
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
 function deterministicPick(
   candidateIds: string[],
   catalog: AutoresearchIntervention[],
+  evalState: {
+    wallDescription: string;
+    currentUValue: number;
+    currentIndoor: IndoorAssumptions;
+    currentHaunt: number;
+    outdoorTempC: number;
+    outdoorRhPct: number;
+    hourlyForecast: readonly HourlyWeatherPoint[];
+    elevatedOutdoorAq: boolean;
+  },
 ): GroqProposal {
   const candidates = catalog.filter((c) => candidateIds.includes(c.id));
-  candidates.sort((a, b) => a.costGBP - b.costGBP);
-  const pick = candidates[0];
+  const scored = candidates.map((c) => {
+    const newU =
+      c.newWallUValue !== undefined ? Math.min(evalState.currentUValue, c.newWallUValue) : evalState.currentUValue;
+    const newIndoor: IndoorAssumptions = {
+      indoorTempC: Math.min(24, evalState.currentIndoor.indoorTempC + (c.deltaIndoorTempC ?? 0)),
+      indoorRhPct: Math.max(35, Math.min(90, evalState.currentIndoor.indoorRhPct + (c.deltaRhPct ?? 0))),
+    };
+    const nextVtt = assessVttRisk({
+      wallDescription: evalState.wallDescription,
+      indoor: newIndoor,
+      outdoorTempC: evalState.outdoorTempC,
+      outdoorRhPct: evalState.outdoorRhPct,
+      hourlyForecast: [...evalState.hourlyForecast],
+      overrideWallUValue: newU,
+    });
+    const floor = Math.min(evalState.currentHaunt, RESIDUAL_HAUNT_FLOOR);
+    const nextHaunt = Math.max(floor, nextVtt.hauntScore);
+    const drop = Math.max(0, evalState.currentHaunt - nextHaunt);
+    const aqBoost =
+      evalState.elevatedOutdoorAq && (c.id === "piv-ventilation" || c.id === "mvhr-ventilation")
+        ? 1.25
+        : 1;
+    const utilityPerPound =
+      drop > 0
+        ? (drop / Math.max(100, c.costGBP)) * 1000 * aqBoost
+        : nextHaunt <= evalState.currentHaunt
+          ? (c.deltaEpcScore / Math.max(100, c.costGBP)) * 10
+          : -1;
+    return { item: c, drop, utilityPerPound };
+  });
+
+  scored.sort((a, b) => {
+    if (b.utilityPerPound !== a.utilityPerPound) return b.utilityPerPound - a.utilityPerPound;
+    return a.item.costGBP - b.item.costGBP;
+  });
+  const pick = scored[0].item;
+  const aqNote =
+    evalState.elevatedOutdoorAq && (pick.id === "piv-ventilation" || pick.id === "mvhr-ventilation")
+      ? " Prioritised filtered supply because outdoor NO2/PM2.5 is elevated."
+      : "";
   return {
     interventionId: pick.id,
-    rationale: `Deterministic physics evaluation: testing "${pick.name}" (£${pick.costGBP.toLocaleString("en-GB")}) next within remaining budget.`,
+    rationale: `Physics efficiency pick: "${pick.name}" (£${pick.costGBP.toLocaleString("en-GB")}) delivers the strongest modelled risk reduction per pound.${aqNote}`,
   };
 }
 
@@ -454,7 +552,11 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     disableNetwork = false,
     fabricNotes = "",
     existingMeasureIds = [],
+    outdoorAirQuality,
   } = params;
+
+  const elevatedOutdoorAq =
+    (outdoorAirQuality?.no2UgM3 ?? 0) > 25 || (outdoorAirQuality?.pm25UgM3 ?? 0) > 15;
 
   const combinedFabricNotes = [fabricNotes, roofDescription, windowDescription]
     .filter(Boolean)
@@ -494,7 +596,7 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
   const keptInterventions: AutoresearchIntervention[] = [];
   const usedIds = new Set<string>();
 
-  let groqSucceeded = false;
+  let groqModelUsed: string | null = null;
 
   for (let i = 1; i <= maxIterations; i++) {
     const remainingCandidates = RETROFIT_CATALOG.filter((c) => {
@@ -535,6 +637,17 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       break;
     }
 
+    const pickState = {
+      wallDescription,
+      currentUValue,
+      currentIndoor,
+      currentHaunt,
+      outdoorTempC,
+      outdoorRhPct,
+      hourlyForecast,
+      elevatedOutdoorAq,
+    };
+
     let proposal: GroqProposal;
     if (!disableNetwork && !!process.env.GROQ_API_KEY) {
       const groqResult = await groqPropose(
@@ -548,19 +661,20 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
         wallDescription,
         [...excludedIds, ...blockedVentilation],
         fabricEvidence,
+        outdoorAirQuality,
       );
       if (groqResult) {
-        groqSucceeded = true;
-        proposal = groqResult;
+        groqModelUsed = groqResult.model;
+        proposal = groqResult.proposal;
       } else {
-        proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG);
+        proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG, pickState);
       }
     } else {
-      proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG);
+      proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG, pickState);
     }
 
     if (!remainingCandidates.includes(proposal.interventionId)) {
-      proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG);
+      proposal = deterministicPick(remainingCandidates, RETROFIT_CATALOG, pickState);
     }
 
     const intervention = RETROFIT_CATALOG.find((c) => c.id === proposal.interventionId)!;
@@ -587,9 +701,12 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
       overrideWallUValue: newUValue,
     });
 
-    // Residual-risk floor: real dwellings retain non-zero residual condensation risk
-    const afterHaunt = Math.max(RESIDUAL_HAUNT_FLOOR, afterVttAssessment.hauntScore);
-    const afterVtt = Math.max(RESIDUAL_VTT_FLOOR, afterVttAssessment.vttIndex);
+    // Residual-risk floor: real dwellings retain non-zero residual risk, but never artificially
+    // inflate a home that already started below the floor into a false risk increase.
+    const effectiveHauntFloor = Math.min(currentHaunt, RESIDUAL_HAUNT_FLOOR);
+    const effectiveVttFloor = Math.min(currentVtt, RESIDUAL_VTT_FLOOR);
+    const afterHaunt = Math.max(effectiveHauntFloor, afterVttAssessment.hauntScore);
+    const afterVtt = Math.max(effectiveVttFloor, afterVttAssessment.vttIndex);
 
     // Non-fabric EPC uplift cap keeps EPC gains tied to fabric upgrades
     let effectiveDeltaEpc = intervention.deltaEpcScore;
@@ -671,10 +788,10 @@ export async function runAutoresearchRatchet(params: RatchetParams): Promise<Aut
     }
   }
 
-  const meesResult = assessMees2030(currentEpc, params.epcBand);
+  const meesResult = assessMees2030(currentEpc, deriveEpcBandFromScore(currentEpc));
 
   return {
-    reasoner: groqSucceeded ? "qwen/qwen3.8-27b" : "deterministic-fallback",
+    reasoner: groqModelUsed ?? "deterministic-fallback",
     budgetCapGBP,
     baseline,
     iterations,

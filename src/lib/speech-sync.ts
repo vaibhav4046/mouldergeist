@@ -9,12 +9,25 @@ export interface SpeechController {
 }
 
 const activeStoppers = new Set<() => void>();
+let speechGeneration = 0;
+
+/**
+ * Registers an external audio stopper (e.g. a streamed drawer MP3 player)
+ * so global stopAllSpeech() halts it before another voice starts.
+ */
+export function registerSpeechStopper(fn: () => void): () => void {
+  activeStoppers.add(fn);
+  return () => {
+    activeStoppers.delete(fn);
+  };
+}
 
 /**
  * Hard-stops any active audio element, in-flight TTS stream, Web Speech utterance,
  * or lip-sync animation loop immediately. Safe to call repeatedly.
  */
 export function stopAllSpeech(): void {
+  speechGeneration += 1;
   const stoppers = Array.from(activeStoppers);
   for (const stopFn of stoppers) {
     try {
@@ -33,14 +46,30 @@ export function stopAllSpeech(): void {
   }
 }
 
-function pickNaturalUkVoice(): SpeechSynthesisVoice | null {
+function detectReplyLang(script: string, hintLang?: string): string {
+  if (hintLang && /^[a-z]{2}(-[A-Z]{2})?$/i.test(hintLang)) return hintLang;
+  if (/[\u0900-\u097F]/.test(script)) return "hi-IN";
+  if (/[\u0600-\u06FF]/.test(script)) return "ar-SA";
+  if (/[\u4E00-\u9FFF]/.test(script)) return "zh-CN";
+  if (/[\u0400-\u04FF]/.test(script)) return "ru-RU";
+  if (/[\u0980-\u09FF]/.test(script)) return "bn-IN";
+  if (/[\u0B80-\u0BFF]/.test(script)) return "ta-IN";
+  return "en-GB";
+}
+
+function pickNaturalVoiceForLang(lang: string): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices || voices.length === 0) return null;
+  const prefix = lang.split("-")[0].toLowerCase();
+  const exactRe = new RegExp(`^${lang.replace("-", "[-_]")}`, "i");
+  const prefixRe = new RegExp(`^${prefix}\\b`, "i");
   return (
-    voices.find((v) => /en-GB/i.test(v.lang) && /(google|natural|neural|libby|ryan|sonia|serena)/i.test(v.name)) ??
+    voices.find((v) => exactRe.test(v.lang) && /(google|natural|neural|libby|ryan|sonia|serena)/i.test(v.name)) ??
+    voices.find((v) => exactRe.test(v.lang)) ??
+    voices.find((v) => prefixRe.test(v.lang) && /(google|natural|neural)/i.test(v.name)) ??
+    voices.find((v) => prefixRe.test(v.lang)) ??
     voices.find((v) => /en-GB/i.test(v.lang)) ??
-    voices.find((v) => /^en/i.test(v.lang)) ??
     null
   );
 }
@@ -56,15 +85,24 @@ export function estimateSpeechSeconds(script: string): number {
   return Math.max(5, Math.ceil(words / 2.2));
 }
 
+function clipOnWordBoundary(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const cut = text.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace).trim() : cut.trim();
+}
+
 export async function speakWithLipSync(
   script: string,
   callbacks: SpeechCallbacks,
-  options?: { role?: "tenant" | "landlord" | "council"; signal?: AbortSignal },
+  options?: { role?: "tenant" | "landlord" | "council"; lang?: string; signal?: AbortSignal },
 ): Promise<SpeechController> {
-  // Never layer two overlapping voices
+  // Never layer two overlapping voices; bump monotonic turn generation
   stopAllSpeech();
+  const myGeneration = speechGeneration;
 
   let stopped = Boolean(options?.signal?.aborted);
+  const isStale = () => stopped || myGeneration !== speechGeneration;
   let rafId = 0;
   let audio: HTMLAudioElement | null = null;
   let objectUrl: string | null = null;
@@ -163,6 +201,25 @@ export async function speakWithLipSync(
       return true;
     } catch {
       return false;
+    }
+  };
+
+  // Reset partially started audio without ending the turn, so the Web
+  // Speech fallback below can still speak. Kept in its own closure: the
+  // audio/audioCtx/objectUrl lets are assigned inside the playback
+  // closures, so TS narrows them to never inside the fetch catch block.
+  const resetAudioResources = () => {
+    if (audio || audioCtx || objectUrl) {
+      try {
+        audio?.pause();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        if (audioCtx) void audioCtx.close().catch(() => {});
+      } catch {
+        // ignore reset
+      }
+      audio = null;
+      objectUrl = null;
+      audioCtx = null;
     }
   };
 
@@ -352,11 +409,11 @@ export async function speakWithLipSync(
       signal: internalAbort.signal,
       body: JSON.stringify({
         role: options?.role ?? "tenant",
-        customScript: script.slice(0, 415),
+        customScript: clipOnWordBoundary(script, 415),
       }),
     });
 
-    if (stopped) {
+    if (isStale()) {
       cleanup();
       return { stop: cleanup };
     }
@@ -376,7 +433,7 @@ export async function speakWithLipSync(
         const streamed = await playMpegProgressively(res.body);
         // The user may have pressed Stop while the stream was in flight:
         // never start fallback playback after a stop.
-        if (stopped) {
+        if (isStale()) {
           cleanup();
           return { stop: cleanup };
         }
@@ -388,7 +445,7 @@ export async function speakWithLipSync(
         // No audio bytes arrived at all: fall through to speech synthesis.
       } else {
         const blob = await res.blob();
-        if (stopped) {
+        if (isStale()) {
           cleanup();
           return { stop: cleanup };
         }
@@ -396,23 +453,25 @@ export async function speakWithLipSync(
       }
     }
   } catch {
-    if (stopped) {
+    resetAudioResources();
+    if (isStale()) {
       cleanup();
       return { stop: cleanup };
     }
   }
 
-  // Fallback: natural British Web Speech API + smoothed syllable lip-sync envelope
-  if (!stopped && typeof window !== "undefined" && "speechSynthesis" in window) {
+  // Fallback: natural multilingual Web Speech API + smoothed syllable lip-sync envelope
+  if (!isStale() && typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(script);
-    utter.lang = "en-GB";
-    utter.rate = 1.04;
-    utter.pitch = 1.04;
-    const ukVoice = pickNaturalUkVoice();
-    if (ukVoice) {
+    const resolvedLang = detectReplyLang(script, options?.lang);
+    utter.lang = resolvedLang;
+    utter.rate = 1.02;
+    utter.pitch = 1.0;
+    const matchedVoice = pickNaturalVoiceForLang(resolvedLang);
+    if (matchedVoice) {
       try {
-        utter.voice = ukVoice;
+        utter.voice = matchedVoice;
       } catch {
         // A non-standard voice object must never kill the turn; the
         // browser default voice speaks instead.

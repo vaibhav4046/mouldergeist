@@ -1,1 +1,148 @@
-aW1wb3J0IHsgZXhwZWN0LCB0ZXN0IH0gZnJvbSAiQHBsYXl3cmlnaHQvdGVzdCI7CgovLyBSZWdyZXNzaW9uIHRlc3QgZm9yIHRoZSB2b2ljZS1kb2NrIFN0b3AgYnV0dG9uIG92ZXJsYXA6IHdoaWxlIHRoZQovLyBBcmNoaXZpc3QgaXMgdGhpbmtpbmcgb3Igc3BlYWtpbmcgdGhlIFN0b3AgYnV0dG9uIGFwcGVhcnMgaW4gdGhlIGRvY2sncwovLyB0b3AgYmFyLiBUaGUgdGl0bGUgdGV4dCBhbmQgc3RhdHVzIGJhZGdlcyB1c2VkIHRvIG92ZXJmbG93IHRoZWlyIHNxdWVlemVkCi8vIGNvbHVtbiBhbmQgcGFpbnQgYWNyb3NzIHRoZSBTdG9wIGNvbnRyb2wuIFRoZSBkb2NrIG11c3Qga2VlcCBldmVyeSBjb250cm9sCi8vIGluIGl0cyBvd24gYm94IGF0IGRlc2t0b3AgYW5kIG1vYmlsZSB3aWR0aHMuCnRlc3QuZGVzY3JpYmUoIlZvaWNlIGRvY2sgU3RvcCBidXR0b24gbmV2ZXIgb3ZlcmxhcHMiLCAoKSA9PiB7CiAgY29uc3Qgdmlld3BvcnRzID0gWwogICAgeyBuYW1lOiAiZGVza3RvcCAxNDQweDkwMCIsIHdpZHRoOiAxNDQwLCBoZWlnaHQ6IDkwMCB9LAogICAgeyBuYW1lOiAibW9iaWxlIDM5MHg4NDQiLCB3aWR0aDogMzkwLCBoZWlnaHQ6IDg0NCB9LAogIF07CgogIGZvciAoY29uc3QgdnAgb2Ygdmlld3BvcnRzKSB7CiAgICB0ZXN0KGAke3ZwLm5hbWV9OiB0aXRsZSBhbmQgYmFkZ2VzIHN0YXkgY2xlYXIgb2YgdGhlIFN0b3AgYnV0dG9uIHdoaWxlIHRoaW5raW5nYCwgYXN5bmMgKHsKICAgICAgcGFnZSwKICAgIH0pID0+IHsKICAgICAgdGVzdC5zZXRUaW1lb3V0KDEyMF8wMDApOwogICAgICBjb25zdCBwYWdlRXJyb3JzOiBzdHJpbmdbXSA9IFtdOwogICAgICBwYWdlLm9uKCJwYWdlZXJyb3IiLCAoZXJyKSA9PiBwYWdlRXJyb3JzLnB1c2goZXJyLm1lc3NhZ2UpKTsKCiAgICAgIGF3YWl0IHBhZ2Uuc2V0Vmlld3BvcnRTaXplKHsgd2lkdGg6IHZwLndpZHRoLCBoZWlnaHQ6IHZwLmhlaWdodCB9KTsKCiAgICAgIC8vIEhvbGQgdGhlIHRoaW5raW5nIHN0YXRlOiBkZWxheSB0aGUgYXNzaXN0YW50IHJlcGx5IHNvIHRoZSBTdG9wCiAgICAgIC8vIGJ1dHRvbiBzdGF5cyBvbiBzY3JlZW4gd2hpbGUgd2UgbWVhc3VyZS4KICAgICAgYXdhaXQgcGFnZS5yb3V0ZSgiKiovYXBpL3ZvaWNlL2Fzc2lzdGFudCIsIGFzeW5jIChyb3V0ZSkgPT4gewogICAgICAgIGF3YWl0IG5ldyBQcm9taXNlKChyZXNvbHZlKSA9PiBzZXRUaW1lb3V0KHJlc29sdmUsIDUwMDApKTsKICAgICAgICBhd2FpdCByb3V0ZS5jb250aW51ZSgpOwogICAgICB9KTsKCiAgICAgIGF3YWl0IHBhZ2UuZ290bygiL3JhZGFyP3NraXBUb3VyPTEiKTsKICAgICAgYXdhaXQgZXhwZWN0KHBhZ2UuZ2V0QnlUZXN0SWQoInJhZGFyLW1hcC1jb250YWluZXIiKSkudG9CZVZpc2libGUoKTsKICAgICAgYXdhaXQgZXhwZWN0KHBhZ2UuZ2V0QnlUZXN0SWQoInByb3BlcnR5LXBpbi1idG4iKS5maXJzdCgpKS50b0JlVmlzaWJsZSh7CiAgICAgICAgdGltZW91dDogMjVfMDAwLAogICAgICB9KTsKICAgICAgYXdhaXQgcGFnZS53YWl0Rm9yVGltZW91dCgxMjAwKTsKCiAgICAgIGF3YWl0IHBhZ2UKICAgICAgICAuZ2V0QnlUZXN0SWQoInZvaWNlLWNvbmNpZXJnZS1kb2NrIikKICAgICAgICAuZ2V0QnlUZXh0KCJBc2sgdGhlIEFyY2hpdmlzdCIsIHsgZXhhY3Q6IHRydWUgfSkKICAgICAgICAuY2xpY2soKTsKICAgICAgY29uc3Qgdm9pY2VJbnB1dCA9IHBhZ2UuZ2V0QnlUZXN0SWQoInZvaWNlLXRleHQtaW5wdXQiKTsKICAgICAgYXdhaXQgZXhwZWN0KHZvaWNlSW5wdXQpLnRvQmVWaXNpYmxlKCk7CiAgICAgIGF3YWl0IHZvaWNlSW5wdXQuZmlsbCgiV2h5IGlzIG15IGJlZHJvb20gd2FsbCBjb2xkPyIpOwogICAgICBhd2FpdCB2b2ljZUlucHV0LnByZXNzKCJFbnRlciIpOwoKICAgICAgY29uc3Qgc3RvcEJ0biA9IHBhZ2UuZ2V0QnlUZXN0SWQoInZvaWNlLXN0b3AtYnRuIik7CiAgICAgIGF3YWl0IGV4cGVjdChzdG9wQnRuKS50b0JlVmlzaWJsZSh7IHRpbWVvdXQ6IDE1XzAwMCB9KTsKCiAgICAgIGNvbnN0IGdlb21ldHJ5ID0gYXdhaXQgcGFnZS5ldmFsdWF0ZSgoKSA9PiB7CiAgICAgICAgY29uc3QgZG9jayA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ1tkYXRhLXRlc3RpZD0idm9pY2UtY29uY2llcmdlLWRvY2siXScpOwogICAgICAgIGlmICghZG9jaykgcmV0dXJuIG51bGw7CiAgICAgICAgY29uc3QgcmVjdCA9IChlbDogRWxlbWVudCB8IG51bGwpID0+IHsKICAgICAgICAgIGlmICghZWwpIHJldHVybiBudWxsOwogICAgICAgICAgY29uc3QgciA9IGVsLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOwogICAgICAgICAgcmV0dXJuIHsgeDogci54LCB5OiByLnksIHc6IHIud2lkdGgsIGg6IHIuaGVpZ2h0IH07CiAgICAgICAgfTsKICAgICAgICBjb25zdCByYW5nZVJlY3QgPSAoZWw6IEVsZW1lbnQgfCBudWxsKSA9PiB7CiAgICAgICAgICBpZiAoIWVsKSByZXR1cm4gbnVsbDsKICAgICAgICAgIGNvbnN0IHJhbmdlID0gZG9jdW1lbnQuY3JlYXRlUmFuZ2UoKTsKICAgICAgICAgIHJhbmdlLnNlbGVjdE5vZGVDb250ZW50cyhlbCk7CiAgICAgICAgICBjb25zdCByID0gcmFuZ2UuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCk7CiAgICAgICAgICByZXR1cm4geyB4OiByLngsIHk6IHIueSwgdzogci53aWR0aCwgaDogci5oZWlnaHQgfTsKICAgICAgICB9OwogICAgICAgIGNvbnN0IHRpdGxlUm93ID0gZG9jay5xdWVyeVNlbGVjdG9yKCIuZm9udC1kaXNwbGF5Iik/LmNsb3Nlc3QoImRpdi5mbGV4Iik7CiAgICAgICAgY29uc3QgdGl0bGVUZXh0ID0gZG9jay5xdWVyeVNlbGVjdG9yKCIuZm9udC1kaXNwbGF5Iik7CiAgICAgICAgY29uc3QgcmVwbHlQID0gZG9jay5xdWVyeVNlbGVjdG9yKCJwLnRydW5jYXRlIik7CiAgICAgICAgY29uc3QgcmVwbHlTdHlsZSA9IHJlcGx5UCA/IGdldENvbXB1dGVkU3R5bGUocmVwbHlQKSA6IG51bGw7CiAgICAgICAgY29uc3QgcmVwbHlSZWN0ID0gcmVwbHlQID8gcmVwbHlQLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpIDogbnVsbDsKICAgICAgICBjb25zdCBodWQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKAogICAgICAgICAgJ3NlY3Rpb25bYXJpYS1sYWJlbD0iT3V0c2lkZSB3ZWF0aGVyLCBVSyBvcGVuIGNvbnRleHQsIGFuZCBob21lIHdhcm10aCBzaW11bGF0b3IiXScsCiAgICAgICAgKTsKICAgICAgICBjb25zdCBzY2FsZSA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoIi5tYXBsaWJyZWdsLWN0cmwtc2NhbGUiKTsKICAgICAgICByZXR1cm4gewogICAgICAgICAgZG9jazogcmVjdChkb2NrKSwKICAgICAgICAgIHN0b3A6IHJlY3QoZG9jay5xdWVyeVNlbGVjdG9yKCdbZGF0YS10ZXN0aWQ9InZvaWNlLXN0b3AtYnRuIl0nKSksCiAgICAgICAgICBsaXZlOiByZWN0KGRvY2sucXVlcnlTZWxlY3RvcignW2RhdGEtdGVzdGlkPSJ2b2ljZS1kdXBsZXgtYnRuIl0nKSksCiAgICAgICAgICB0aXRsZVJvd1Njcm9sbFc6IHRpdGxlUm93ID8gdGl0bGVSb3cuc2Nyb2xsV2lkdGggOiBudWxsLAogICAgICAgICAgdGl0bGVSb3dDbGllbnRXOiB0aXRsZVJvdyA/IHRpdGxlUm93LmNsaWVudFdpZHRoIDogbnVsbCwKICAgICAgICAgIHRpdGxlVGV4dFJhbmdlOiByYW5nZVJlY3QodGl0bGVUZXh0KSwKICAgICAgICAgIHJlcGx5VGV4dE92ZXJmbG93OiByZXBseVN0eWxlID8gcmVwbHlTdHlsZS50ZXh0T3ZlcmZsb3cgOiBudWxsLAogICAgICAgICAgcmVwbHlPdmVyZmxvd1g6IHJlcGx5U3R5bGUgPyByZXBseVN0eWxlLm92ZXJmbG93WCA6IG51bGwsCiAgICAgICAgICByZXBseVdoaXRlU3BhY2U6IHJlcGx5U3R5bGUgPyByZXBseVN0eWxlLndoaXRlU3BhY2UgOiBudWxsLAogICAgICAgICAgcmVwbHlSZWN0OiByZXBseVJlY3QKICAgICAgICAgICAgPyB7IHg6IHJlcGx5UmVjdC54LCB5OiByZXBseVJlY3QueSwgdzogcmVwbHlSZWN0LndpZHRoLCBoOiByZXBseVJlY3QuaGVpZ2h0IH0KICAgICAgICAgICAgOiBudWxsLAogICAgICAgICAgaHVkOiByZWN0KGh1ZCksCiAgICAgICAgICBzY2FsZTogcmVjdChzY2FsZSksCiAgICAgICAgICBkb2NTY3JvbGxXOiBkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQuc2Nyb2xsV2lkdGgsCiAgICAgICAgICBpbm5lclc6IHdpbmRvdy5pbm5lcldpZHRoLAogICAgICAgIH07CiAgICAgIH0pOwoKICAgICAgZXhwZWN0KGdlb21ldHJ5KS5ub3QudG9CZU51bGwoKTsKICAgICAgaWYgKCFnZW9tZXRyeSkgcmV0dXJuOwoKICAgICAgLy8gVGhlIHRpdGxlIHJvdyBtdXN0IG5vdCBvdmVyZmxvdyBpdHMgY29sdW1uLgogICAgICBleHBlY3QoZ2VvbWV0cnkudGl0bGVSb3dTY3JvbGxXKS50b0JlTGVzc1RoYW5PckVxdWFsKAogICAgICAgIChnZW9tZXRyeS50aXRsZVJvd0NsaWVudFcgPz8gMCkgKyAxLAogICAgICApOwogICAgICAvLyBUaGUgcmVwbHkgbGluZSBtdXN0IHRydW5jYXRlIGluc2lkZSBpdHMgY29sdW1uOiBhIHRydW5jYXRlZCBlbGVtZW50CiAgICAgIC8vIGtlZXBzIHNjcm9sbFdpZHRoIGFib3ZlIGNsaWVudFdpZHRoIGJ5IGRlc2lnbiAodGhlIGNsaXBwZWQgdGV4dCBpcwogICAgICAvLyBzdGlsbCB0aGVyZSwgaGlkZGVuIGJlaGluZCB0aGUgZWxsaXBzaXMpLCBzbyB0aGUgY2hlY2sgaXMgdGhlCiAgICAgIC8vIGVsbGlwc2lzIHN0eWxlIHBsdXMgdGhlIHZpc2libGUgYm94IHN0YXlpbmcgaW5zaWRlIHRoZSBkb2NrLgogICAgICBleHBlY3QoZ2VvbWV0cnkucmVwbHlUZXh0T3ZlcmZsb3cpLnRvQmUoImVsbGlwc2lzIik7CiAgICAgIGV4cGVjdChnZW9tZXRyeS5yZXBseU92ZXJmbG93WCkudG9CZSgiaGlkZGVuIik7CiAgICAgIGV4cGVjdChnZW9tZXRyeS5yZXBseVdoaXRlU3BhY2UpLnRvQmUoIm5vd3JhcCIpOwogICAgICBpZiAoZ2VvbWV0cnkucmVwbHlSZWN0ICYmIGdlb21ldHJ5LmRvY2spIHsKICAgICAgICBleHBlY3QoZ2VvbWV0cnkucmVwbHlSZWN0LnggKyBnZW9tZXRyeS5yZXBseVJlY3QudykudG9CZUxlc3NUaGFuT3JFcXVhbCgKICAgICAgICAgIGdlb21ldHJ5LmRvY2sueCArIGdlb21ldHJ5LmRvY2sudyArIDEsCiAgICAgICAgKTsKICAgICAgfQogICAgICAvLyBUaGUgcmVuZGVyZWQgdGl0bGUgdGV4dCBtdXN0IG5vdCBjcm9zcyBpbnRvIHRoZSBTdG9wIGJ1dHRvbi4KICAgICAgY29uc3QgdGl0bGUgPSBnZW9tZXRyeS50aXRsZVRleHRSYW5nZTsKICAgICAgY29uc3Qgc3RvcCA9IGdlb21ldHJ5LnN0b3A7CiAgICAgIGlmICh0aXRsZSAmJiBzdG9wKSB7CiAgICAgICAgY29uc3Qgb3ZlcmxhcHMgPQogICAgICAgICAgdGl0bGUueCA8IHN0b3AueCArIHN0b3AudyAmJgogICAgICAgICAgdGl0bGUueCArIHRpdGxlLncgPiBzdG9wLnggJiYKICAgICAgICAgIHRpdGxlLnkgPCBzdG9wLnkgKyBzdG9wLmggJiYKICAgICAgICAgIHRpdGxlLnkgKyB0aXRsZS5oID4gc3RvcC55OwogICAgICAgIGV4cGVjdChvdmVybGFwcykudG9CZShmYWxzZSk7CiAgICAgIH0KICAgICAgLy8gRG9jayBzdGF5cyBjbGVhciBvZiB0aGUgSFVEIGFuZCB0aGUgbWFwIHNjYWxlIGJhci4KICAgICAgaWYgKGdlb21ldHJ5LmRvY2sgJiYgZ2VvbWV0cnkuaHVkKSB7CiAgICAgICAgY29uc3QgZCA9IGdlb21ldHJ5LmRvY2s7CiAgICAgICAgY29uc3QgaCA9IGdlb21ldHJ5Lmh1ZDsKICAgICAgICBjb25zdCBodWRPdmVybGFwID0KICAgICAgICAgIGQueCA8IGgueCArIGgudyAmJiBkLnggKyBkLncgPiBoLnggJiYgZC55IDwgaC55ICsgaC5oICYmIGQueSArIGQuaCA+IGgueTsKICAgICAgICBleHBlY3QoaHVkT3ZlcmxhcCkudG9CZShmYWxzZSk7CiAgICAgIH0KICAgICAgLy8gRG9jayBzdGF5cyBjbGVhciBvZiB0aGUgbWFwIHNjYWxlIGJhci4gT24gbW9iaWxlIHRoZSBkb2NrIHNpdHMgaW4KICAgICAgLy8gbm9ybWFsIGZsb3cgYmVsb3cgdGhlIG1hcCwgc28gaXRzIHgtcmFuZ2UgbGVnaXRpbWF0ZWx5IGV4dGVuZHMgcGFzdAogICAgICAvLyB0aGUgc2NhbGUgYmFyOyB3aGF0IG1hdHRlcnMgaXMgdGhlIHR3byBib3hlcyBuZXZlciBpbnRlcnNlY3QuCiAgICAgIGlmIChnZW9tZXRyeS5kb2NrICYmIGdlb21ldHJ5LnNjYWxlKSB7CiAgICAgICAgY29uc3QgZCA9IGdlb21ldHJ5LmRvY2s7CiAgICAgICAgY29uc3QgcyA9IGdlb21ldHJ5LnNjYWxlOwogICAgICAgIGNvbnN0IHNjYWxlT3ZlcmxhcCA9CiAgICAgICAgICBkLnggPCBzLnggKyBzLncgJiYgZC54ICsgZC53ID4gcy54ICYmIGQueSA8IHMueSArIHMuaCAmJiBkLnkgKyBkLmggPiBzLnk7CiAgICAgICAgZXhwZWN0KHNjYWxlT3ZlcmxhcCkudG9CZShmYWxzZSk7CiAgICAgIH0KICAgICAgLy8gTm8gaG9yaXpvbnRhbCBwYWdlIG92ZXJmbG93IGF0IHRoaXMgd2lkdGguCiAgICAgIGV4cGVjdChnZW9tZXRyeS5kb2NTY3JvbGxXKS50b0JlTGVzc1RoYW5PckVxdWFsKGdlb21ldHJ5LmlubmVyVyArIDIpOwoKICAgICAgZXhwZWN0KHBhZ2VFcnJvcnMpLnRvRXF1YWwoW10pOwogICAgfSk7CiAgfQp9KTsK
+import { expect, test } from "@playwright/test";
+
+// Regression test for the voice-dock Stop button overlap: while the
+// Archivist is thinking or speaking the Stop button appears in the dock's
+// top bar. The title text and status badges used to overflow their squeezed
+// column and paint across the Stop control. The dock must keep every control
+// in its own box at desktop and mobile widths.
+test.describe("Voice dock Stop button never overlaps", () => {
+  const viewports = [
+    { name: "desktop 1440x900", width: 1440, height: 900 },
+    { name: "mobile 390x844", width: 390, height: 844 },
+  ];
+
+  for (const vp of viewports) {
+    test(`${vp.name}: title and badges stay clear of the Stop button while thinking`, async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const pageErrors: string[] = [];
+      page.on("pageerror", (err) => pageErrors.push(err.message));
+
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+
+      // Hold the thinking state: delay the assistant reply so the Stop
+      // button stays on screen while we measure.
+      await page.route("**/api/voice/assistant", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 5000));
+        await route.continue();
+      });
+
+      await page.goto("/radar?skipTour=1");
+      await expect(page.getByTestId("radar-map-container")).toBeVisible();
+      await expect(page.getByTestId("property-pin-btn").first()).toBeVisible({
+        timeout: 25_000,
+      });
+      await page.waitForTimeout(1200);
+
+      await page
+        .getByTestId("voice-concierge-dock")
+        .getByText("Ask the Archivist", { exact: true })
+        .click();
+      const voiceInput = page.getByTestId("voice-text-input");
+      await expect(voiceInput).toBeVisible();
+      await voiceInput.fill("Why is my bedroom wall cold?");
+      await voiceInput.press("Enter");
+
+      const stopBtn = page.getByTestId("voice-stop-btn");
+      await expect(stopBtn).toBeVisible({ timeout: 15_000 });
+
+      const geometry = await page.evaluate(() => {
+        const dock = document.querySelector('[data-testid="voice-concierge-dock"]');
+        if (!dock) return null;
+        const rect = (el: Element | null) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        };
+        const rangeRect = (el: Element | null) => {
+          if (!el) return null;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const r = range.getBoundingClientRect();
+          return { x: r.x, y: r.y, w: r.width, h: r.height };
+        };
+        const titleRow = dock.querySelector(".font-display")?.closest("div.flex");
+        const titleText = dock.querySelector(".font-display");
+        const replyP = dock.querySelector("p.truncate");
+        const replyStyle = replyP ? getComputedStyle(replyP) : null;
+        const replyRect = replyP ? replyP.getBoundingClientRect() : null;
+        const hud = document.querySelector(
+          'section[aria-label="Outside weather, UK open context, and home warmth simulator"]',
+        );
+        const scale = document.querySelector(".maplibregl-ctrl-scale");
+        return {
+          dock: rect(dock),
+          stop: rect(dock.querySelector('[data-testid="voice-stop-btn"]')),
+          live: rect(dock.querySelector('[data-testid="voice-duplex-btn"]')),
+          titleRowScrollW: titleRow ? titleRow.scrollWidth : null,
+          titleRowClientW: titleRow ? titleRow.clientWidth : null,
+          titleTextRange: rangeRect(titleText),
+          replyTextOverflow: replyStyle ? replyStyle.textOverflow : null,
+          replyOverflowX: replyStyle ? replyStyle.overflowX : null,
+          replyWhiteSpace: replyStyle ? replyStyle.whiteSpace : null,
+          replyRect: replyRect
+            ? { x: replyRect.x, y: replyRect.y, w: replyRect.width, h: replyRect.height }
+            : null,
+          hud: rect(hud),
+          scale: rect(scale),
+          docScrollW: document.documentElement.scrollWidth,
+          innerW: window.innerWidth,
+        };
+      });
+
+      expect(geometry).not.toBeNull();
+      if (!geometry) return;
+
+      // The title row must not overflow its column.
+      expect(geometry.titleRowScrollW).toBeLessThanOrEqual(
+        (geometry.titleRowClientW ?? 0) + 1,
+      );
+      // The reply line must truncate inside its column: a truncated element
+      // keeps scrollWidth above clientWidth by design (the clipped text is
+      // still there, hidden behind the ellipsis), so the check is the
+      // ellipsis style plus the visible box staying inside the dock.
+      expect(geometry.replyTextOverflow).toBe("ellipsis");
+      expect(geometry.replyOverflowX).toBe("hidden");
+      expect(geometry.replyWhiteSpace).toBe("nowrap");
+      if (geometry.replyRect && geometry.dock) {
+        expect(geometry.replyRect.x + geometry.replyRect.w).toBeLessThanOrEqual(
+          geometry.dock.x + geometry.dock.w + 1,
+        );
+      }
+      // The rendered title text must not cross into the Stop button.
+      const title = geometry.titleTextRange;
+      const stop = geometry.stop;
+      if (title && stop) {
+        const overlaps =
+          title.x < stop.x + stop.w &&
+          title.x + title.w > stop.x &&
+          title.y < stop.y + stop.h &&
+          title.y + title.h > stop.y;
+        expect(overlaps).toBe(false);
+      }
+      // Dock stays clear of the HUD and the map scale bar.
+      if (geometry.dock && geometry.hud) {
+        const d = geometry.dock;
+        const h = geometry.hud;
+        const hudOverlap =
+          d.x < h.x + h.w && d.x + d.w > h.x && d.y < h.y + h.h && d.y + d.h > h.y;
+        expect(hudOverlap).toBe(false);
+      }
+      // Dock stays clear of the map scale bar. On mobile the dock sits in
+      // normal flow below the map, so its x-range legitimately extends past
+      // the scale bar; what matters is the two boxes never intersect.
+      if (geometry.dock && geometry.scale) {
+        const d = geometry.dock;
+        const s = geometry.scale;
+        const scaleOverlap =
+          d.x < s.x + s.w && d.x + d.w > s.x && d.y < s.y + s.h && d.y + d.h > s.y;
+        expect(scaleOverlap).toBe(false);
+      }
+      // No horizontal page overflow at this width.
+      expect(geometry.docScrollW).toBeLessThanOrEqual(geometry.innerW + 2);
+
+      expect(pageErrors).toEqual([]);
+    });
+  }
+});

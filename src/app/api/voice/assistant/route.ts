@@ -1,4 +1,4 @@
-// src/app/api/voice/assistant/route.ts
+﻿// src/app/api/voice/assistant/route.ts
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";

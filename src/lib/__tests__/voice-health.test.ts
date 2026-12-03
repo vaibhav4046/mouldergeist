@@ -1,1 +1,49 @@
-Ly8gR0VUIC9hcGkvaGVhbHRoL3ZvaWNlOiBjb25maWd1cmF0aW9uIHJlcG9ydCB3aXRob3V0IGEgcHJvYmUsIGFuZCBhbgovLyBob25lc3QgZGVncmFkZWQgcmVwb3J0IHdoZW4gdGhlIGtleXMgYXJlIGFic2VudCAobm8gcGFpZCBjYWxsIGlzIG1hZGUKLy8gYW5kIG5vIG5ldHdvcmsgaXMgdG91Y2hlZCBpbiBlaXRoZXIgY2FzZSBoZXJlKS4KaW1wb3J0IHsgZGVzY3JpYmUsIGl0LCBleHBlY3QsIHZpLCBhZnRlckVhY2ggfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyBOZXh0UmVxdWVzdCB9IGZyb20gIm5leHQvc2VydmVyIjsKCmFmdGVyRWFjaCgoKSA9PiB2aS51bnN0dWJBbGxHbG9iYWxzKCkpOwoKZGVzY3JpYmUoIkdFVCAvYXBpL2hlYWx0aC92b2ljZSIsICgpID0+IHsKICBpdCgicmVwb3J0cyBjb25maWd1cmF0aW9uIHdpdGhvdXQgcHJvYmluZyBvciB0b3VjaGluZyB0aGUgbmV0d29yayIsIGFzeW5jICgpID0+IHsKICAgIGRlbGV0ZSBwcm9jZXNzLmVudi5HUk9RX0FQSV9LRVk7CiAgICBkZWxldGUgcHJvY2Vzcy5lbnYuRUxFVkVOTEFCU19BUElfS0VZOwogICAgdmkuc3R1Ykdsb2JhbCgKICAgICAgImZldGNoIiwKICAgICAgdmkuZm4oKCkgPT4gUHJvbWlzZS5yZWplY3QobmV3IEVycm9yKCJuZXR3b3JrIG11c3Qgbm90IGJlIGNhbGxlZCIpKSksCiAgICApOwogICAgY29uc3QgeyBHRVQgfSA9IGF3YWl0IGltcG9ydCgiLi4vLi4vYXBwL2FwaS9oZWFsdGgvdm9pY2Uvcm91dGUiKTsKICAgIGNvbnN0IHJlcyA9IGF3YWl0IEdFVChuZXcgTmV4dFJlcXVlc3QoImh0dHA6Ly9sb2NhbGhvc3QvYXBpL2hlYWx0aC92b2ljZSIpKTsKICAgIGV4cGVjdChyZXMuc3RhdHVzKS50b0JlKDIwMCk7CiAgICBjb25zdCBib2R5ID0gKGF3YWl0IHJlcy5qc29uKCkpIGFzIHsKICAgICAgdm9pY2VBc3Npc3RhbnRDb25maWd1cmVkPzogYm9vbGVhbjsKICAgICAgdHRzQ29uZmlndXJlZD86IGJvb2xlYW47CiAgICB9OwogICAgZXhwZWN0KGJvZHkudm9pY2VBc3Npc3RhbnRDb25maWd1cmVkKS50b0JlKGZhbHNlKTsKICAgIGV4cGVjdChib2R5LnR0c0NvbmZpZ3VyZWQpLnRvQmUoZmFsc2UpOwogIH0pOwoKICBpdCgicHJvYmU9MSB3aXRob3V0IGtleXMgcmVwb3J0cyBkZWdyYWRlZCwgbmV2ZXIgY2FsbHMgdGhlIG5ldHdvcmsiLCBhc3luYyAoKSA9PiB7CiAgICBkZWxldGUgcHJvY2Vzcy5lbnYuR1JPUV9BUElfS0VZOwogICAgZGVsZXRlIHByb2Nlc3MuZW52LkVMRVZFTkxBQlNfQVBJX0tFWTsKICAgIHZpLnN0dWJHbG9iYWwoCiAgICAgICJmZXRjaCIsCiAgICAgIHZpLmZuKCgpID0+IFByb21pc2UucmVqZWN0KG5ldyBFcnJvcigibmV0d29yayBtdXN0IG5vdCBiZSBjYWxsZWQiKSkpLAogICAgKTsKICAgIGNvbnN0IHsgR0VUIH0gPSBhd2FpdCBpbXBvcnQoIi4uLy4uL2FwcC9hcGkvaGVhbHRoL3ZvaWNlL3JvdXRlIik7CiAgICBjb25zdCByZXMgPSBhd2FpdCBHRVQobmV3IE5leHRSZXF1ZXN0KCJodHRwOi8vbG9jYWxob3N0L2FwaS9oZWFsdGgvdm9pY2U/cHJvYmU9MSIpKTsKICAgIGV4cGVjdChyZXMuc3RhdHVzKS50b0JlKDIwMCk7CiAgICBjb25zdCBib2R5ID0gKGF3YWl0IHJlcy5qc29uKCkpIGFzIHsKICAgICAgc3RhdHVzPzogc3RyaW5nOwogICAgICBncm9xPzogeyBvaz86IGJvb2xlYW47IGVycm9yPzogc3RyaW5nIH07CiAgICAgIGVsZXZlbmxhYnM/OiB7IG9rPzogYm9vbGVhbjsgZXJyb3I/OiBzdHJpbmcgfTsKICAgIH07CiAgICBleHBlY3QoYm9keS5zdGF0dXMpLnRvQmUoImRlZ3JhZGVkIik7CiAgICBleHBlY3QoYm9keS5ncm9xPy5vaykudG9CZShmYWxzZSk7CiAgICBleHBlY3QoYm9keS5ncm9xPy5lcnJvcikudG9NYXRjaCgvbm90IGNvbmZpZ3VyZWQvKTsKICAgIGV4cGVjdChib2R5LmVsZXZlbmxhYnM/Lm9rKS50b0JlKGZhbHNlKTsKICAgIGV4cGVjdChib2R5LmVsZXZlbmxhYnM/LmVycm9yKS50b01hdGNoKC9ub3QgY29uZmlndXJlZC8pOwogIH0pOwp9KTsK
+// GET /api/health/voice: configuration report without a probe, and an
+// honest degraded report when the keys are absent (no paid call is made
+// and no network is touched in either case here).
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { NextRequest } from "next/server";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("GET /api/health/voice", () => {
+  it("reports configuration without probing or touching the network", async () => {
+    delete process.env.GROQ_API_KEY;
+    delete process.env.ELEVENLABS_API_KEY;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network must not be called"))),
+    );
+    const { GET } = await import("../../app/api/health/voice/route");
+    const res = await GET(new NextRequest("http://localhost/api/health/voice"));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      voiceAssistantConfigured?: boolean;
+      ttsConfigured?: boolean;
+    };
+    expect(body.voiceAssistantConfigured).toBe(false);
+    expect(body.ttsConfigured).toBe(false);
+  });
+
+  it("probe=1 without keys reports degraded, never calls the network", async () => {
+    delete process.env.GROQ_API_KEY;
+    delete process.env.ELEVENLABS_API_KEY;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network must not be called"))),
+    );
+    const { GET } = await import("../../app/api/health/voice/route");
+    const res = await GET(new NextRequest("http://localhost/api/health/voice?probe=1"));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      status?: string;
+      groq?: { ok?: boolean; error?: string };
+      elevenlabs?: { ok?: boolean; error?: string };
+    };
+    expect(body.status).toBe("degraded");
+    expect(body.groq?.ok).toBe(false);
+    expect(body.groq?.error).toMatch(/not configured/);
+    expect(body.elevenlabs?.ok).toBe(false);
+    expect(body.elevenlabs?.error).toMatch(/not configured/);
+  });
+});

@@ -9,4 +9,5 @@ export const BANNED = [
   /\bguaranteed?\b/i,
   /100% accurate/i,
   /\byour fault\b/i,
+  /\btheir fault\b/i,
 ];

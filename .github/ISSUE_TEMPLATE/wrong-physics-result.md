@@ -1,1 +1,22 @@
-LS0tCm5hbWU6IFdyb25nIHBoeXNpY3MgcmVzdWx0CmFib3V0OiBUaGUgbW91bGQtcmlzayBlbmdpbmUgcmV0dXJucyBhIG51bWJlciB0aGF0IGRvZXMgbm90IG1hdGNoIHRoZSBwaHlzaWNzCnRpdGxlOiAiW3BoeXNpY3NdICIKbGFiZWxzOiBbInBoeXNpY3MiLCAiZW5naW5lIl0KLS0tCgojIyBJbnB1dHMKCjwhLS0gV2FsbCBkZXNjcmlwdGlvbiwgaW5kb29yIHRlbXBlcmF0dXJlIGFuZCBSSCwgb3V0ZG9vciB0ZW1wZXJhdHVyZSBhbmQgUkgsIGhvdXJseSBmb3JlY2FzdCBpZiBhbnkuIFBhc3RlIHRoZSBleGFjdCBpbnB1dHMuIC0tPgoKIyMgV2hhdCB0aGUgZW5naW5lIHJldHVybmVkCgo8IS0tIHN1cmZhY2VUZW1wQywgc3VyZmFjZVJoUGN0LCByaENyaXRQY3QsIHZ0dEluZGV4LCBoYXVudFNjb3JlLiAtLT4KCiMjIFdoYXQgdGhlIHBoeXNpY3Mgc2F5cyBpdCBzaG91bGQgYmUKCjwhLS0gU2hvdyB0aGUgd29ya2luZzogdGhlIElTTyAxMzc4OCBjbG9zZWQgZm9ybSBpbiBkb2NzL3ZhbGlkYXRpb24ubWQsIG9yIHRoZSBjaXRlZCBzdGFuZGFyZCAoQlJFIFNBUCAxMC4yLCBCUyBFTiBJU08gMTM3ODg6MjAxMiwgSHVra2EgJiBWaWl0YW5lbiAxOTk5KS4gLS0+CgojIyBGYWlsaW5nIGNoZWNrCgo8IS0tIEEgcHJvcGVydHkgZnJvbSBzcmMvbGliL19fdGVzdHNfXy9waHlzaWNzLnBidC50ZXN0LnRzIG9yIGEgY2FzZSBmb3Igc3JjL2xpYi9fX3Rlc3RzX18vdmFsaWRhdGlvbi1zd2VlcC50ZXN0LnRzIHRoYXQgY2FwdHVyZXMgdGhpcywgaWYgeW91IGhhdmUgb25lLiAtLT4K
+---
+name: Wrong physics result
+about: The mould-risk engine returns a number that does not match the physics
+title: "[physics] "
+labels: ["physics", "engine"]
+---
+
+## Inputs
+
+<!-- Wall description, indoor temperature and RH, outdoor temperature and RH, hourly forecast if any. Paste the exact inputs. -->
+
+## What the engine returned
+
+<!-- surfaceTempC, surfaceRhPct, rhCritPct, vttIndex, hauntScore. -->
+
+## What the physics says it should be
+
+<!-- Show the working: the ISO 13788 closed form in docs/validation.md, or the cited standard (BRE SAP 10.2, BS EN ISO 13788:2012, Hukka & Viitanen 1999). -->
+
+## Failing check
+
+<!-- A property from src/lib/__tests__/physics.pbt.test.ts or a case for src/lib/__tests__/validation-sweep.test.ts that captures this, if you have one. -->

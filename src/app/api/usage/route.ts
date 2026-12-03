@@ -1,1 +1,67 @@
-Ly8gR0VUIC9hcGkvdXNhZ2U6IGxpdmUgY29zdCBhY2NvdW50aW5nIGZvciB0aGUgcGFpZCBBSSBjYWxscyAoR3JvcSArCi8vIEVsZXZlbkxhYnMpLiBObyBrZXlzLCBwcm9tcHRzLCB0cmFuc2NyaXB0cywgb3IgYXVkaW8gYXJlIHJldHVybmVkLgovLyBUb3RhbHMgbGl2ZSBpbiBwcm9jZXNzIG1lbW9yeSBhbmQgcmVzZXQgb24gc2VydmVyIHJlc3RhcnQuCmltcG9ydCB7IE5leHRSZXNwb25zZSB9IGZyb20gIm5leHQvc2VydmVyIjsKaW1wb3J0IHsKICBFTEVWRU5MQUJTX1VTRF9QRVJfMUtfQ0hBUlMsCiAgR1JPUV9JTlBVVF9VU0RfUEVSX01fVE9LRU4sCiAgR1JPUV9PVVRQVVRfVVNEX1BFUl9NX1RPS0VOLAogIFRUU19EQUlMWV9DQVBfQ0hBUlNfUEVSX0tFWSwKICBnZXRVc2FnZVRvdGFscywKfSBmcm9tICJAL2xpYi91c2FnZSI7CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gR0VUKCkgewogIHJldHVybiBOZXh0UmVzcG9uc2UuanNvbigKICAgIHsKICAgICAgLi4uZ2V0VXNhZ2VUb3RhbHMoKSwKICAgICAgcmF0ZXM6IHsKICAgICAgICBncm9xTW9kZWw6ICJxd2VuL3F3ZW4zLjgtMjdiIiwKICAgICAgICBncm9xSW5wdXRVc2RQZXJNVG9rZW5zOiBHUk9RX0lOUFVUX1VTRF9QRVJfTV9UT0tFTiwKICAgICAgICBncm9xT3V0cHV0VXNkUGVyTVRva2VuczogR1JPUV9PVVRQVVRfVVNEX1BFUl9NX1RPS0VOLAogICAgICAgIGVsZXZlbkxhYnNNb2RlbDogImVsZXZlbl9mbGFzaF92Ml81IiwKICAgICAgICBlbGV2ZW5MYWJzVXNkUGVyMWtDaGFyczogRUxFVkVOTEFCU19VU0RfUEVSXzFLX0NIQVJTLAogICAgICAgIHR0c0RhaWx5Q2FwQ2hhcnNQZXJLZXk6IFRUU19EQUlMWV9DQVBfQ0hBUlNfUEVSX0tFWSwKICAgICAgICByYXRlc1NvdXJjZTogIkdyb3EgbW9kZWwgZG9jcyArIGVsZXZlbmxhYnMuaW8vcHJpY2luZy9hcGksIHZlcmlmaWVkIDMgRGVjIDIwMjYiLAogICAgICB9LAogICAgICBtb2RlbExhZGRlcjogWwogICAgICAgIHsKICAgICAgICAgIGNhbGw6ICJQT1NUIC9hcGkvdm9pY2UvYXNzaXN0YW50IiwKICAgICAgICAgIG1vZGVsOiAicXdlbi9xd2VuMy44LTI3YiIsCiAgICAgICAgICBzZXR0aW5nczogIm1heCAxODAgdG9rZW5zLCB0ZW1wZXJhdHVyZSAwLjY1LCBKU09OIG1vZGUiLAogICAgICAgICAgd2h5OiAiU2hvcnQgc3Bva2VuIHJlcGxpZXMgd2l0aCBhIG1hY2hpbmUtcmVhZGFibGUgYWN0aW9uOyB0aGUgc21hbGxlc3QgR3JvcSBtb2RlbCB0aGF0IGZvbGxvd3MgSlNPTiByZWxpYWJseSBhdCBsb3cgbGF0ZW5jeS4iLAogICAgICAgICAgY29zdFBlcjEwMDBDYWxsc0V4YW1wbGU6CiAgICAgICAgICAgICJBYm91dCAkMC43MiBwZXIgMSwwMDAgY2FsbHMgYXQgfjYwMCBpbnB1dCArIH42MCBvdXRwdXQgdG9rZW5zIHBlciBjYWxsICh3b3JrZWQgZXhhbXBsZSBmcm9tIHRoZSBwdWJsaXNoZWQgcmF0ZXMsIG5vdCBhIG1lYXN1cmVkIGJpbGwpLiIsCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICBjYWxsOiAiUE9TVCAvYXBpL2F1dG9yZXNlYXJjaCAocGVyIGNhbmRpZGF0ZSBpdGVyYXRpb24pIiwKICAgICAgICAgIG1vZGVsOiAicXdlbi9xd2VuMy44LTI3YiIsCiAgICAgICAgICBzZXR0aW5nczogIm1heCAyMjAgdG9rZW5zLCB0ZW1wZXJhdHVyZSAwLjIsIEpTT04gbW9kZSIsCiAgICAgICAgICB3aHk6ICJPbmUgZGV0ZXJtaW5pc3RpYyBwcm9wb3NhbCBwZXIgZWxpZ2libGUgcmV0cm9maXQ7IGxvdyB0ZW1wZXJhdHVyZSBrZWVwcyB0aGUgS0VFUC9ESVNDQVJEIGNob2ljZSBzdGFibGUuIiwKICAgICAgICAgIGNvc3RQZXIxMDAwQ2FsbHNFeGFtcGxlOgogICAgICAgICAgICAiQWJvdXQgdGhlIHNhbWUgcGVyLWNhbGwgY29zdCBhcyB0aGUgdm9pY2UgYXNzaXN0YW50OyBhIGZ1bGwgRml4LUl0IHBsYW4gcnVucyBhIGhhbmRmdWwgb2YgaXRlcmF0aW9ucywgbm90IG9uZSBjYWxsIHBlciBtZWFzdXJlLiIsCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICBjYWxsOiAiUE9TVCAvYXBpL3ZvaWNlL3RyYW5zY3JpYmUiLAogICAgICAgICAgbW9kZWw6ICJ3aGlzcGVyLWxhcmdlLXYzLXR1cmJvIiwKICAgICAgICAgIHNldHRpbmdzOiAiOCBNQiB1cGxvYWQgY2VpbGluZywgMTAgcyB0aW1lb3V0IiwKICAgICAgICAgIHdoeTogIlNwZWVjaC10by10ZXh0IGZvciB0aGUgdm9pY2UgZG9jazsgdGhlIGRldGVybWluaXN0aWMgdGV4dCBmYWxsYmFjayBhbnN3ZXJzIHdoZW4gaXQgaXMgZG93bi4iLAogICAgICAgICAgY29zdFBlcjEwMDBDYWxsc0V4YW1wbGU6CiAgICAgICAgICAgICJDb3VudGVkIGJ5IGNhbGxzIG9ubHk7IG5vIGNvc3QgZXN0aW1hdGVkLCB0aGUgR3JvcSBXaGlzcGVyIHBlci1ob3VyIHJhdGUgd2FzIG5vdCB2ZXJpZmllZCBmb3IgdGhpcyBsZWRnZXIuIiwKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgIGNhbGw6ICJQT1NUIC9hcGkvYnJpZWZpbmcvYXVkaW8iLAogICAgICAgICAgbW9kZWw6ICJlbGV2ZW5fZmxhc2hfdjJfNSIsCiAgICAgICAgICBzZXR0aW5nczogImNhY2hlLWZpcnN0IGJ5IHNjcmlwdCBoYXNoLCAxMCwwMDAgY2hhcmFjdGVycyBhIGRheSBwZXIgc3RyZWV0IiwKICAgICAgICAgIHdoeTogIkxvdy1sYXRlbmN5IEJyaXRpc2ggdm9pY2UgZm9yIHNwb2tlbiBicmllZmluZ3M7IEZsYXNoIGlzIGhhbGYgdGhlIHByaWNlIG9mIHRoZSBzdGFuZGFyZCBFbGV2ZW5MYWJzIG1vZGVscyBhdCB0aGUgc2FtZSBBUEkgcmF0ZS4iLAogICAgICAgICAgY29zdFBlcjEwMDBDYWxsc0V4YW1wbGU6CiAgICAgICAgICAgICJBIDQwMC1jaGFyYWN0ZXIgYnJpZWZpbmcgaXMgYWJvdXQgJDAuMDE2OyAxLDAwMCB1bmNhY2hlZCBicmllZmluZ3MgYWJvdXQgJDE2LCAkMCB3aGVuIHNlcnZlZCBmcm9tIHRoZSBhdWRpbyBjYWNoZS4iLAogICAgICAgIH0sCiAgICAgIF0sCiAgICAgIG5vdGVzOiBbCiAgICAgICAgIlRvdGFscyByZXNldCB3aGVuIHRoZSBzZXJ2ZXIgcmVzdGFydHM7IHRoZXkgY292ZXIgdGhpcyBpbnN0YW5jZSBvbmx5LiIsCiAgICAgICAgIlRvdGFsIGJ1aWxkLXRpbWUgc3BlbmQgaXMgbm90IG1lYXN1cmFibGUgcmV0cm9hY3RpdmVseSBhbmQgaXMgbm90IGNsYWltZWQgaGVyZS4iLAogICAgICBdLAogICAgfSwKICAgIHsgaGVhZGVyczogeyAiQ2FjaGUtQ29udHJvbCI6ICJuby1zdG9yZSIgfSB9LAogICk7Cn0K
+// GET /api/usage: live cost accounting for the paid AI calls (Groq +
+// ElevenLabs). No keys, prompts, transcripts, or audio are returned.
+// Totals live in process memory and reset on server restart.
+import { NextResponse } from "next/server";
+import {
+  ELEVENLABS_USD_PER_1K_CHARS,
+  GROQ_INPUT_USD_PER_M_TOKEN,
+  GROQ_OUTPUT_USD_PER_M_TOKEN,
+  TTS_DAILY_CAP_CHARS_PER_KEY,
+  getUsageTotals,
+} from "@/lib/usage";
+
+export async function GET() {
+  return NextResponse.json(
+    {
+      ...getUsageTotals(),
+      rates: {
+        groqModel: "qwen/qwen3.8-27b",
+        groqInputUsdPerMTokens: GROQ_INPUT_USD_PER_M_TOKEN,
+        groqOutputUsdPerMTokens: GROQ_OUTPUT_USD_PER_M_TOKEN,
+        elevenLabsModel: "eleven_flash_v2_5",
+        elevenLabsUsdPer1kChars: ELEVENLABS_USD_PER_1K_CHARS,
+        ttsDailyCapCharsPerKey: TTS_DAILY_CAP_CHARS_PER_KEY,
+        ratesSource: "Groq model docs + elevenlabs.io/pricing/api, verified 3 Dec 2026",
+      },
+      modelLadder: [
+        {
+          call: "POST /api/voice/assistant",
+          model: "qwen/qwen3.8-27b",
+          settings: "max 180 tokens, temperature 0.65, JSON mode",
+          why: "Short spoken replies with a machine-readable action; the smallest Groq model that follows JSON reliably at low latency.",
+          costPer1000CallsExample:
+            "About $0.72 per 1,000 calls at ~600 input + ~60 output tokens per call (worked example from the published rates, not a measured bill).",
+        },
+        {
+          call: "POST /api/autoresearch (per candidate iteration)",
+          model: "qwen/qwen3.8-27b",
+          settings: "max 220 tokens, temperature 0.2, JSON mode",
+          why: "One deterministic proposal per eligible retrofit; low temperature keeps the KEEP/DISCARD choice stable.",
+          costPer1000CallsExample:
+            "About the same per-call cost as the voice assistant; a full Fix-It plan runs a handful of iterations, not one call per measure.",
+        },
+        {
+          call: "POST /api/voice/transcribe",
+          model: "whisper-large-v3-turbo",
+          settings: "8 MB upload ceiling, 10 s timeout",
+          why: "Speech-to-text for the voice dock; the deterministic text fallback answers when it is down.",
+          costPer1000CallsExample:
+            "Counted by calls only; no cost estimated, the Groq Whisper per-hour rate was not verified for this ledger.",
+        },
+        {
+          call: "POST /api/briefing/audio",
+          model: "eleven_flash_v2_5",
+          settings: "cache-first by script hash, 10,000 characters a day per street",
+          why: "Low-latency British voice for spoken briefings; Flash is half the price of the standard ElevenLabs models at the same API rate.",
+          costPer1000CallsExample:
+            "A 400-character briefing is about $0.016; 1,000 uncached briefings about $16, $0 when served from the audio cache.",
+        },
+      ],
+      notes: [
+        "Totals reset when the server restarts; they cover this instance only.",
+        "Total build-time spend is not measurable retroactively and is not claimed here.",
+      ],
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}

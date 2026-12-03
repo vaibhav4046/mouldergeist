@@ -1,1 +1,197 @@
-Ly8gUGVyZmVjdGlvbi1wYXNzIHRlc3RzOiBzcGVlY2ggd2F0Y2hkb2cgZXN0aW1hdGUsIHVrLWNvbnRleHQgY29vcmRpbmF0ZQovLyBwaW5uaW5nLCBhbmQgdGhlIEwzIDVUUiBmYWxsYmFjayBkZXB0aCAoc29mdCBidWRnZXQgKyBlbnJpY2htZW50KS4KaW1wb3J0IHsgZGVzY3JpYmUsIGl0LCBleHBlY3QsIHZpLCBhZnRlckVhY2gsIGJlZm9yZUVhY2ggfSBmcm9tICJ2aXRlc3QiOwoKdmkubW9jaygiQC9saWIvY2FjaGUiLCAoKSA9PiAoewogIGNhY2hlR2V0OiB2aS5mbigoKSA9PiBQcm9taXNlLnJlc29sdmUobnVsbCkpLAogIGNhY2hlU2V0OiB2aS5mbigoKSA9PiBQcm9taXNlLnJlc29sdmUoKSksCn0pKTsKCmltcG9ydCB7IGNhY2hlR2V0LCBjYWNoZVNldCB9IGZyb20gIkAvbGliL2NhY2hlIjsKaW1wb3J0IHsgZXN0aW1hdGVTcGVlY2hTZWNvbmRzIH0gZnJvbSAiLi4vc3BlZWNoLXN5bmMiOwppbXBvcnQgeyBOZXh0UmVxdWVzdCB9IGZyb20gIm5leHQvc2VydmVyIjsKCmJlZm9yZUVhY2goKCkgPT4gewogIHZpLm1vY2tlZChjYWNoZUdldCkubW9ja1Jlc2V0KCkubW9ja1Jlc29sdmVkVmFsdWUobnVsbCk7CiAgdmkubW9ja2VkKGNhY2hlU2V0KS5tb2NrUmVzZXQoKS5tb2NrUmVzb2x2ZWRWYWx1ZSh1bmRlZmluZWQpOwp9KTsKCmFmdGVyRWFjaCgoKSA9PiB2aS51bnN0dWJBbGxHbG9iYWxzKCkpOwoKLy8gLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tCi8vIGVzdGltYXRlU3BlZWNoU2Vjb25kczogd2F0Y2hkb2cgYm91bmQgZm9yIHNwb2tlbiByZXBsaWVzCi8vIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQpkZXNjcmliZSgiZXN0aW1hdGVTcGVlY2hTZWNvbmRzIiwgKCkgPT4gewogIGl0KCJlbXB0eSBzY3JpcHQgZmxvb3JzIGF0IDVzIiwgKCkgPT4gewogICAgZXhwZWN0KGVzdGltYXRlU3BlZWNoU2Vjb25kcygiIikpLnRvQmUoNSk7CiAgICBleHBlY3QoZXN0aW1hdGVTcGVlY2hTZWNvbmRzKCIgICAiKSkudG9CZSg1KTsKICB9KTsKCiAgaXQoIjIyIHdvcmRzIGlzIGFib3V0IDEwcyBhdCB+MTMwd3BtIiwgKCkgPT4gewogICAgZXhwZWN0KGVzdGltYXRlU3BlZWNoU2Vjb25kcygid29yZCAiLnJlcGVhdCgyMikudHJpbSgpKSkudG9CZSgxMCk7CiAgfSk7CgogIGl0KCIyMjAgd29yZHMgaXMgYWJvdXQgMTAwcyIsICgpID0+IHsKICAgIGV4cGVjdChlc3RpbWF0ZVNwZWVjaFNlY29uZHMoIndvcmQgIi5yZXBlYXQoMjIwKS50cmltKCkpKS50b0JlKDEwMCk7CiAgfSk7CgogIGl0KCJhIDcwLXdvcmQgQXJjaGl2aXN0IHJlcGx5IGlzIGFib3V0IDMycywgaW5zaWRlIHRoZSA0NXMgYXVkaW8gd2F0Y2hkb2ciLCAoKSA9PiB7CiAgICBleHBlY3QoZXN0aW1hdGVTcGVlY2hTZWNvbmRzKCJ3b3JkICIucmVwZWF0KDcwKS50cmltKCkpKS50b0JlTGVzc1RoYW5PckVxdWFsKDQ1KTsKICB9KTsKfSk7CgovLyAtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0KLy8gR0VUIC9hcGkvcmFkYXI6IGEgbWlzc2luZyBwb3N0Y29kZSBpcyBhIDQwMCwgbmV2ZXIgYSBzaWxlbnQgTDE1IDNKQSBkZWZhdWx0Ci8vIC0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLQpkZXNjcmliZSgiR0VUIC9hcGkvcmFkYXIgcG9zdGNvZGUgcmVxdWlyZWQiLCAoKSA9PiB7CiAgaXQoIjQwMHMgd2hlbiB0aGUgcG9zdGNvZGUgcGFyYW1ldGVyIGlzIG1pc3NpbmciLCBhc3luYyAoKSA9PiB7CiAgICB2aS5zdHViR2xvYmFsKAogICAgICAiZmV0Y2giLAogICAgICB2aS5mbigoKSA9PiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoIm5ldHdvcmsgbXVzdCBub3QgYmUgY2FsbGVkIikpKSwKICAgICk7CiAgICBjb25zdCB7IEdFVCB9ID0gYXdhaXQgaW1wb3J0KCIuLi8uLi9hcHAvYXBpL3JhZGFyL3JvdXRlIik7CiAgICBjb25zdCByZXMgPSBhd2FpdCBHRVQobmV3IE5leHRSZXF1ZXN0KCJodHRwOi8vbG9jYWxob3N0L2FwaS9yYWRhciIpKTsKICAgIGV4cGVjdChyZXMuc3RhdHVzKS50b0JlKDQwMCk7CiAgICBjb25zdCBib2R5ID0gKGF3YWl0IHJlcy5qc29uKCkpIGFzIHsgZXJyb3I/OiBzdHJpbmcgfTsKICAgIGV4cGVjdChib2R5LmVycm9yKS50b01hdGNoKC9wb3N0Y29kZSBpcyByZXF1aXJlZC8pOwogICAgZXhwZWN0KGJvZHkuZXJyb3IpLnRvTWF0Y2goL0wxNSUyMDNKQS8pOwogIH0pOwoKICBpdCgiNDAwcyB3aGVuIHRoZSBwb3N0Y29kZSBwYXJhbWV0ZXIgaXMgYmxhbmsiLCBhc3luYyAoKSA9PiB7CiAgICB2aS5zdHViR2xvYmFsKAogICAgICAiZmV0Y2giLAogICAgICB2aS5mbigoKSA9PiBQcm9taXNlLnJlamVjdChuZXcgRXJyb3IoIm5ldHdvcmsgbXVzdCBub3QgYmUgY2FsbGVkIikpKSwKICAgICk7CiAgICBjb25zdCB7IEdFVCB9ID0gYXdhaXQgaW1wb3J0KCIuLi8uLi9hcHAvYXBpL3JhZGFyL3JvdXRlIik7CiAgICBjb25zdCByZXMgPSBhd2FpdCBHRVQoCiAgICAgIG5ldyBOZXh0UmVxdWVzdCgiaHR0cDovL2xvY2FsaG9zdC9hcGkvcmFkYXI/cG9zdGNvZGU9JTIwJTIwIiksCiAgICApOwogICAgZXhwZWN0KHJlcy5zdGF0dXMpLnRvQmUoNDAwKTsKICB9KTsKfSk7CgovLyBOT1RFIChuZXR3b3JrLWRlcGVuZGVudCBpbnRlZ3JhdGlvbik6IHRoZSBsaXZlIHBvc3Rjb2Rlcy5pbyBsb29rdXAgYmVoaW5kCi8vIGNvb3JkaW5hdGUgcGlubmluZyBpcyBjb3ZlcmVkIGJ5IHRoZSBzdHViYmVkIHRlc3RzIGFib3ZlLiBUaGUgbGl2ZSBsb29rdXAKLy8gaXRzZWxmIGlzIHZlcmlmaWVkIGJ5IGEgbWFudWFsIHByb2JlIGFnYWluc3QgdGhlIGRlcGxveWVkIHNpdGUgYWZ0ZXIgZWFjaAovLyByZWRlcGxveSAoTDE1IDNKQSByZXR1cm5zIDIwMCwgYSBtaXNtYXRjaGVkIGNvb3JkaW5hdGUgcGFpciByZXR1cm5zIDQwMCk7Ci8vIGl0IGlzIG5vdCBwYXJ0IG9mIHRoaXMgdW5pdCBzdWl0ZSwgd2hpY2ggbXVzdCBzdGF5IGhlcm1ldGljIGFuZCBncmVlbgovLyB3aXRob3V0IG5ldHdvcmsgYWNjZXNzLgpjb25zdCBMMTVfUkVBTCA9IHsgY291bnRyeTogIkVuZ2xhbmQiLCBsYXRpdHVkZTogNTMuMzkzMDMxLCBsb25naXR1ZGU6IC0yLjkzMzkzOSB9OwoKZnVuY3Rpb24gc3R1YkZldGNoKHBvc3Rjb2RlUmVzdWx0OiB1bmtub3duLCBwb3N0Y29kZVN0YXR1cyA9IDIwMCkgewogIGNvbnN0IGNhbm5lZDogUmVjb3JkPHN0cmluZywgdW5rbm93bj4gPSB7CiAgICAiYXBpLnBvc3Rjb2Rlcy5pbyI6IHBvc3Rjb2RlUmVzdWx0LAogICAgImZsb29kLW1vbml0b3JpbmcvaWQvZmxvb2RzIjogeyBpdGVtczogW10gfSwKICAgICJmbG9vZC1tb25pdG9yaW5nL2lkL3N0YXRpb25zIjogewogICAgICBpdGVtczogWwogICAgICAgIHsgbGFiZWw6ICJCcmlkZ2UgVHJhZmZvcmQiLCBsYXQ6IDUzLjIzNDEzMiwgbG9uZzogLTIuODI3OTkxIH0sCiAgICAgICAgeyBsYWJlbDogIkxpdmVycG9vbCBEb2NrcyIsIGxhdDogNTMuNCwgbG9uZzogLTIuOTkgfSwKICAgICAgXSwKICAgIH0sCiAgICAiYXBpLm9wZW4tbWV0ZW8uY29tL3YxL2ZvcmVjYXN0IjogewogICAgICBjdXJyZW50OiB7IHNvaWxfbW9pc3R1cmVfMF90b18xY206IDAuMzgsIHJhaW46IDAsIHdpbmRfc3BlZWRfMTBtOiA4LjMgfSwKICAgIH0sCiAgICBjYXJib25pbnRlbnNpdHk6IHsKICAgICAgZGF0YTogWwogICAgICAgIHsKICAgICAgICAgIHNob3J0bmFtZTogIk5vcnRoIFdhbGVzICYgTWVyc2V5c2lkZSIsCiAgICAgICAgICBkYXRhOiBbCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICBpbnRlbnNpdHk6IHsgZm9yZWNhc3Q6IDE4NCwgaW5kZXg6ICJoaWdoIiB9LAogICAgICAgICAgICAgIGdlbmVyYXRpb25taXg6IFsKICAgICAgICAgICAgICAgIHsgZnVlbDogIndpbmQiLCBwZXJjOiAzMCB9LAogICAgICAgICAgICAgICAgeyBmdWVsOiAic29sYXIiLCBwZXJjOiAxMCB9LAogICAgICAgICAgICAgICAgeyBmdWVsOiAiZ2FzIiwgcGVyYzogNjAgfSwKICAgICAgICAgICAgICBdLAogICAgICAgICAgICB9LAogICAgICAgICAgXSwKICAgICAgICB9LAogICAgICBdLAogICAgfSwKICAgICJhaXItcXVhbGl0eS1hcGkub3Blbi1tZXRlby5jb20iOiB7CiAgICAgIGN1cnJlbnQ6IHsgZXVyb3BlYW5fYXFpOiA1NCwgcG0yXzU6IDExLjQsIHBtMTA6IDIxLCBuaXRyb2dlbl9kaW94aWRlOiA0OS4zIH0sCiAgICB9LAogIH07CiAgdmkuc3R1Ykdsb2JhbCgKICAgICJmZXRjaCIsCiAgICB2aS5mbigodXJsOiBzdHJpbmcpID0+IHsKICAgICAgaWYgKHVybC5pbmNsdWRlcygiYXBpLnBvc3Rjb2Rlcy5pbyIpKSB7CiAgICAgICAgcmV0dXJuIFByb21pc2UucmVzb2x2ZSh7CiAgICAgICAgICBvazogcG9zdGNvZGVTdGF0dXMgPT09IDIwMCwKICAgICAgICAgIHN0YXR1czogcG9zdGNvZGVTdGF0dXMsCiAgICAgICAgICBqc29uOiAoKSA9PiBQcm9taXNlLnJlc29sdmUocG9zdGNvZGVSZXN1bHQpLAogICAgICAgIH0pOwogICAgICB9CiAgICAgIGNvbnN0IGtleSA9IE9iamVjdC5rZXlzKGNhbm5lZCkuZmluZCgoaykgPT4gdXJsLmluY2x1ZGVzKGspKTsKICAgICAgaWYgKCFrZXkpIHJldHVybiBQcm9taXNlLnJlc29sdmUoeyBvazogZmFsc2UsIGpzb246ICgpID0+IFByb21pc2UucmVzb2x2ZSh7fSkgfSk7CiAgICAgIHJldHVybiBQcm9taXNlLnJlc29sdmUoeyBvazogdHJ1ZSwganNvbjogKCkgPT4gUHJvbWlzZS5yZXNvbHZlKGNhbm5lZFtrZXldKSB9KTsKICAgIH0pLAogICk7Cn0KCmRlc2NyaWJlKCJHRVQgL2FwaS91ay1jb250ZXh0IGNvb3JkaW5hdGUgcGlubmluZyIsICgpID0+IHsKICBpdCgiNDAwcyB3aGVuIGxhdC9sbmcgYXJlIG1pc3NpbmcsIGluc3RlYWQgb2YgY29lcmNpbmcgdG8gKDAsIDApIiwgYXN5bmMgKCkgPT4gewogICAgLy8gR3VhcmQ6IGZldGNoIHRocm93cyBvbiBBTlkgY2FsbCwgcHJvdmluZyB0aGlzIHBhdGggbmV2ZXIgdG91Y2hlcyB0aGUKICAgIC8vIG5ldHdvcmsuIEV2ZXJ5IHRlc3QgaW4gdGhpcyBmaWxlIHN0dWJzIGZldGNoOyBubyB0ZXN0IGhlcmUgZGVwZW5kcyBvbgogICAgLy8gYSBsaXZlIGxvb2t1cCAoc2VlIHRoZSBuZXR3b3JrLWRlcGVuZGVudCBpbnRlZ3JhdGlvbiBub3RlIGJlbG93KS4KICAgIHZpLnN0dWJHbG9iYWwoCiAgICAgICJmZXRjaCIsCiAgICAgIHZpLmZuKCgpID0+IFByb21pc2UucmVqZWN0KG5ldyBFcnJvcigibmV0d29yayBtdXN0IG5vdCBiZSBjYWxsZWQiKSkpLAogICAgKTsKICAgIGNvbnN0IHsgR0VUIH0gPSBhd2FpdCBpbXBvcnQoIi4uLy4uL2FwcC9hcGkvdWstY29udGV4dC9yb3V0ZSIpOwogICAgY29uc3QgcmVxID0gbmV3IE5leHRSZXF1ZXN0KAogICAgICAiaHR0cDovL2xvY2FsaG9zdC9hcGkvdWstY29udGV4dD9wb3N0Y29kZT1MMTUlMjAzSkEiLAogICAgKTsKICAgIGNvbnN0IHJlcyA9IGF3YWl0IEdFVChyZXEpOwogICAgZXhwZWN0KHJlcy5zdGF0dXMpLnRvQmUoNDAwKTsKICAgIGNvbnN0IGJvZHkgPSAoYXdhaXQgcmVzLmpzb24oKSkgYXMgeyBlcnJvcj86IHN0cmluZyB9OwogICAgZXhwZWN0KGJvZHkuZXJyb3IpLnRvTWF0Y2goL2xhdCBhbmQgbG5nIGFyZSByZXF1aXJlZC8pOwogIH0pOwoKICBpdCgiNDAwcyB3aGVuIHRoZSBjb29yZGluYXRlcyBhcmUgZmFyIGZyb20gdGhlIHBvc3Rjb2RlJ3MgcmVhbCBsb2NhdGlvbiIsIGFzeW5jICgpID0+IHsKICAgIHN0dWJGZXRjaCh7IHJlc3VsdDogTDE1X1JFQUwgfSk7CiAgICBjb25zdCB7IEdFVCB9ID0gYXdhaXQgaW1wb3J0KCIuLi8uLi9hcHAvYXBpL3VrLWNvbnRleHQvcm91dGUiKTsKICAgIC8vIERlbGliZXJhdGVseSB3cm9uZyBzdHJlZXQ6IHRoZXNlIGFyZSBMMSBjaXR5LWNlbnRyZSBjb29yZHMsIG5vdCBMMTUgM0pBLgogICAgY29uc3QgcmVxID0gbmV3IE5leHRSZXF1ZXN0KAogICAgICAiaHR0cDovL2xvY2FsaG9zdC9hcGkvdWstY29udGV4dD9wb3N0Y29kZT1MMTUlMjAzSkEmbGF0PTUzLjQwODQmbG5nPS0yLjk5MTYiLAogICAgKTsKICAgIGNvbnN0IHJlcyA9IGF3YWl0IEdFVChyZXEpOwogICAgZXhwZWN0KHJlcy5zdGF0dXMpLnRvQmUoNDAwKTsKICAgIGNvbnN0IGJvZHkgPSAoYXdhaXQgcmVzLmpzb24oKSkgYXMgeyBlcnJvcj86IHN0cmluZyB9OwogICAgZXhwZWN0KGJvZHkuZXJyb3IpLnRvTWF0Y2goL2RvIG5vdCBtYXRjaCBwb3N0Y29kZS8pOwogIH0pOwoKICBpdCgiMjAwcyB3aXRoIGxpdmUtc2hhcGVkIGNvbnRleHQgd2hlbiB0aGUgY29vcmRpbmF0ZXMgbWF0Y2ggdGhlIHBvc3Rjb2RlIiwgYXN5bmMgKCkgPT4gewogICAgc3R1YkZldGNoKHsgcmVzdWx0OiBMMTVfUkVBTCB9KTsKICAgIGNvbnN0IHsgR0VUIH0gPSBhd2FpdCBpbXBvcnQoIi4uLy4uL2FwcC9hcGkvdWstY29udGV4dC9yb3V0ZSIpOwogICAgY29uc3QgcmVxID0gbmV3IE5leHRSZXF1ZXN0KAogICAgICAiaHR0cDovL2xvY2FsaG9zdC9hcGkvdWstY29udGV4dD9wb3N0Y29kZT1MMTUlMjAzSkEmbGF0PTUzLjM5MyZsbmc9LTIuOTMzOSIsCiAgICApOwogICAgY29uc3QgcmVzID0gYXdhaXQgR0VUKHJlcSk7CiAgICBleHBlY3QocmVzLnN0YXR1cykudG9CZSgyMDApOwogICAgY29uc3QgYm9keSA9IChhd2FpdCByZXMuanNvbigpKSBhcyB7CiAgICAgIGNvbnRleHQ/OiB7CiAgICAgICAgZ3JvdW5kPzogeyBzb2lsTW9pc3R1cmVNMz86IG51bWJlciB9OwogICAgICAgIGFpclF1YWxpdHk/OiB7IG5vMlVnTTM/OiBudW1iZXIgfTsKICAgICAgICBmbG9vZHM/OiB7IG5lYXJlc3RTdGF0aW9uTmFtZT86IHN0cmluZyB9OwogICAgICB9OwogICAgfTsKICAgIGV4cGVjdChib2R5LmNvbnRleHQ/Lmdyb3VuZD8uc29pbE1vaXN0dXJlTTMpLnRvQmUoMC4zOCk7CiAgICBleHBlY3QoYm9keS5jb250ZXh0Py5haXJRdWFsaXR5Py5ubzJVZ00zKS50b0JlKDQ5LjMpOwogICAgLy8gTmVhcmVzdCBnYXVnZSBpcyBieSBoYXZlcnNpbmUgZGlzdGFuY2UsIG5vdCBmaXJzdCBsYWJlbCBpbiBsaXN0CiAgICAvLyBvcmRlcjogQnJpZGdlIFRyYWZmb3JkIGlzIH4xOSBrbSBhd2F5LCBMaXZlcnBvb2wgRG9ja3MgaXMgfjQga20uCiAgICBleHBlY3QoYm9keS5jb250ZXh0Py5mbG9vZHM/Lm5lYXJlc3RTdGF0aW9uTmFtZSkudG9CZSgiTGl2ZXJwb29sIERvY2tzIik7CiAgfSk7CgogIGl0KCI0MDBzIGZvciBhIHdlbGwtZm9ybWVkIGJ1dCBub24tZXhpc3RlbnQgcG9zdGNvZGUiLCBhc3luYyAoKSA9PiB7CiAgICBzdHViRmV0Y2goe30sIDQwNCk7CiAgICBjb25zdCB7IEdFVCB9ID0gYXdhaXQgaW1wb3J0KCIuLi8uLi9hcHAvYXBpL3VrLWNvbnRleHQvcm91dGUiKTsKICAgIGNvbnN0IHJlcSA9IG5ldyBOZXh0UmVxdWVzdCgKICAgICAgImh0dHA6Ly9sb2NhbGhvc3QvYXBpL3VrLWNvbnRleHQ/cG9zdGNvZGU9WFgxJTIwMVhYJmxhdD01My40JmxuZz0tMi45OSIsCiAgICApOwogICAgY29uc3QgcmVzID0gYXdhaXQgR0VUKHJlcSk7CiAgICBleHBlY3QocmVzLnN0YXR1cykudG9CZSg0MDApOwogICAgY29uc3QgYm9keSA9IChhd2FpdCByZXMuanNvbigpKSBhcyB7IGVycm9yPzogc3RyaW5nIH07CiAgICBleHBlY3QoYm9keS5lcnJvcikudG9NYXRjaCgvd2FzIG5vdCBmb3VuZC8pOwogIH0pOwp9KTsK
+// Perfection-pass tests: speech watchdog estimate, uk-context coordinate
+// pinning, and the L3 5TR fallback depth (soft budget + enrichment).
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
+
+vi.mock("@/lib/cache", () => ({
+  cacheGet: vi.fn(() => Promise.resolve(null)),
+  cacheSet: vi.fn(() => Promise.resolve()),
+}));
+
+import { cacheGet, cacheSet } from "@/lib/cache";
+import { estimateSpeechSeconds } from "../speech-sync";
+import { NextRequest } from "next/server";
+
+beforeEach(() => {
+  vi.mocked(cacheGet).mockReset().mockResolvedValue(null);
+  vi.mocked(cacheSet).mockReset().mockResolvedValue(undefined);
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+// ---------------------------------------------------------------------------
+// estimateSpeechSeconds: watchdog bound for spoken replies
+// ---------------------------------------------------------------------------
+describe("estimateSpeechSeconds", () => {
+  it("empty script floors at 5s", () => {
+    expect(estimateSpeechSeconds("")).toBe(5);
+    expect(estimateSpeechSeconds("   ")).toBe(5);
+  });
+
+  it("22 words is about 10s at ~130wpm", () => {
+    expect(estimateSpeechSeconds("word ".repeat(22).trim())).toBe(10);
+  });
+
+  it("220 words is about 100s", () => {
+    expect(estimateSpeechSeconds("word ".repeat(220).trim())).toBe(100);
+  });
+
+  it("a 70-word Archivist reply is about 32s, inside the 45s audio watchdog", () => {
+    expect(estimateSpeechSeconds("word ".repeat(70).trim())).toBeLessThanOrEqual(45);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/radar: a missing postcode is a 400, never a silent L15 3JA default
+// ---------------------------------------------------------------------------
+describe("GET /api/radar postcode required", () => {
+  it("400s when the postcode parameter is missing", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network must not be called"))),
+    );
+    const { GET } = await import("../../app/api/radar/route");
+    const res = await GET(new NextRequest("http://localhost/api/radar"));
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error?: string };
+    expect(body.error).toMatch(/postcode is required/);
+    expect(body.error).toMatch(/L15%203JA/);
+  });
+
+  it("400s when the postcode parameter is blank", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network must not be called"))),
+    );
+    const { GET } = await import("../../app/api/radar/route");
+    const res = await GET(
+      new NextRequest("http://localhost/api/radar?postcode=%20%20"),
+    );
+    expect(res.status).toBe(400);
+  });
+});
+
+// NOTE (network-dependent integration): the live postcodes.io lookup behind
+// coordinate pinning is covered by the stubbed tests above. The live lookup
+// itself is verified by a manual probe against the deployed site after each
+// redeploy (L15 3JA returns 200, a mismatched coordinate pair returns 400);
+// it is not part of this unit suite, which must stay hermetic and green
+// without network access.
+const L15_REAL = { country: "England", latitude: 53.393031, longitude: -2.933939 };
+
+function stubFetch(postcodeResult: unknown, postcodeStatus = 200) {
+  const canned: Record<string, unknown> = {
+    "api.postcodes.io": postcodeResult,
+    "flood-monitoring/id/floods": { items: [] },
+    "flood-monitoring/id/stations": {
+      items: [
+        { label: "Bridge Trafford", lat: 53.234132, long: -2.827991 },
+        { label: "Liverpool Docks", lat: 53.4, long: -2.99 },
+      ],
+    },
+    "api.open-meteo.com/v1/forecast": {
+      current: { soil_moisture_0_to_1cm: 0.38, rain: 0, wind_speed_10m: 8.3 },
+    },
+    carbonintensity: {
+      data: [
+        {
+          shortname: "North Wales & Merseyside",
+          data: [
+            {
+              intensity: { forecast: 184, index: "high" },
+              generationmix: [
+                { fuel: "wind", perc: 30 },
+                { fuel: "solar", perc: 10 },
+                { fuel: "gas", perc: 60 },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    "air-quality-api.open-meteo.com": {
+      current: { european_aqi: 54, pm2_5: 11.4, pm10: 21, nitrogen_dioxide: 49.3 },
+    },
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => {
+      if (url.includes("api.postcodes.io")) {
+        return Promise.resolve({
+          ok: postcodeStatus === 200,
+          status: postcodeStatus,
+          json: () => Promise.resolve(postcodeResult),
+        });
+      }
+      const key = Object.keys(canned).find((k) => url.includes(k));
+      if (!key) return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(canned[key]) });
+    }),
+  );
+}
+
+describe("GET /api/uk-context coordinate pinning", () => {
+  it("400s when lat/lng are missing, instead of coercing to (0, 0)", async () => {
+    // Guard: fetch throws on ANY call, proving this path never touches the
+    // network. Every test in this file stubs fetch; no test here depends on
+    // a live lookup (see the network-dependent integration note below).
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new Error("network must not be called"))),
+    );
+    const { GET } = await import("../../app/api/uk-context/route");
+    const req = new NextRequest(
+      "http://localhost/api/uk-context?postcode=L15%203JA",
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error?: string };
+    expect(body.error).toMatch(/lat and lng are required/);
+  });
+
+  it("400s when the coordinates are far from the postcode's real location", async () => {
+    stubFetch({ result: L15_REAL });
+    const { GET } = await import("../../app/api/uk-context/route");
+    // Deliberately wrong street: these are L1 city-centre coords, not L15 3JA.
+    const req = new NextRequest(
+      "http://localhost/api/uk-context?postcode=L15%203JA&lat=53.4084&lng=-2.9916",
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error?: string };
+    expect(body.error).toMatch(/do not match postcode/);
+  });
+
+  it("200s with live-shaped context when the coordinates match the postcode", async () => {
+    stubFetch({ result: L15_REAL });
+    const { GET } = await import("../../app/api/uk-context/route");
+    const req = new NextRequest(
+      "http://localhost/api/uk-context?postcode=L15%203JA&lat=53.393&lng=-2.9339",
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      context?: {
+        ground?: { soilMoistureM3?: number };
+        airQuality?: { no2UgM3?: number };
+        floods?: { nearestStationName?: string };
+      };
+    };
+    expect(body.context?.ground?.soilMoistureM3).toBe(0.38);
+    expect(body.context?.airQuality?.no2UgM3).toBe(49.3);
+    // Nearest gauge is by haversine distance, not first label in list
+    // order: Bridge Trafford is ~19 km away, Liverpool Docks is ~4 km.
+    expect(body.context?.floods?.nearestStationName).toBe("Liverpool Docks");
+  });
+
+  it("400s for a well-formed but non-existent postcode", async () => {
+    stubFetch({}, 404);
+    const { GET } = await import("../../app/api/uk-context/route");
+    const req = new NextRequest(
+      "http://localhost/api/uk-context?postcode=XX1%201XX&lat=53.4&lng=-2.99",
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error?: string };
+    expect(body.error).toMatch(/was not found/);
+  });
+});

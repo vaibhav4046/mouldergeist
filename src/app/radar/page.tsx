@@ -1,1 +1,179 @@
-aW1wb3J0IHsgU3VzcGVuc2UgfSBmcm9tICJyZWFjdCI7CmltcG9ydCB7IE1vdWxkZXJHZWlzdENvY2twaXQgfSBmcm9tICJAL2NvbXBvbmVudHMvTW91bGRlckdlaXN0Q29ja3BpdCI7CmltcG9ydCB7IGxvb2t1cFBvc3Rjb2RlIH0gZnJvbSAiQC9saWIvY29ubmVjdG9ycy9wb3N0Y29kZS1jbGllbnQiOwppbXBvcnQgeyBidWlsZFJhZGFyRGF0YSB9IGZyb20gIkAvbGliL3JhZGFyLXNlcnZpY2UiOwppbXBvcnQgeyBmZXRjaFVrT3BlbkNvbnRleHQsIHR5cGUgVWtPcGVuQ29udGV4dCB9IGZyb20gIkAvbGliL3VrLW9wZW4tZGF0YSI7CmltcG9ydCB0eXBlIHsgUGVyc29uYVJvbGUsIFJhZGFyUmVzcG9uc2UgfSBmcm9tICJAL2xpYi90eXBlcyI7CgppbnRlcmZhY2UgUmFkYXJQYWdlUHJvcHMgewogIHNlYXJjaFBhcmFtczogUHJvbWlzZTx7CiAgICBwb3N0Y29kZT86IHN0cmluZzsKICAgIHJvbGU/OiBzdHJpbmc7CiAgICBza2lwVG91cj86IHN0cmluZzsKICB9PjsKfQoKZnVuY3Rpb24gbm9ybWFsaXplUm9sZShyYXc/OiBzdHJpbmcpOiBQZXJzb25hUm9sZSB7CiAgaWYgKHJhdyA9PT0gImxhbmRsb3JkIiB8fCByYXcgPT09ICJjb3VuY2lsIikgcmV0dXJuIHJhdzsKICByZXR1cm4gInRlbmFudCI7Cn0KCmZ1bmN0aW9uIHdpdGhTb2Z0VGltZW91dDxUPihwcm9taXNlOiBQcm9taXNlPFQ+LCBtczogbnVtYmVyLCBmYWxsYmFjazogVCk6IFByb21pc2U8VD4gewogIHJldHVybiBQcm9taXNlLnJhY2UoWwogICAgcHJvbWlzZS5jYXRjaCgoKSA9PiBmYWxsYmFjayksCiAgICBuZXcgUHJvbWlzZTxUPigocmVzb2x2ZSkgPT4gc2V0VGltZW91dCgoKSA9PiByZXNvbHZlKGZhbGxiYWNrKSwgbXMpKSwKICBdKTsKfQoKZXhwb3J0IGRlZmF1bHQgYXN5bmMgZnVuY3Rpb24gUmFkYXJQYWdlKHsgc2VhcmNoUGFyYW1zIH06IFJhZGFyUGFnZVByb3BzKSB7CiAgY29uc3Qgc3AgPSBhd2FpdCBzZWFyY2hQYXJhbXM7CiAgY29uc3QgaW5pdGlhbFBvc3Rjb2RlID0gc3AucG9zdGNvZGU/LnRyaW0oKSB8fCAiTDE1IDNKQSI7CiAgY29uc3QgaW5pdGlhbFJvbGUgPSBub3JtYWxpemVSb2xlKHNwLnJvbGUpOwogIGNvbnN0IHNraXBUb3VyRGVmYXVsdCA9IHNwLnNraXBUb3VyID09PSAiMSI7CgogIC8vIFJlc29sdmUgdGhlIHBvc3Rjb2RlIGZpcnN0LiBBbiB1bmtub3duIHBvc3Rjb2RlIGdldHMgYW4gZXhwbGljaXQKICAvLyBBcmNoaXZpc3Qtdm9pY2VkIGVtcHR5IHN0YXRlIHdpdGggdGhlIHJhdyByZWFzb24gYW5kIGEgd2F5IGZvcndhcmQsCiAgLy8gbmV2ZXIgdGhlIGNvY2twaXQgc2lsZW50bHkgcG9pbnRlZCBhdCBoYXJkY29kZWQgTGl2ZXJwb29sIGZhbGxiYWNrCiAgLy8gY29vcmRpbmF0ZXMgKDUzLjM5NSwgLTIuOTI4KS4KICBsZXQgbG9va3VwRXJyb3I6IHN0cmluZyB8IG51bGwgPSBudWxsOwogIGxldCByZXNvbHZlZFBvc3Rjb2RlOiBBd2FpdGVkPFJldHVyblR5cGU8dHlwZW9mIGxvb2t1cFBvc3Rjb2RlPj4gfCBudWxsID0gbnVsbDsKICB0cnkgewogICAgcmVzb2x2ZWRQb3N0Y29kZSA9IGF3YWl0IGxvb2t1cFBvc3Rjb2RlKGluaXRpYWxQb3N0Y29kZSk7CiAgfSBjYXRjaCAoZXJyKSB7CiAgICBsb29rdXBFcnJvciA9IGVyciBpbnN0YW5jZW9mIEVycm9yID8gZXJyLm1lc3NhZ2UgOiAiVGhhdCBwb3N0Y29kZSB3YXMgbm90IGZvdW5kLiI7CiAgfQoKICBpZiAoIXJlc29sdmVkUG9zdGNvZGUpIHsKICAgIHJldHVybiAoCiAgICAgIDxtYWluIGNsYXNzTmFtZT0iZmxleCBtaW4taC1zY3JlZW4gZmxleC1jb2wgaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGJnLVsjMTIwRDFBXSBweC00IHB5LTE2IHRleHQtY2VudGVyIj4KICAgICAgICA8cCBjbGFzc05hbWU9ImZvbnQtZWRpdG9yaWFsIHRleHQteHMgZm9udC1ib2xkIHRyYWNraW5nLVswLjJlbV0gdGV4dC1bI0JGQjBFOF0gdXBwZXJjYXNlIj4KICAgICAgICAgIFRoZSBBcmNoaXZpc3QgY291bGQgbm90IGZpbmQgdGhhdCBzdHJlZXQKICAgICAgICA8L3A+CiAgICAgICAgPGgxIGNsYXNzTmFtZT0iZm9udC1kaXNwbGF5IG10LTMgbWF4LXcteGwgdGV4dC0zeGwgZm9udC1ib2xkIHRleHQtWyNGMkU5RDhdIj4KICAgICAgICAgIE5vIHN1Y2ggcG9zdGNvZGUgaW4gdGhlIHJlZ2lzdGVycwogICAgICAgIDwvaDE+CiAgICAgICAgPHAgY2xhc3NOYW1lPSJmb250LWJvb2sgbXQtMyBtYXgtdy14bCB0ZXh0LXNtIGxlYWRpbmctcmVsYXhlZCB0ZXh0LVsjREREM0MwXSI+CiAgICAgICAgICB7bG9va3VwRXJyb3J9IENoZWNrIHRoZSBzcGVsbGluZywgb3IgdHJ5IGEgc3RyZWV0IHRoZSBBcmNoaXZpc3Qga25vd3MKICAgICAgICAgIHdlbGwuCiAgICAgICAgPC9wPgogICAgICAgIDxmb3JtIGFjdGlvbj0iL3JhZGFyIiBtZXRob2Q9ImdldCIgY2xhc3NOYW1lPSJtdC02IGZsZXggdy1mdWxsIG1heC13LW1kIGdhcC0yIj4KICAgICAgICAgIDxsYWJlbCBodG1sRm9yPSJwb3N0Y29kZS1lbXB0eS1zdGF0ZSIgY2xhc3NOYW1lPSJzci1vbmx5Ij4KICAgICAgICAgICAgVUsgcG9zdGNvZGUKICAgICAgICAgIDwvbGFiZWw+CiAgICAgICAgICA8aW5wdXQKICAgICAgICAgICAgaWQ9InBvc3Rjb2RlLWVtcHR5LXN0YXRlIgogICAgICAgICAgICBuYW1lPSJwb3N0Y29kZSIKICAgICAgICAgICAgZGVmYXVsdFZhbHVlPXtpbml0aWFsUG9zdGNvZGV9CiAgICAgICAgICAgIGF1dG9Db21wbGV0ZT0icG9zdGFsLWNvZGUiCiAgICAgICAgICAgIGNsYXNzTmFtZT0ibWluLXctMCBmbGV4LTEgcm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLVsjRjJFOUQ4XS8yNSBiZy1bIzFEMTQyOF0gcHgtMyBweS0yLjUgdGV4dC1zbSB0ZXh0LVsjRjJFOUQ4XSBvdXRsaW5lLW5vbmUgcGxhY2Vob2xkZXI6dGV4dC1bIzhBN0Q5NV0gZm9jdXM6Ym9yZGVyLVsjRTg3QTJFXSIKICAgICAgICAgICAgcGxhY2Vob2xkZXI9IkwxNSAzSkEiCiAgICAgICAgICAvPgogICAgICAgICAgPGJ1dHRvbgogICAgICAgICAgICB0eXBlPSJzdWJtaXQiCiAgICAgICAgICAgIGNsYXNzTmFtZT0ic2hyaW5rLTAgcm91bmRlZC1sZyBiZy1bI0U4N0EyRV0gcHgtNCBweS0yLjUgdGV4dC1zbSBmb250LWJvbGQgdGV4dC1bIzEyMEQxQV0iCiAgICAgICAgICA+CiAgICAgICAgICAgIFNlYXJjaAogICAgICAgICAgPC9idXR0b24+CiAgICAgICAgPC9mb3JtPgogICAgICAgIDxhCiAgICAgICAgICBocmVmPSIvcmFkYXI/cG9zdGNvZGU9TDE1JTIwM0pBIgogICAgICAgICAgY2xhc3NOYW1lPSJtdC00IHJvdW5kZWQtbGcgYm9yZGVyIGJvcmRlci1bI0YyRTlEOF0vMjUgcHgtNCBweS0yIHRleHQtc20gZm9udC1zZW1pYm9sZCB0ZXh0LVsjRjJFOUQ4XSBob3Zlcjpib3JkZXItWyNFODdBMkVdIgogICAgICAgID4KICAgICAgICAgIFRyeSBMaXZlcnBvb2wgTDE1IDNKQQogICAgICAgIDwvYT4KICAgICAgICA8YSBocmVmPSIvIiBjbGFzc05hbWU9Im10LTYgdGV4dC14cyB0ZXh0LVsjQzlCRUE4XSB1bmRlcmxpbmUiPgogICAgICAgICAgQmFjayB0byB0aGUgYXRsYXMKICAgICAgICA8L2E+CiAgICAgIDwvbWFpbj4KICAgICk7CiAgfQoKICAvLyBSZXNvbHZlIHBvc3Rjb2RlIG9uY2UsIHRoZW4gZmV0Y2ggcmFkYXIgRVBDL3dlYXRoZXIgYW5kIFVLIG9wZW4tZGF0YSBjb250ZXh0CiAgLy8gY29uY3VycmVudGx5IHNvIGNvbGQgZmFsbGJhY2sgcG9zdGNvZGVzIHN0YXkgdW5kZXIgMnMgVFRGQiB3aXRoIGZ1bGwgU1NSIEhUTUwuCiAgbGV0IGluaXRpYWxSYWRhcjogUmFkYXJSZXNwb25zZSB8IG51bGwgPSBudWxsOwogIGxldCBpbml0aWFsVWtDb250ZXh0OiBVa09wZW5Db250ZXh0IHwgbnVsbCA9IG51bGw7CgogIHRyeSB7CiAgICBjb25zdCBbcmFkYXJSZXN1bHQsIHVrUmVzdWx0XSA9IGF3YWl0IFByb21pc2UuYWxsKFsKICAgICAgYnVpbGRSYWRhckRhdGEoewogICAgICAgIHBvc3Rjb2RlOiBpbml0aWFsUG9zdGNvZGUsCiAgICAgICAgaW5kb29yVGVtcEM6IDE5LAogICAgICAgIGluZG9vclJoUGN0OiA2MiwKICAgICAgICBwcmVsb2FkZWRQb3N0Y29kZTogcmVzb2x2ZWRQb3N0Y29kZSwKICAgICAgfSksCiAgICAgIHdpdGhTb2Z0VGltZW91dCgKICAgICAgICBmZXRjaFVrT3BlbkNvbnRleHQoewogICAgICAgICAgbGF0OiByZXNvbHZlZFBvc3Rjb2RlLmxhdGl0dWRlLAogICAgICAgICAgbG5nOiByZXNvbHZlZFBvc3Rjb2RlLmxvbmdpdHVkZSwKICAgICAgICAgIHBvc3Rjb2RlOiByZXNvbHZlZFBvc3Rjb2RlLm5vcm1hbGl6ZWQsCiAgICAgICAgICBpc0VuZ2xhbmRPcldhbGVzOiByZXNvbHZlZFBvc3Rjb2RlLmlzRW5nbGFuZE9yV2FsZXMsCiAgICAgICAgICBjb3VudHJ5OiByZXNvbHZlZFBvc3Rjb2RlLmNvdW50cnksCiAgICAgICAgfSksCiAgICAgICAgMTEwMCwKICAgICAgICBudWxsLAogICAgICApLAogICAgXSk7CiAgICBpbml0aWFsUmFkYXIgPSByYWRhclJlc3VsdDsKICAgIGluaXRpYWxVa0NvbnRleHQgPSB1a1Jlc3VsdDsKICB9IGNhdGNoIHsKICAgIGluaXRpYWxSYWRhciA9IG51bGw7CiAgfQoKICByZXR1cm4gKAogICAgPD4KICAgICAgPFN1c3BlbnNlIGZhbGxiYWNrPXs8ZGl2IGNsYXNzTmFtZT0ibWluLWgtc2NyZWVuIGJnLVsjMTIwRDFBXSIgLz59PgogICAgICAgIDxNb3VsZGVyR2Vpc3RDb2NrcGl0CiAgICAgICAgICBpbml0aWFsUG9zdGNvZGU9e2luaXRpYWxQb3N0Y29kZX0KICAgICAgICAgIGluaXRpYWxSb2xlPXtpbml0aWFsUm9sZX0KICAgICAgICAgIHNraXBUb3VyRGVmYXVsdD17c2tpcFRvdXJEZWZhdWx0fQogICAgICAgICAgaW5pdGlhbFJhZGFyPXtpbml0aWFsUmFkYXJ9CiAgICAgICAgICBpbml0aWFsVWtDb250ZXh0PXtpbml0aWFsVWtDb250ZXh0fQogICAgICAgIC8+CiAgICAgIDwvU3VzcGVuc2U+CgogICAgICB7aW5pdGlhbFJhZGFyICYmICgKICAgICAgICA8bm9zY3JpcHQ+CiAgICAgICAgICA8c2VjdGlvbiBjbGFzc05hbWU9Im14LWF1dG8gbWF4LXctNHhsIGJvcmRlci10IGJvcmRlci1bI0YyRTlEOF0vMjAgYmctWyMxMjBEMUFdIHAtNiB0ZXh0LXNtIHRleHQtWyNGMkU5RDhdIj4KICAgICAgICAgICAgPGgxIGNsYXNzTmFtZT0iZm9udC1kaXNwbGF5IHRleHQteGwgZm9udC1ib2xkIj4KICAgICAgICAgICAgICBNb3VsZGVyR2Vpc3QgU3RyZWV0IExlZGdlcjoge2luaXRpYWxSYWRhci5wb3N0Y29kZS5ub3JtYWxpemVkfSAoCiAgICAgICAgICAgICAge2luaXRpYWxSYWRhci5wb3N0Y29kZS5hZG1pbkRpc3RyaWN0fSkKICAgICAgICAgICAgPC9oMT4KICAgICAgICAgICAgPHAgY2xhc3NOYW1lPSJtdC0yIHRleHQteHMgdGV4dC1bI0RERDNDMF0iPgogICAgICAgICAgICAgIEphdmFTY3JpcHQgaXMgZGlzYWJsZWQuIFNob3dpbmcgbGl2ZSBzZXJ2ZXItcmVuZGVyZWQgR09WLlVLIEVQQywgT05TIGdlb2dyYXBoeSwgYW5kCiAgICAgICAgICAgICAgT3Blbi1NZXRlbyBjb25kZW5zYXRpb24gZXN0aW1hdGVzICh7aW5pdGlhbFJhZGFyLndlYXRoZXIuY3VycmVudC50ZW1wQy50b0ZpeGVkKDEpfcKwQwogICAgICAgICAgICAgIG91dHNpZGUsIHtNYXRoLnJvdW5kKGluaXRpYWxSYWRhci53ZWF0aGVyLmN1cnJlbnQucmhQY3QpfSUgb3V0ZG9vciBSSAogICAgICAgICAgICAgIHtpbml0aWFsUmFkYXIucG9zdGNvZGUuYWRtaW5XYXJkID8gYCwgV2FyZDogJHtpbml0aWFsUmFkYXIucG9zdGNvZGUuYWRtaW5XYXJkfWAgOiAiIn0KICAgICAgICAgICAgICB7aW5pdGlhbFJhZGFyLnBvc3Rjb2RlLmltZERlY2lsZQogICAgICAgICAgICAgICAgPyBgLCAke2luaXRpYWxSYWRhci5wb3N0Y29kZS5pbWRTY2FsZU5hbWUgPz8gIklNRCJ9IERlY2lsZSAke2luaXRpYWxSYWRhci5wb3N0Y29kZS5pbWREZWNpbGV9LzEwYAogICAgICAgICAgICAgICAgOiAiIn0KICAgICAgICAgICAgICB7aW5pdGlhbFJhZGFyLnBvc3Rjb2RlLm5oc0hlYWx0aEJvYXJkCiAgICAgICAgICAgICAgICA/IGAsICR7aW5pdGlhbFJhZGFyLnBvc3Rjb2RlLm5oc0hlYWx0aEJvYXJkfWAKICAgICAgICAgICAgICAgIDogIiJ9CiAgICAgICAgICAgICAgKS4KICAgICAgICAgICAgPC9wPgogICAgICAgICAgICB7aW5pdGlhbFJhZGFyLnByb3BlcnRpZXMubGVuZ3RoID4gMCA/ICgKICAgICAgICAgICAgICA8dWwgY2xhc3NOYW1lPSJtdC00IHNwYWNlLXktMiI+CiAgICAgICAgICAgICAgICB7aW5pdGlhbFJhZGFyLnByb3BlcnRpZXMuc2xpY2UoMCwgMTIpLm1hcCgoaXRlbSkgPT4gKAogICAgICAgICAgICAgICAgICA8bGkKICAgICAgICAgICAgICAgICAgICBrZXk9e2l0ZW0ucHJvcGVydHkuY2VydGlmaWNhdGVOdW1iZXJ9CiAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPSJyb3VuZGVkIGJvcmRlciBib3JkZXItWyNGMkU5RDhdLzIwIHAtMyB0ZXh0LXhzIgogICAgICAgICAgICAgICAgICA+CiAgICAgICAgICAgICAgICAgICAgPHN0cm9uZz57aXRlbS5wcm9wZXJ0eS5sYWJlbH08L3N0cm9uZz4gKHtpdGVtLnByb3BlcnR5LnBvc3Rjb2RlfSk6IEVQQ3siICJ9CiAgICAgICAgICAgICAgICAgICAge2l0ZW0ucHJvcGVydHkuY3VycmVudEJhbmR9ICh7aXRlbS5wcm9wZXJ0eS5jdXJyZW50U2NvcmV9KSDCtyBNb2RlbGxlZCBEYW1wIFJpc2t7IiAifQogICAgICAgICAgICAgICAgICAgIHtpdGVtLnZ0dC5oYXVudFNjb3JlfS8xMDAgwrcgQ29ybmVyIHtpdGVtLnZ0dC5zdXJmYWNlVGVtcEMudG9GaXhlZCgxKX3CsEMgKAogICAgICAgICAgICAgICAgICAgIHtNYXRoLnJvdW5kKGl0ZW0udnR0LnN1cmZhY2VSaFBjdCl9JSBSSCkgwrcge2l0ZW0ucHJvcGVydHkud2FsbHN9CiAgICAgICAgICAgICAgICAgIDwvbGk+CiAgICAgICAgICAgICAgICApKX0KICAgICAgICAgICAgICA8L3VsPgogICAgICAgICAgICApIDogKAogICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT0ibXQtNCB0ZXh0LXhzIHRleHQtWyNGRkIzN0FdIj4KICAgICAgICAgICAgICAgIFplcm8gRW5nbGFuZCAmYW1wOyBXYWxlcyBkb21lc3RpYyBFUEMgcmVjb3JkcyBmb3VuZCBmb3J7IiAifQogICAgICAgICAgICAgICAge2luaXRpYWxSYWRhci5wb3N0Y29kZS5ub3JtYWxpemVkfSAoe2luaXRpYWxSYWRhci5wb3N0Y29kZS5jb3VudHJ5fSkuCiAgICAgICAgICAgICAgPC9wPgogICAgICAgICAgICApfQogICAgICAgICAgPC9zZWN0aW9uPgogICAgICAgIDwvbm9zY3JpcHQ+CiAgICAgICl9CiAgICA8Lz4KICApOwp9Cg==
+import { Suspense } from "react";
+import { MoulderGeistCockpit } from "@/components/MoulderGeistCockpit";
+import { lookupPostcode } from "@/lib/connectors/postcode-client";
+import { buildRadarData } from "@/lib/radar-service";
+import { fetchUkOpenContext, type UkOpenContext } from "@/lib/uk-open-data";
+import type { PersonaRole, RadarResponse } from "@/lib/types";
+
+interface RadarPageProps {
+  searchParams: Promise<{
+    postcode?: string;
+    role?: string;
+    skipTour?: string;
+  }>;
+}
+
+function normalizeRole(raw?: string): PersonaRole {
+  if (raw === "landlord" || raw === "council") return raw;
+  return "tenant";
+}
+
+function withSoftTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise.catch(() => fallback),
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
+export default async function RadarPage({ searchParams }: RadarPageProps) {
+  const sp = await searchParams;
+  const initialPostcode = sp.postcode?.trim() || "L15 3JA";
+  const initialRole = normalizeRole(sp.role);
+  const skipTourDefault = sp.skipTour === "1";
+
+  // Resolve the postcode first. An unknown postcode gets an explicit
+  // Archivist-voiced empty state with the raw reason and a way forward,
+  // never the cockpit silently pointed at hardcoded Liverpool fallback
+  // coordinates (53.395, -2.928).
+  let lookupError: string | null = null;
+  let resolvedPostcode: Awaited<ReturnType<typeof lookupPostcode>> | null = null;
+  try {
+    resolvedPostcode = await lookupPostcode(initialPostcode);
+  } catch (err) {
+    lookupError = err instanceof Error ? err.message : "That postcode was not found.";
+  }
+
+  if (!resolvedPostcode) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#120D1A] px-4 py-16 text-center">
+        <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#BFB0E8] uppercase">
+          The Archivist could not find that street
+        </p>
+        <h1 className="font-display mt-3 max-w-xl text-3xl font-bold text-[#F2E9D8]">
+          No such postcode in the registers
+        </h1>
+        <p className="font-book mt-3 max-w-xl text-sm leading-relaxed text-[#DDD3C0]">
+          {lookupError} Check the spelling, or try a street the Archivist knows
+          well.
+        </p>
+        <form action="/radar" method="get" className="mt-6 flex w-full max-w-md gap-2">
+          <label htmlFor="postcode-empty-state" className="sr-only">
+            UK postcode
+          </label>
+          <input
+            id="postcode-empty-state"
+            name="postcode"
+            defaultValue={initialPostcode}
+            autoComplete="postal-code"
+            className="min-w-0 flex-1 rounded-lg border border-[#F2E9D8]/25 bg-[#1D1428] px-3 py-2.5 text-sm text-[#F2E9D8] outline-none placeholder:text-[#8A7D95] focus:border-[#E87A2E]"
+            placeholder="L15 3JA"
+          />
+          <button
+            type="submit"
+            className="shrink-0 rounded-lg bg-[#E87A2E] px-4 py-2.5 text-sm font-bold text-[#120D1A]"
+          >
+            Search
+          </button>
+        </form>
+        <a
+          href="/radar?postcode=L15%203JA"
+          className="mt-4 rounded-lg border border-[#F2E9D8]/25 px-4 py-2 text-sm font-semibold text-[#F2E9D8] hover:border-[#E87A2E]"
+        >
+          Try Liverpool L15 3JA
+        </a>
+        <a href="/" className="mt-6 text-xs text-[#C9BEA8] underline">
+          Back to the atlas
+        </a>
+      </main>
+    );
+  }
+
+  // Resolve postcode once, then fetch radar EPC/weather and UK open-data context
+  // concurrently so cold fallback postcodes stay under 2s TTFB with full SSR HTML.
+  let initialRadar: RadarResponse | null = null;
+  let initialUkContext: UkOpenContext | null = null;
+
+  try {
+    const [radarResult, ukResult] = await Promise.all([
+      buildRadarData({
+        postcode: initialPostcode,
+        indoorTempC: 19,
+        indoorRhPct: 62,
+        preloadedPostcode: resolvedPostcode,
+      }),
+      withSoftTimeout(
+        fetchUkOpenContext({
+          lat: resolvedPostcode.latitude,
+          lng: resolvedPostcode.longitude,
+          postcode: resolvedPostcode.normalized,
+          isEnglandOrWales: resolvedPostcode.isEnglandOrWales,
+          country: resolvedPostcode.country,
+        }),
+        1100,
+        null,
+      ),
+    ]);
+    initialRadar = radarResult;
+    initialUkContext = ukResult;
+  } catch {
+    initialRadar = null;
+  }
+
+  return (
+    <>
+      <Suspense fallback={<div className="min-h-screen bg-[#120D1A]" />}>
+        <MoulderGeistCockpit
+          initialPostcode={initialPostcode}
+          initialRole={initialRole}
+          skipTourDefault={skipTourDefault}
+          initialRadar={initialRadar}
+          initialUkContext={initialUkContext}
+        />
+      </Suspense>
+
+      {initialRadar && (
+        <noscript>
+          <section className="mx-auto max-w-4xl border-t border-[#F2E9D8]/20 bg-[#120D1A] p-6 text-sm text-[#F2E9D8]">
+            <h1 className="font-display text-xl font-bold">
+              MoulderGeist Street Ledger: {initialRadar.postcode.normalized} (
+              {initialRadar.postcode.adminDistrict})
+            </h1>
+            <p className="mt-2 text-xs text-[#DDD3C0]">
+              JavaScript is disabled. Showing live server-rendered GOV.UK EPC, ONS geography, and
+              Open-Meteo condensation estimates ({initialRadar.weather.current.tempC.toFixed(1)}°C
+              outside, {Math.round(initialRadar.weather.current.rhPct)}% outdoor RH
+              {initialRadar.postcode.adminWard ? `, Ward: ${initialRadar.postcode.adminWard}` : ""}
+              {initialRadar.postcode.imdDecile
+                ? `, ${initialRadar.postcode.imdScaleName ?? "IMD"} Decile ${initialRadar.postcode.imdDecile}/10`
+                : ""}
+              {initialRadar.postcode.nhsHealthBoard
+                ? `, ${initialRadar.postcode.nhsHealthBoard}`
+                : ""}
+              ).
+            </p>
+            {initialRadar.properties.length > 0 ? (
+              <ul className="mt-4 space-y-2">
+                {initialRadar.properties.slice(0, 12).map((item) => (
+                  <li
+                    key={item.property.certificateNumber}
+                    className="rounded border border-[#F2E9D8]/20 p-3 text-xs"
+                  >
+                    <strong>{item.property.label}</strong> ({item.property.postcode}): EPC{" "}
+                    {item.property.currentBand} ({item.property.currentScore}) · Modelled Damp Risk{" "}
+                    {item.vtt.hauntScore}/100 · Corner {item.vtt.surfaceTempC.toFixed(1)}°C (
+                    {Math.round(item.vtt.surfaceRhPct)}% RH) · {item.property.walls}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-xs text-[#FFB37A]">
+                Zero England &amp; Wales domestic EPC records found for{" "}
+                {initialRadar.postcode.normalized} ({initialRadar.postcode.country}).
+              </p>
+            )}
+          </section>
+        </noscript>
+      )}
+    </>
+  );
+}

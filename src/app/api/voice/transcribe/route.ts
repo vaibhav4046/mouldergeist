@@ -1,1 +1,82 @@
-77u/Ly8gc3JjL2FwcC9hcGkvdm9pY2UvdHJhbnNjcmliZS9yb3V0ZS50cwpleHBvcnQgY29uc3QgcnVudGltZSA9ICJub2RlanMiOwoKaW1wb3J0IHsgTmV4dFJlc3BvbnNlIH0gZnJvbSAibmV4dC9zZXJ2ZXIiOwppbXBvcnQgeyBjaGVja1JhdGVMaW1pdCwgY3JlYXRlUmVxdWVzdElkLCByYXRlTGltaXRSZXNwb25zZSB9IGZyb20gIkAvbGliL2FwaS1ndWFyZCI7CmltcG9ydCB7IHJlY29yZFdoaXNwZXJDYWxsIH0gZnJvbSAiQC9saWIvdXNhZ2UiOwoKY29uc3QgTUFYX0FVRElPX0JZVEVTID0gOCAqIDEwMjQgKiAxMDI0OyAvLyA4IE1CIHVwbG9hZCBjZWlsaW5nCgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gUE9TVChyZXF1ZXN0OiBSZXF1ZXN0KSB7CiAgY29uc3QgcmVxdWVzdElkID0gY3JlYXRlUmVxdWVzdElkKCk7CiAgY29uc3QgbGltaXQgPSBjaGVja1JhdGVMaW1pdChyZXF1ZXN0LCAidm9pY2UtdHJhbnNjcmliZSIsIDMwLCA2MF8wMDApOwogIGlmICghbGltaXQuYWxsb3dlZCkgewogICAgcmV0dXJuIHJhdGVMaW1pdFJlc3BvbnNlKGxpbWl0LnJldHJ5QWZ0ZXJTZWMsIHJlcXVlc3RJZCk7CiAgfQoKICBjb25zdCBhcGlLZXkgPSBwcm9jZXNzLmVudi5HUk9RX0FQSV9LRVk/LnRyaW0oKTsKICBpZiAoIWFwaUtleSkgewogICAgcmV0dXJuIE5leHRSZXNwb25zZS5qc29uKAogICAgICB7IGVycm9yOiAiR1JPUV9BUElfS0VZIG5vdCBjb25maWd1cmVkIGZvciBXaGlzcGVyIHRyYW5zY3JpcHRpb24iLCBjb2RlOiAiVU5DT05GSUdVUkVEIiB9LAogICAgICB7IHN0YXR1czogNTAzLCBoZWFkZXJzOiB7ICJDYWNoZS1Db250cm9sIjogIm5vLXN0b3JlIiwgIlgtUmVxdWVzdC1JZCI6IHJlcXVlc3RJZCB9IH0sCiAgICApOwogIH0KCiAgbGV0IGZvcm1EYXRhOiBGb3JtRGF0YTsKICB0cnkgewogICAgZm9ybURhdGEgPSBhd2FpdCByZXF1ZXN0LmZvcm1EYXRhKCk7CiAgfSBjYXRjaCB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oCiAgICAgIHsgZXJyb3I6ICJJbnZhbGlkIG11bHRpcGFydCBmb3JtIGRhdGEiLCBjb2RlOiAiQkFEX01VTFRJUEFSVCIgfSwKICAgICAgeyBzdGF0dXM6IDQwMCwgaGVhZGVyczogeyAiQ2FjaGUtQ29udHJvbCI6ICJuby1zdG9yZSIsICJYLVJlcXVlc3QtSWQiOiByZXF1ZXN0SWQgfSB9LAogICAgKTsKICB9CgogIGNvbnN0IGF1ZGlvID0gZm9ybURhdGEuZ2V0KCJhdWRpbyIpOwogIGlmICghYXVkaW8gfHwgIShhdWRpbyBpbnN0YW5jZW9mIEJsb2IpKSB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oCiAgICAgIHsgZXJyb3I6ICJNaXNzaW5nIGF1ZGlvIGZpZWxkIiwgY29kZTogIk1JU1NJTkdfQVVESU8iIH0sCiAgICAgIHsgc3RhdHVzOiA0MDAsIGhlYWRlcnM6IHsgIkNhY2hlLUNvbnRyb2wiOiAibm8tc3RvcmUiLCAiWC1SZXF1ZXN0LUlkIjogcmVxdWVzdElkIH0gfSwKICAgICk7CiAgfQoKICBpZiAoYXVkaW8uc2l6ZSA9PT0gMCB8fCBhdWRpby5zaXplID4gTUFYX0FVRElPX0JZVEVTKSB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oCiAgICAgIHsgZXJyb3I6ICJBdWRpbyBjbGlwIG11c3QgYmUgYmV0d2VlbiAxIGJ5dGUgYW5kIDggTUIuIiwgY29kZTogIklOVkFMSURfQVVESU9fU0laRSIgfSwKICAgICAgeyBzdGF0dXM6IDQxMywgaGVhZGVyczogeyAiQ2FjaGUtQ29udHJvbCI6ICJuby1zdG9yZSIsICJYLVJlcXVlc3QtSWQiOiByZXF1ZXN0SWQgfSB9LAogICAgKTsKICB9CgogIGNvbnN0IG91dEZvcm0gPSBuZXcgRm9ybURhdGEoKTsKICBvdXRGb3JtLmFwcGVuZCgiZmlsZSIsIGF1ZGlvLCAiYXVkaW8ud2VibSIpOwogIG91dEZvcm0uYXBwZW5kKCJtb2RlbCIsICJ3aGlzcGVyLWxhcmdlLXYzLXR1cmJvIik7CiAgb3V0Rm9ybS5hcHBlbmQoImxhbmd1YWdlIiwgImVuIik7CgogIHRyeSB7CiAgICBjb25zdCBncm9xUmVzID0gYXdhaXQgZmV0Y2goImh0dHBzOi8vYXBpLmdyb3EuY29tL29wZW5haS92MS9hdWRpby90cmFuc2NyaXB0aW9ucyIsIHsKICAgICAgbWV0aG9kOiAiUE9TVCIsCiAgICAgIGhlYWRlcnM6IHsgQXV0aG9yaXphdGlvbjogYEJlYXJlciAke2FwaUtleX1gIH0sCiAgICAgIGJvZHk6IG91dEZvcm0sCiAgICAgIHNpZ25hbDogQWJvcnRTaWduYWwudGltZW91dCgxMF8wMDApLAogICAgfSk7CgogICAgaWYgKCFncm9xUmVzLm9rKSB7CiAgICAgIHJldHVybiBOZXh0UmVzcG9uc2UuanNvbigKICAgICAgICB7IGVycm9yOiBgVHJhbnNjcmlwdGlvbiBzZXJ2aWNlIHJldHVybmVkIEhUVFAgJHtncm9xUmVzLnN0YXR1c30uYCwgY29kZTogIlVQU1RSRUFNX0VSUk9SIiB9LAogICAgICAgIHsgc3RhdHVzOiBncm9xUmVzLnN0YXR1cyA+PSA1MDAgPyA1MDIgOiBncm9xUmVzLnN0YXR1cywgaGVhZGVyczogeyAiQ2FjaGUtQ29udHJvbCI6ICJuby1zdG9yZSIsICJYLVJlcXVlc3QtSWQiOiByZXF1ZXN0SWQgfSB9LAogICAgICApOwogICAgfQoKICAgIGNvbnN0IGpzb24gPSAoYXdhaXQgZ3JvcVJlcy5qc29uKCkpIGFzIHsgdGV4dD86IHN0cmluZyB9OwogICAgcmVjb3JkV2hpc3BlckNhbGwoIi9hcGkvdm9pY2UvdHJhbnNjcmliZSIpOwogICAgcmV0dXJuIE5leHRSZXNwb25zZS5qc29uKAogICAgICB7IHRleHQ6IChqc29uLnRleHQgPz8gIiIpLnRyaW0oKSB9LAogICAgICB7IGhlYWRlcnM6IHsgIkNhY2hlLUNvbnRyb2wiOiAibm8tc3RvcmUiLCAiWC1SZXF1ZXN0LUlkIjogcmVxdWVzdElkIH0gfSwKICAgICk7CiAgfSBjYXRjaCB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oCiAgICAgIHsgZXJyb3I6ICJUcmFuc2NyaXB0aW9uIHRpbWVkIG91dC4gUGxlYXNlIHRyeSBzcGVha2luZyBhZ2Fpbi4iLCBjb2RlOiAiVVBTVFJFQU1fVElNRU9VVCIgfSwKICAgICAgeyBzdGF0dXM6IDUwNCwgaGVhZGVyczogeyAiQ2FjaGUtQ29udHJvbCI6ICJuby1zdG9yZSIsICJYLVJlcXVlc3QtSWQiOiByZXF1ZXN0SWQgfSB9LAogICAgKTsKICB9Cn0K
+﻿// src/app/api/voice/transcribe/route.ts
+export const runtime = "nodejs";
+
+import { NextResponse } from "next/server";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+import { recordWhisperCall } from "@/lib/usage";
+
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // 8 MB upload ceiling
+
+export async function POST(request: Request) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(request, "voice-transcribe", 30, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
+  const apiKey = process.env.GROQ_API_KEY?.trim();
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "GROQ_API_KEY not configured for Whisper transcription", code: "UNCONFIGURED" },
+      { status: 503, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return NextResponse.json(
+      { error: "Invalid multipart form data", code: "BAD_MULTIPART" },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+
+  const audio = formData.get("audio");
+  if (!audio || !(audio instanceof Blob)) {
+    return NextResponse.json(
+      { error: "Missing audio field", code: "MISSING_AUDIO" },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+
+  if (audio.size === 0 || audio.size > MAX_AUDIO_BYTES) {
+    return NextResponse.json(
+      { error: "Audio clip must be between 1 byte and 8 MB.", code: "INVALID_AUDIO_SIZE" },
+      { status: 413, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+
+  const outForm = new FormData();
+  outForm.append("file", audio, "audio.webm");
+  outForm.append("model", "whisper-large-v3-turbo");
+  outForm.append("language", "en");
+
+  try {
+    const groqRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}` },
+      body: outForm,
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!groqRes.ok) {
+      return NextResponse.json(
+        { error: `Transcription service returned HTTP ${groqRes.status}.`, code: "UPSTREAM_ERROR" },
+        { status: groqRes.status >= 500 ? 502 : groqRes.status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+      );
+    }
+
+    const json = (await groqRes.json()) as { text?: string };
+    recordWhisperCall("/api/voice/transcribe");
+    return NextResponse.json(
+      { text: (json.text ?? "").trim() },
+      { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Transcription timed out. Please try speaking again.", code: "UPSTREAM_TIMEOUT" },
+      { status: 504, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
+  }
+}

@@ -1,1 +1,236 @@
-aW1wb3J0IHsgbG9va3VwUG9zdGNvZGUsIGxvb2t1cE5lYXJieVBvc3Rjb2RlcyB9IGZyb20gIkAvbGliL2Nvbm5lY3RvcnMvcG9zdGNvZGUtY2xpZW50IjsKaW1wb3J0IHsgZmV0Y2hFcGNGb3JQb3N0Y29kZSB9IGZyb20gIkAvbGliL2Nvbm5lY3RvcnMvZXBjLWNsaWVudCI7CmltcG9ydCB7IGZldGNoTGl2ZVdlYXRoZXIgfSBmcm9tICJAL2xpYi9jb25uZWN0b3JzL3dlYXRoZXItY2xpZW50IjsKaW1wb3J0IHsgY29tcHV0ZUF3YWFiRGVhZGxpbmVzIH0gZnJvbSAiQC9saWIvYXdhYWItY2xvY2siOwppbXBvcnQgeyBidWlsZFJhZGFyUHJvcGVydHkgfSBmcm9tICJAL2xpYi9yYWRhci1idWlsZGVyIjsKaW1wb3J0IHsgY2FjaGVHZXQsIGNhY2hlU2V0IH0gZnJvbSAiQC9saWIvY2FjaGUiOwppbXBvcnQgdHlwZSB7IEluZG9vckFzc3VtcHRpb25zLCBQb3N0Y29kZUluZm8sIFJhZGFyUHJvcGVydHksIFJhZGFyUmVzcG9uc2UgfSBmcm9tICJAL2xpYi90eXBlcyI7CgpmdW5jdGlvbiBiYW5kRnJvbUF2Z1Njb3JlKHNjb3JlOiBudW1iZXIgfCBudWxsKTogc3RyaW5nIHsKICBpZiAoc2NvcmUgPT09IG51bGwpIHJldHVybiAiTi9BIjsKICBpZiAoc2NvcmUgPj0gOTIpIHJldHVybiAiQSI7CiAgaWYgKHNjb3JlID49IDgxKSByZXR1cm4gIkIiOwogIGlmIChzY29yZSA+PSA2OSkgcmV0dXJuICJDIjsKICBpZiAoc2NvcmUgPj0gNTUpIHJldHVybiAiRCI7CiAgaWYgKHNjb3JlID49IDM5KSByZXR1cm4gIkUiOwogIGlmIChzY29yZSA+PSAyMSkgcmV0dXJuICJGIjsKICByZXR1cm4gIkciOwp9CgpmdW5jdGlvbiBwb3N0Y29kZVNlY3Rvcihub3JtYWxpemVkOiBzdHJpbmcpOiBzdHJpbmcgewogIGNvbnN0IHBhcnRzID0gbm9ybWFsaXplZC50cmltKCkuc3BsaXQoL1xzKy8pOwogIGlmIChwYXJ0cy5sZW5ndGggPCAyKSByZXR1cm4gcGFydHNbMF0gPz8gbm9ybWFsaXplZDsKICByZXR1cm4gYCR7cGFydHNbMF19ICR7cGFydHNbMV1bMF0gPz8gIiJ9YC50cmltKCk7Cn0KCi8vIE5vbi1nZW9ncmFwaGljIC8gaW5zdGl0dXRpb25hbCBVSyBvdXRjb2RlcyAoZS5nLiBMNjkgVW5pdmVyc2l0eSBvZiBMaXZlcnBvb2wpCi8vIHJhcmVseSBob2xkIGRvbWVzdGljIEVQQ3MuIERlcHJpb3JpdGlzaW5nIHRoZW0gbGV0cyBjYW1wdXMgcG9zdGNvZGVzIGxpa2UKLy8gTDMgNVRSIHJlYWNoIGFkamFjZW50IHJlc2lkZW50aWFsIHRlcnJhY2VzIChlLmcuIEw3IDdIQSBhdCAxODAgbSkgaW4gYQovLyBzaW5nbGUgcGFyYWxsZWwgbG9va3VwIHdhdmUuCmNvbnN0IElOU1RJVFVUSU9OQUxfT1VUQ09ERV9SRSA9IC9eKEw2OXxNOTl8RUM5OXxTVzk5fFcxQXxFOTh8U0U5OXxOMUN8QlM5OHxCOTl8RzU4fEVIOTkpXGIvaTsKCmZ1bmN0aW9uIHNlbGVjdEZhbGxiYWNrVGFyZ2V0cygKICBuZWFyYnk6IFBvc3Rjb2RlSW5mb1tdLAogIHByaW1hcnk6IFBvc3Rjb2RlSW5mbywKICBtYXhUYXJnZXRzOiBudW1iZXIsCik6IFBvc3Rjb2RlSW5mb1tdIHsKICBjb25zdCBlbGlnaWJsZSA9IG5lYXJieS5maWx0ZXIoCiAgICAocCkgPT4gcC5pc0VuZ2xhbmRPcldhbGVzICYmIHAubm9ybWFsaXplZCAhPT0gcHJpbWFyeS5ub3JtYWxpemVkLAogICk7CiAgaWYgKGVsaWdpYmxlLmxlbmd0aCA8PSBtYXhUYXJnZXRzKSByZXR1cm4gZWxpZ2libGU7CgogIGNvbnN0IHByaW1hcnlTZWN0b3IgPSBwb3N0Y29kZVNlY3RvcihwcmltYXJ5Lm5vcm1hbGl6ZWQpOwogIGNvbnN0IHBpY2tlZDogUG9zdGNvZGVJbmZvW10gPSBbXTsKICBjb25zdCBzZWVuID0gbmV3IFNldDxzdHJpbmc+KCk7CiAgY29uc3Qgc2VjdG9yQ291bnRzID0gbmV3IE1hcDxzdHJpbmcsIG51bWJlcj4oKTsKCiAgY29uc3QgdHJ5QWRkID0gKHA6IFBvc3Rjb2RlSW5mbywgbWF4UGVyU2VjdG9yOiBudW1iZXIpOiBib29sZWFuID0+IHsKICAgIGlmIChwaWNrZWQubGVuZ3RoID49IG1heFRhcmdldHMgfHwgc2Vlbi5oYXMocC5ub3JtYWxpemVkKSkgcmV0dXJuIGZhbHNlOwogICAgY29uc3Qgc2VjID0gcG9zdGNvZGVTZWN0b3IocC5ub3JtYWxpemVkKTsKICAgIGNvbnN0IGNvdW50ID0gc2VjdG9yQ291bnRzLmdldChzZWMpID8/IDA7CiAgICBpZiAoY291bnQgPj0gbWF4UGVyU2VjdG9yKSByZXR1cm4gZmFsc2U7CiAgICBzZWVuLmFkZChwLm5vcm1hbGl6ZWQpOwogICAgc2VjdG9yQ291bnRzLnNldChzZWMsIGNvdW50ICsgMSk7CiAgICBwaWNrZWQucHVzaChwKTsKICAgIHJldHVybiB0cnVlOwogIH07CgogIC8vIFBhc3MgMTogY2xvc2VzdCBub24taW5zdGl0dXRpb25hbCBwb3N0Y29kZXMgaW4gZGlmZmVyZW50IHNlY3RvcnMgZmlyc3QKICBmb3IgKGNvbnN0IHAgb2YgZWxpZ2libGUpIHsKICAgIGlmIChJTlNUSVRVVElPTkFMX09VVENPREVfUkUudGVzdChwLm5vcm1hbGl6ZWQpKSBjb250aW51ZTsKICAgIGlmIChwb3N0Y29kZVNlY3RvcihwLm5vcm1hbGl6ZWQpID09PSBwcmltYXJ5U2VjdG9yKSBjb250aW51ZTsKICAgIHRyeUFkZChwLCAyKTsKICB9CiAgLy8gUGFzcyAyOiBjbG9zZXN0IG5vbi1pbnN0aXR1dGlvbmFsIHBvc3Rjb2RlcyBpbiBhbnkgc2VjdG9yIChjb3ZlcnMgZGVuc2UgY2l0eSBjZW50cmVzIGxpa2UgTDEgOEpRIC8gTDEgMUpEKQogIGZvciAoY29uc3QgcCBvZiBlbGlnaWJsZSkgewogICAgaWYgKElOU1RJVFVUSU9OQUxfT1VUQ09ERV9SRS50ZXN0KHAubm9ybWFsaXplZCkpIGNvbnRpbnVlOwogICAgdHJ5QWRkKHAsIDQpOwogIH0KICAvLyBQYXNzIDM6IGZpbGwgYW55IHJlbWFpbmluZyBzbG90cyBieSBkaXN0YW5jZQogIGZvciAoY29uc3QgcCBvZiBlbGlnaWJsZSkgewogICAgdHJ5QWRkKHAsIG1heFRhcmdldHMpOwogIH0KCiAgcmV0dXJuIHBpY2tlZDsKfQoKLyoqCiAqIFNoYXJlZCBzZXJ2ZXItc2lkZSByYWRhciBsb2FkZXIgdXNlZCBieSBib3RoIEdFVCAvYXBpL3JhZGFyIGFuZCAvcmFkYXIgU1NSLgogKiBSdW5zIHBvc3Rjb2RlIG5lYXJieSBkaXNjb3ZlcnkgY29uY3VycmVudGx5IHdpdGggd2VhdGhlciBhbmQgcHJpbWFyeSBFUEMgc28KICogY29tbWVyY2lhbC9jYW1wdXMgRW5nbGFuZCAmIFdhbGVzIHBvc3Rjb2RlcyAoTDEgMUpELCBMMSA4SlEsIEwzIDVUUikgcmVzb2x2ZQogKiBuZWFyZXN0IHJlc2lkZW50aWFsIHRlcnJhY2VzIHdpdGhpbiAxLjIga20gaW4gYSBzaW5nbGUgZmFzdCBmYWxsYmFjayB3YXZlLgogKiBOZXZlciBmYWJyaWNhdGVzIEVQQyByZWNvcmRzIG91dHNpZGUgRW5nbGFuZCAmIFdhbGVzIChTY290bGFuZCAvIE5JKS4KICovCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBidWlsZFJhZGFyRGF0YShwYXJhbXM6IHsKICBwb3N0Y29kZTogc3RyaW5nOwogIGluZG9vclRlbXBDPzogbnVtYmVyOwogIGluZG9vclJoUGN0PzogbnVtYmVyOwogIHByZWxvYWRlZFBvc3Rjb2RlPzogUG9zdGNvZGVJbmZvOwp9KTogUHJvbWlzZTxSYWRhclJlc3BvbnNlPiB7CiAgY29uc3QgaW5kb29yVGVtcEMgPSBwYXJhbXMuaW5kb29yVGVtcEMgPz8gMTk7CiAgY29uc3QgaW5kb29yUmhQY3QgPSBwYXJhbXMuaW5kb29yUmhQY3QgPz8gNjI7CiAgY29uc3QgY2FjaGVLZXkgPSBgcmFkYXItdjQ6JHtwYXJhbXMucG9zdGNvZGUucmVwbGFjZSgvXHMrL2csICIiKS50b1VwcGVyQ2FzZSgpfToke2luZG9vclRlbXBDfToke2luZG9vclJoUGN0fWA7CiAgY29uc3QgY2FjaGVkID0gYXdhaXQgY2FjaGVHZXQoY2FjaGVLZXkpOwogIGlmIChjYWNoZWQpIHJldHVybiBjYWNoZWQgYXMgUmFkYXJSZXNwb25zZTsKCiAgY29uc3QgcG9zdGNvZGUgPSBwYXJhbXMucHJlbG9hZGVkUG9zdGNvZGUgPz8gKGF3YWl0IGxvb2t1cFBvc3Rjb2RlKHBhcmFtcy5wb3N0Y29kZSkpOwogIGNvbnN0IGFzc3VtcHRpb25zOiBJbmRvb3JBc3N1bXB0aW9ucyA9IHsgaW5kb29yVGVtcEMsIGluZG9vclJoUGN0IH07CgogIC8vIFJ1biB3ZWF0aGVyLCBwcmltYXJ5IEVQQywgYW5kIG5lYXJieSBwb3N0Y29kZSBkaXNjb3ZlcnkgY29uY3VycmVudGx5IGluIFdhdmUgMQogIGNvbnN0IFt3ZWF0aGVyLCBlcGNSZXN1bHQsIG5lYXJieUFsbF0gPSBhd2FpdCBQcm9taXNlLmFsbChbCiAgICBmZXRjaExpdmVXZWF0aGVyKHBvc3Rjb2RlLmxhdGl0dWRlLCBwb3N0Y29kZS5sb25naXR1ZGUpLAogICAgZmV0Y2hFcGNGb3JQb3N0Y29kZShwb3N0Y29kZS5ub3JtYWxpemVkLCBwb3N0Y29kZS5pc0VuZ2xhbmRPcldhbGVzLCB7CiAgICAgIG1heEVucmljaGVkOiA2LAogICAgICB0aW1lb3V0TXM6IDM1MDAsCiAgICB9KSwKICAgIHBvc3Rjb2RlLmlzRW5nbGFuZE9yV2FsZXMKICAgICAgPyBsb29rdXBOZWFyYnlQb3N0Y29kZXMocG9zdGNvZGUubGF0aXR1ZGUsIHBvc3Rjb2RlLmxvbmdpdHVkZSwgMTIwMCwgMTAwKS5jYXRjaCgoKSA9PiBbXSkKICAgICAgOiBQcm9taXNlLnJlc29sdmUoW10gYXMgUG9zdGNvZGVJbmZvW10pLAogIF0pOwoKICBsZXQgZXBjRGF0YVNvdXJjZSA9IGVwY1Jlc3VsdC5zb3VyY2U7CiAgbGV0IHJhZGl1c0V4cGFuc2lvbk5vdGU6IHN0cmluZyB8IHVuZGVmaW5lZDsKCiAgY29uc3QgcHJvcGVydGllczogUmFkYXJQcm9wZXJ0eVtdID0gZXBjUmVzdWx0LnByb3BlcnRpZXMubWFwKChwcm9wLCBpZHgpID0+CiAgICBidWlsZFJhZGFyUHJvcGVydHkocHJvcCwgcG9zdGNvZGUubGF0aXR1ZGUsIHBvc3Rjb2RlLmxvbmdpdHVkZSwgaWR4LCBhc3N1bXB0aW9ucywgd2VhdGhlciksCiAgKTsKCiAgLy8gQWRqYWNlbnQgcmVzaWRlbnRpYWwgcG9zdGNvZGUgZW5yaWNobWVudCAoRW5nbGFuZCAmIFdhbGVzIG9ubHkpCiAgaWYgKHBvc3Rjb2RlLmlzRW5nbGFuZE9yV2FsZXMgJiYgbmVhcmJ5QWxsLmxlbmd0aCA+IDApIHsKICAgIGNvbnN0IHByaW1hcnlXYXNFbXB0eSA9IHByb3BlcnRpZXMubGVuZ3RoID09PSAwOwogICAgY29uc3QgYWRqVGFyZ2V0cyA9IHByaW1hcnlXYXNFbXB0eQogICAgICA/IHNlbGVjdEZhbGxiYWNrVGFyZ2V0cyhuZWFyYnlBbGwsIHBvc3Rjb2RlLCAxMCkKICAgICAgOiBuZWFyYnlBbGwKICAgICAgICAgIC5maWx0ZXIoKHApID0+IHAuaXNFbmdsYW5kT3JXYWxlcyAmJiBwLm5vcm1hbGl6ZWQgIT09IHBvc3Rjb2RlLm5vcm1hbGl6ZWQpCiAgICAgICAgICAuc2xpY2UoMCwgMik7CgogICAgaWYgKGFkalRhcmdldHMubGVuZ3RoID4gMCkgewogICAgICBjb25zdCBzZWVuQ2VydHMgPSBuZXcgU2V0PHN0cmluZz4oCiAgICAgICAgcHJvcGVydGllcy5tYXAoKHApID0+IHAucHJvcGVydHkuY2VydGlmaWNhdGVOdW1iZXIpLAogICAgICApOwoKICAgICAgLy8gU3RyZWFtIGZhbGxiYWNrIHJlc3VsdHMgaW4gcGFyYWxsZWwgd2l0aCBhIHNvZnQgMTQwMCBtcyBidWRnZXQgb25jZQogICAgICAvLyByZXNpZGVudGlhbCBob21lcyBhcmUgZm91bmQsIHByZXZlbnRpbmcgb25lIHNsb3cgTUhDTEcgcG9zdGNvZGUgZnJvbQogICAgICAvLyBkcmFnZ2luZyBjb2xkIFNTUiBUVEZCIHBhc3QgMnMuIFByaW1hcnktZW1wdHkgcG9zdGNvZGVzIChMMyA1VFIpCiAgICAgIC8vIGVucmljaCAyIGhvbWVzIHBlciBuZWFyYnkgcG9zdGNvZGUgc28gdGhlIHJlc2N1ZWQgYXRsYXMgaXMgYSByZWFsCiAgICAgIC8vIHN0cmVldCwgbm90IGEgNS1ob21lIHN0dWIuCiAgICAgIC8vIFRoZSByZXNwb25zZS1sZXZlbCBzb3VyY2UgbGFiZWwgbXVzdCByZWZsZWN0IHdoYXQgYWN0dWFsbHkgcmVzY3VlZAogICAgICAvLyB0aGUgYXRsYXM6IGEga2V5bGVzcyBlbnZpcm9ubWVudCByZXNjdWVzIGZyb20gY2FjaGVkIHNuYXBzaG90cywgYW5kCiAgICAgIC8vIGNhbGxpbmcgdGhhdCAibGl2ZS1taGNsZyIgd291bGQgbWlzbGFiZWwgdGhlIGJhZGdlLgogICAgICBjb25zdCByZXNjdWVkU291cmNlcyA9IG5ldyBTZXQ8c3RyaW5nPigpOwoKICAgICAgYXdhaXQgbmV3IFByb21pc2U8dm9pZD4oKHJlc29sdmUpID0+IHsKICAgICAgICBsZXQgc2V0dGxlZCA9IDA7CiAgICAgICAgbGV0IGRvbmUgPSBmYWxzZTsKICAgICAgICBjb25zdCBmaW5pc2ggPSAoKSA9PiB7CiAgICAgICAgICBpZiAoZG9uZSkgcmV0dXJuOwogICAgICAgICAgZG9uZSA9IHRydWU7CiAgICAgICAgICBjbGVhclRpbWVvdXQoc29mdFRpbWVyKTsKICAgICAgICAgIGNsZWFyVGltZW91dChoYXJkVGltZXIpOwogICAgICAgICAgcmVzb2x2ZSgpOwogICAgICAgIH07CgogICAgICAgIGNvbnN0IHNvZnRUaW1lciA9IHNldFRpbWVvdXQoKCkgPT4gewogICAgICAgICAgaWYgKHByb3BlcnRpZXMubGVuZ3RoID4gMCkgZmluaXNoKCk7CiAgICAgICAgfSwgMTQwMCk7CiAgICAgICAgY29uc3QgaGFyZFRpbWVyID0gc2V0VGltZW91dChmaW5pc2gsIDE4MDApOwoKICAgICAgICBmb3IgKGNvbnN0IHAgb2YgYWRqVGFyZ2V0cykgewogICAgICAgICAgdm9pZCBmZXRjaEVwY0ZvclBvc3Rjb2RlKHAubm9ybWFsaXplZCwgdHJ1ZSwgewogICAgICAgICAgICBtYXhFbnJpY2hlZDogMiwKICAgICAgICAgICAgdGltZW91dE1zOiAxNjAwLAogICAgICAgICAgfSkKICAgICAgICAgICAgLmNhdGNoKCgpID0+ICh7IHByb3BlcnRpZXM6IFtdLCBzb3VyY2U6ICJub25lLWZvdW5kIiBhcyBjb25zdCB9KSkKICAgICAgICAgICAgLnRoZW4oKHJlcykgPT4gewogICAgICAgICAgICAgIGlmICghZG9uZSkgewogICAgICAgICAgICAgICAgbGV0IGFkZGVkID0gMDsKICAgICAgICAgICAgICAgIGZvciAobGV0IGkgPSAwOyBpIDwgcmVzLnByb3BlcnRpZXMubGVuZ3RoOyBpKyspIHsKICAgICAgICAgICAgICAgICAgY29uc3QgcHJvcCA9IHJlcy5wcm9wZXJ0aWVzW2ldOwogICAgICAgICAgICAgICAgICBpZiAoc2VlbkNlcnRzLmhhcyhwcm9wLmNlcnRpZmljYXRlTnVtYmVyKSB8fCBwcm9wZXJ0aWVzLmxlbmd0aCA+PSAyNCkgY29udGludWU7CiAgICAgICAgICAgICAgICAgIHNlZW5DZXJ0cy5hZGQocHJvcC5jZXJ0aWZpY2F0ZU51bWJlcik7CiAgICAgICAgICAgICAgICAgIHByb3BlcnRpZXMucHVzaCgKICAgICAgICAgICAgICAgICAgICBidWlsZFJhZGFyUHJvcGVydHkocHJvcCwgcC5sYXRpdHVkZSwgcC5sb25naXR1ZGUsIGksIGFzc3VtcHRpb25zLCB3ZWF0aGVyKSwKICAgICAgICAgICAgICAgICAgKTsKICAgICAgICAgICAgICAgICAgYWRkZWQgKz0gMTsKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGlmIChhZGRlZCA+IDApIHJlc2N1ZWRTb3VyY2VzLmFkZChyZXMuc291cmNlKTsKICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgc2V0dGxlZCArPSAxOwogICAgICAgICAgICAgIGlmIChwcm9wZXJ0aWVzLmxlbmd0aCA+PSAyNCB8fCBzZXR0bGVkID49IGFkalRhcmdldHMubGVuZ3RoKSB7CiAgICAgICAgICAgICAgICBmaW5pc2goKTsKICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0pOwogICAgICAgIH0KICAgICAgfSk7CgogICAgICBpZiAocHJpbWFyeVdhc0VtcHR5ICYmIHByb3BlcnRpZXMubGVuZ3RoID4gMCkgewogICAgICAgIGVwY0RhdGFTb3VyY2UgPSByZXNjdWVkU291cmNlcy5oYXMoImxpdmUtbWhjbGciKQogICAgICAgICAgPyAibGl2ZS1taGNsZyIKICAgICAgICAgIDogImNhY2hlZC1zbmFwc2hvdCI7CiAgICAgICAgcmFkaXVzRXhwYW5zaW9uTm90ZSA9IGBObyBkb21lc3RpYyBFUENzIHJlZ2lzdGVyZWQgZGlyZWN0bHkgYXQgJHtwb3N0Y29kZS5ub3JtYWxpemVkfSAoY29tbWVyY2lhbC9jYW1wdXMgcG9zdGNvZGUpLiBTaG93aW5nICR7cHJvcGVydGllcy5sZW5ndGh9IG5lYXJlc3QgcmVzaWRlbnRpYWwgRVBDIGhvbWVzIHdpdGhpbiAxLjIga20uYDsKICAgICAgfQogICAgfQogIH0KCiAgY29uc3Qgc2Nhbm5lZENvdW50ID0gcHJvcGVydGllcy5sZW5ndGg7CiAgY29uc3QgYXZnRXBjU2NvcmUgPQogICAgc2Nhbm5lZENvdW50ID4gMAogICAgICA/IE1hdGgucm91bmQoCiAgICAgICAgICBwcm9wZXJ0aWVzLnJlZHVjZSgoYWNjLCBwKSA9PiBhY2MgKyBwLnByb3BlcnR5LmN1cnJlbnRTY29yZSwgMCkgLyBzY2FubmVkQ291bnQsCiAgICAgICAgKQogICAgICA6IG51bGw7CiAgY29uc3QgYmVsb3dDID0gcHJvcGVydGllcy5maWx0ZXIoKHApID0+ICFwLm1lZXMuY29tcGxpYW50MjAzMCkubGVuZ3RoOwogIGNvbnN0IGNyaXRpY2FsQ291bnQgPSBwcm9wZXJ0aWVzLmZpbHRlcigocCkgPT4gcC52dHQubWFzY290U3RhdGUgPT09ICJicmVhY2giKS5sZW5ndGg7CiAgY29uc3QgYXNzdW1lZENvdW50ID0gcHJvcGVydGllcy5maWx0ZXIoCiAgICAocCkgPT4gcC5wcm9wZXJ0eS5hdWRpdC5hc3N1bWVkRmllbGRzLmxlbmd0aCA+IDAsCiAgKS5sZW5ndGg7CgogIGNvbnN0IGZldGNoZWRBdCA9IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKTsKICBjb25zdCBwYXlsb2FkOiBSYWRhclJlc3BvbnNlID0gewogICAgZmV0Y2hlZEF0LAogICAgcG9zdGNvZGUsCiAgICB3ZWF0aGVyLAogICAgYXNzdW1wdGlvbnMsCiAgICBlcGNEYXRhU291cmNlLAogICAgLi4uKHJhZGl1c0V4cGFuc2lvbk5vdGUgPyB7IHJhZGl1c0V4cGFuc2lvbk5vdGUgfSA6IHt9KSwKICAgIHByb3BlcnRpZXMsCiAgICBhd2FhYlByZXZpZXc6IGNvbXB1dGVBd2FhYkRlYWRsaW5lcygKICAgICAgZmV0Y2hlZEF0LAogICAgICB1bmRlZmluZWQsCiAgICAgIHBvc3Rjb2RlLmNvdW50cnkgPT09ICJFbmdsYW5kIiwKICAgICAgcG9zdGNvZGUuY291bnRyeSwKICAgICksCiAgICBrcGlzOiB7CiAgICAgIHNjYW5uZWRDb3VudCwKICAgICAgYXZnRXBjU2NvcmUsCiAgICAgIGF2Z0VwY0JhbmQ6IGJhbmRGcm9tQXZnU2NvcmUoYXZnRXBjU2NvcmUpLAogICAgICBiZWxvd0NQZXJjZW50OiBzY2FubmVkQ291bnQgPiAwID8gTWF0aC5yb3VuZCgoYmVsb3dDIC8gc2Nhbm5lZENvdW50KSAqIDEwMCkgOiAwLAogICAgICBjcml0aWNhbE1vdWxkQ291bnQ6IGNyaXRpY2FsQ291bnQsCiAgICAgIGFzc3VtZWRGYWJyaWNSYXRlUGN0OgogICAgICAgIHNjYW5uZWRDb3VudCA+IDAgPyBNYXRoLnJvdW5kKChhc3N1bWVkQ291bnQgLyBzY2FubmVkQ291bnQpICogMTAwKSA6IDAsCiAgICB9LAogIH07CgogIGF3YWl0IGNhY2hlU2V0KGNhY2hlS2V5LCBwYXlsb2FkLCAzMDApOwogIHJldHVybiBwYXlsb2FkOwp9Cg==
+import { lookupPostcode, lookupNearbyPostcodes } from "@/lib/connectors/postcode-client";
+import { fetchEpcForPostcode } from "@/lib/connectors/epc-client";
+import { fetchLiveWeather } from "@/lib/connectors/weather-client";
+import { computeAwaabDeadlines } from "@/lib/awaab-clock";
+import { buildRadarProperty } from "@/lib/radar-builder";
+import { cacheGet, cacheSet } from "@/lib/cache";
+import type { IndoorAssumptions, PostcodeInfo, RadarProperty, RadarResponse } from "@/lib/types";
+
+function bandFromAvgScore(score: number | null): string {
+  if (score === null) return "N/A";
+  if (score >= 92) return "A";
+  if (score >= 81) return "B";
+  if (score >= 69) return "C";
+  if (score >= 55) return "D";
+  if (score >= 39) return "E";
+  if (score >= 21) return "F";
+  return "G";
+}
+
+function postcodeSector(normalized: string): string {
+  const parts = normalized.trim().split(/\s+/);
+  if (parts.length < 2) return parts[0] ?? normalized;
+  return `${parts[0]} ${parts[1][0] ?? ""}`.trim();
+}
+
+// Non-geographic / institutional UK outcodes (e.g. L69 University of Liverpool)
+// rarely hold domestic EPCs. Deprioritising them lets campus postcodes like
+// L3 5TR reach adjacent residential terraces (e.g. L7 7HA at 180 m) in a
+// single parallel lookup wave.
+const INSTITUTIONAL_OUTCODE_RE = /^(L69|M99|EC99|SW99|W1A|E98|SE99|N1C|BS98|B99|G58|EH99)\b/i;
+
+function selectFallbackTargets(
+  nearby: PostcodeInfo[],
+  primary: PostcodeInfo,
+  maxTargets: number,
+): PostcodeInfo[] {
+  const eligible = nearby.filter(
+    (p) => p.isEnglandOrWales && p.normalized !== primary.normalized,
+  );
+  if (eligible.length <= maxTargets) return eligible;
+
+  const primarySector = postcodeSector(primary.normalized);
+  const picked: PostcodeInfo[] = [];
+  const seen = new Set<string>();
+  const sectorCounts = new Map<string, number>();
+
+  const tryAdd = (p: PostcodeInfo, maxPerSector: number): boolean => {
+    if (picked.length >= maxTargets || seen.has(p.normalized)) return false;
+    const sec = postcodeSector(p.normalized);
+    const count = sectorCounts.get(sec) ?? 0;
+    if (count >= maxPerSector) return false;
+    seen.add(p.normalized);
+    sectorCounts.set(sec, count + 1);
+    picked.push(p);
+    return true;
+  };
+
+  // Pass 1: closest non-institutional postcodes in different sectors first
+  for (const p of eligible) {
+    if (INSTITUTIONAL_OUTCODE_RE.test(p.normalized)) continue;
+    if (postcodeSector(p.normalized) === primarySector) continue;
+    tryAdd(p, 2);
+  }
+  // Pass 2: closest non-institutional postcodes in any sector (covers dense city centres like L1 8JQ / L1 1JD)
+  for (const p of eligible) {
+    if (INSTITUTIONAL_OUTCODE_RE.test(p.normalized)) continue;
+    tryAdd(p, 4);
+  }
+  // Pass 3: fill any remaining slots by distance
+  for (const p of eligible) {
+    tryAdd(p, maxTargets);
+  }
+
+  return picked;
+}
+
+/**
+ * Shared server-side radar loader used by both GET /api/radar and /radar SSR.
+ * Runs postcode nearby discovery concurrently with weather and primary EPC so
+ * commercial/campus England & Wales postcodes (L1 1JD, L1 8JQ, L3 5TR) resolve
+ * nearest residential terraces within 1.2 km in a single fast fallback wave.
+ * Never fabricates EPC records outside England & Wales (Scotland / NI).
+ */
+export async function buildRadarData(params: {
+  postcode: string;
+  indoorTempC?: number;
+  indoorRhPct?: number;
+  preloadedPostcode?: PostcodeInfo;
+}): Promise<RadarResponse> {
+  const indoorTempC = params.indoorTempC ?? 19;
+  const indoorRhPct = params.indoorRhPct ?? 62;
+  const cacheKey = `radar-v4:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
+  const cached = await cacheGet(cacheKey);
+  if (cached) return cached as RadarResponse;
+
+  const postcode = params.preloadedPostcode ?? (await lookupPostcode(params.postcode));
+  const assumptions: IndoorAssumptions = { indoorTempC, indoorRhPct };
+
+  // Run weather, primary EPC, and nearby postcode discovery concurrently in Wave 1
+  const [weather, epcResult, nearbyAll] = await Promise.all([
+    fetchLiveWeather(postcode.latitude, postcode.longitude),
+    fetchEpcForPostcode(postcode.normalized, postcode.isEnglandOrWales, {
+      maxEnriched: 6,
+      timeoutMs: 3500,
+    }),
+    postcode.isEnglandOrWales
+      ? lookupNearbyPostcodes(postcode.latitude, postcode.longitude, 1200, 100).catch(() => [])
+      : Promise.resolve([] as PostcodeInfo[]),
+  ]);
+
+  let epcDataSource = epcResult.source;
+  let radiusExpansionNote: string | undefined;
+
+  const properties: RadarProperty[] = epcResult.properties.map((prop, idx) =>
+    buildRadarProperty(prop, postcode.latitude, postcode.longitude, idx, assumptions, weather),
+  );
+
+  // Adjacent residential postcode enrichment (England & Wales only)
+  if (postcode.isEnglandOrWales && nearbyAll.length > 0) {
+    const primaryWasEmpty = properties.length === 0;
+    const adjTargets = primaryWasEmpty
+      ? selectFallbackTargets(nearbyAll, postcode, 10)
+      : nearbyAll
+          .filter((p) => p.isEnglandOrWales && p.normalized !== postcode.normalized)
+          .slice(0, 2);
+
+    if (adjTargets.length > 0) {
+      const seenCerts = new Set<string>(
+        properties.map((p) => p.property.certificateNumber),
+      );
+
+      // Stream fallback results in parallel with a soft 1400 ms budget once
+      // residential homes are found, preventing one slow MHCLG postcode from
+      // dragging cold SSR TTFB past 2s. Primary-empty postcodes (L3 5TR)
+      // enrich 2 homes per nearby postcode so the rescued atlas is a real
+      // street, not a 5-home stub.
+      // The response-level source label must reflect what actually rescued
+      // the atlas: a keyless environment rescues from cached snapshots, and
+      // calling that "live-mhclg" would mislabel the badge.
+      const rescuedSources = new Set<string>();
+
+      await new Promise<void>((resolve) => {
+        let settled = 0;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(softTimer);
+          clearTimeout(hardTimer);
+          resolve();
+        };
+
+        const softTimer = setTimeout(() => {
+          if (properties.length > 0) finish();
+        }, 1400);
+        const hardTimer = setTimeout(finish, 1800);
+
+        for (const p of adjTargets) {
+          void fetchEpcForPostcode(p.normalized, true, {
+            maxEnriched: 2,
+            timeoutMs: 1600,
+          })
+            .catch(() => ({ properties: [], source: "none-found" as const }))
+            .then((res) => {
+              if (!done) {
+                let added = 0;
+                for (let i = 0; i < res.properties.length; i++) {
+                  const prop = res.properties[i];
+                  if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
+                  seenCerts.add(prop.certificateNumber);
+                  properties.push(
+                    buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
+                  );
+                  added += 1;
+                }
+                if (added > 0) rescuedSources.add(res.source);
+              }
+              settled += 1;
+              if (properties.length >= 24 || settled >= adjTargets.length) {
+                finish();
+              }
+            });
+        }
+      });
+
+      if (primaryWasEmpty && properties.length > 0) {
+        epcDataSource = rescuedSources.has("live-mhclg")
+          ? "live-mhclg"
+          : "cached-snapshot";
+        radiusExpansionNote = `No domestic EPCs registered directly at ${postcode.normalized} (commercial/campus postcode). Showing ${properties.length} nearest residential EPC homes within 1.2 km.`;
+      }
+    }
+  }
+
+  const scannedCount = properties.length;
+  const avgEpcScore =
+    scannedCount > 0
+      ? Math.round(
+          properties.reduce((acc, p) => acc + p.property.currentScore, 0) / scannedCount,
+        )
+      : null;
+  const belowC = properties.filter((p) => !p.mees.compliant2030).length;
+  const criticalCount = properties.filter((p) => p.vtt.mascotState === "breach").length;
+  const assumedCount = properties.filter(
+    (p) => p.property.audit.assumedFields.length > 0,
+  ).length;
+
+  const fetchedAt = new Date().toISOString();
+  const payload: RadarResponse = {
+    fetchedAt,
+    postcode,
+    weather,
+    assumptions,
+    epcDataSource,
+    ...(radiusExpansionNote ? { radiusExpansionNote } : {}),
+    properties,
+    awaabPreview: computeAwaabDeadlines(
+      fetchedAt,
+      undefined,
+      postcode.country === "England",
+      postcode.country,
+    ),
+    kpis: {
+      scannedCount,
+      avgEpcScore,
+      avgEpcBand: bandFromAvgScore(avgEpcScore),
+      belowCPercent: scannedCount > 0 ? Math.round((belowC / scannedCount) * 100) : 0,
+      criticalMouldCount: criticalCount,
+      assumedFabricRatePct:
+        scannedCount > 0 ? Math.round((assumedCount / scannedCount) * 100) : 0,
+    },
+  };
+
+  await cacheSet(cacheKey, payload, 300);
+  return payload;
+}

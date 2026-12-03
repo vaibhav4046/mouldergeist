@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { MoulderGeistCockpit } from "@/components/MoulderGeistCockpit";
 import { lookupPostcode } from "@/lib/connectors/postcode-client";
 import { buildRadarData } from "@/lib/radar-service";
@@ -11,6 +12,15 @@ interface RadarPageProps {
     role?: string;
     skipTour?: string;
   }>;
+}
+
+export async function generateMetadata({ searchParams }: RadarPageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const pc = (sp.postcode?.trim() || "L15 3JA").toUpperCase();
+  return {
+    title: `${pc} Street Damp Atlas | MoulderGeist`,
+    description: `Live UK satellite building-physics damp atlas, EPC fabric audit, outdoor air quality, and statutory guidance for ${pc}.`,
+  };
 }
 
 function normalizeRole(raw?: string): PersonaRole {

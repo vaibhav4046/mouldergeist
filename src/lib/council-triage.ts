@@ -5,6 +5,7 @@
 import type { PostcodeInfo, RadarProperty, WeatherSnapshot } from "@/lib/types";
 import { describeFloods } from "@/lib/flood-labels";
 import type { UkOpenContext } from "@/lib/uk-open-data";
+import { classifyRiskBand } from "@/lib/vtt-engine";
 
 export type TriagePriorityTier = "Immediate" | "Priority" | "Monitor";
 
@@ -18,6 +19,7 @@ export interface CouncilTriageRow {
   epcBand: string;
   epcScore: number;
   walls: string;
+  enriched: boolean;
   assumedFieldsCount: number;
   hauntScore: number;
   vttIndex: number;
@@ -49,14 +51,17 @@ export function rankCouncilTriage(
 ): CouncilTriageSummary {
   const mapped: Omit<CouncilTriageRow, "rank">[] = properties.map((item) => {
     const { property, vtt, mees } = item;
+    const riskBand = classifyRiskBand(vtt.hauntScore);
     const reasons: string[] = [];
-    if (vtt.hauntScore >= 65 || vtt.vttIndex >= 3.0) {
+    if (riskBand === "high") {
       reasons.push("High condensation risk");
     }
     if (!mees.compliant2030) {
       reasons.push("Below 2030 EPC C");
     }
-    if (property.audit.assumedFields.length > 0) {
+    if (!property.enriched) {
+      reasons.push("Summary EPC (click to enrich)");
+    } else if (property.audit.assumedFields.length > 0) {
       reasons.push(`Assumed fabric (${property.audit.assumedFields.length})`);
     }
     if (typeof postcode.imdDecile === "number" && postcode.imdDecile <= 2) {
@@ -64,9 +69,9 @@ export function rankCouncilTriage(
     }
 
     const tier: TriagePriorityTier =
-      vtt.hauntScore >= 65 || vtt.vttIndex >= 3.0
+      riskBand === "high"
         ? "Immediate"
-        : vtt.hauntScore >= 40 || !mees.compliant2030
+        : riskBand === "watch" || !mees.compliant2030
           ? "Priority"
           : "Monitor";
 
@@ -79,6 +84,7 @@ export function rankCouncilTriage(
       epcBand: property.currentBand,
       epcScore: property.currentScore,
       walls: property.walls,
+      enriched: property.enriched,
       assumedFieldsCount: property.audit.assumedFields.length,
       hauntScore: vtt.hauntScore,
       vttIndex: Number(vtt.vttIndex.toFixed(2)),
@@ -116,11 +122,15 @@ export function rankCouncilTriage(
 
 /**
  * Escapes a single CSV cell per RFC-4180 and neutralizes spreadsheet formula injection
- * (leading =, +, -, @, tab, or carriage return) so council Excel imports stay safe.
+ * (including leading-whitespace triggers like " =HYPERLINK(...)") while preserving
+ * valid negative numeric measurements such as winter outdoor temperatures (-2.5).
  */
 export function escapeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? "" : String(value);
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  const isPureNumber = /^-?\d+(\.\d+)?$/.test(raw.trim());
+  const isFormulaRisk =
+    !isPureNumber && (/^[\s\r\n]*[=+\-@]/.test(raw) || /^[\t\r\n]/.test(raw));
+  const safe = isFormulaRisk ? `'${raw}` : raw;
   if (/[",\r\n]/.test(safe)) {
     return `"${safe.replace(/"/g, '""')}"`;
   }
@@ -140,6 +150,7 @@ export function buildCouncilTriageCsv(
     "EPC Certificate",
     "Property Label",
     "Postcode",
+    "Civic Context Scope",
     "Local Authority",
     "Local Authority GSS",
     "Ward",
@@ -152,10 +163,11 @@ export function buildCouncilTriageCsv(
     "IMD Decile",
     "EPC Band",
     "EPC Score",
+    "EPC Enriched",
     "2030 EPC-C Ready",
     "Wall Fabric",
     "Assumed Fabric Fields",
-    "Modelled Mould Risk (0-100)",
+    "Modelled Damp Risk (0-100)",
     "VTT Index (0-6)",
     "Corner Surface Temp (C)",
     "Corner Surface RH (%)",
@@ -171,9 +183,16 @@ export function buildCouncilTriageCsv(
   const floodLabel = ukContext ? describeFloods(ukContext.floods).csvLabel : "Unavailable";
 
   const caveat = "Model screening estimate only; physical inspection required (not legal advice).";
+  const anchorNorm = postcode.normalized.replace(/\s+/g, "").toUpperCase();
 
   const lines: string[] = [headers.map(escapeCsvCell).join(",")];
   for (const r of rows) {
+    const rowNorm = r.postcode.replace(/\s+/g, "").toUpperCase();
+    const isDirectPostcode = !rowNorm || rowNorm === anchorNorm;
+    const contextScope = isDirectPostcode
+      ? "Direct Postcode"
+      : `Searched Postcode Anchor (${postcode.normalized})`;
+
     const line = [
       r.rank,
       r.tier,
@@ -181,18 +200,20 @@ export function buildCouncilTriageCsv(
       r.certificateNumber,
       r.label,
       r.postcode,
+      contextScope,
       postcode.adminDistrict,
       postcode.adminDistrictCode ?? "",
-      postcode.adminWard ?? "",
-      postcode.lsoa ?? "",
-      postcode.lsoaCode ?? "",
-      postcode.parliamentaryConstituency ?? "",
+      isDirectPostcode ? (postcode.adminWard ?? "") : "",
+      isDirectPostcode ? (postcode.lsoa ?? "") : "",
+      isDirectPostcode ? (postcode.lsoaCode ?? "") : "",
+      isDirectPostcode ? (postcode.parliamentaryConstituency ?? "") : "",
       postcode.nhsHealthBoard ?? "",
-      postcode.imdScaleName ?? "",
-      postcode.imdRank ?? "",
-      postcode.imdDecile ?? "",
+      isDirectPostcode ? (postcode.imdScaleName ?? "") : "",
+      isDirectPostcode ? (postcode.imdRank ?? "") : "",
+      isDirectPostcode ? (postcode.imdDecile ?? "") : "",
       r.epcBand,
       r.epcScore,
+      r.enriched ? "Yes" : "No (summary)",
       r.compliant2030 ? "Yes" : "No",
       r.walls,
       r.assumedFieldsCount,

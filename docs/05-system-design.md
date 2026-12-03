@@ -1,1 +1,136 @@
-IyBTeXN0ZW0gZGVzaWduCgojIyBTdGFjawoKfCBMYXllciB8IENob2ljZSB8IFdoeSB8CnwtLS0tLS0tfC0tLS0tLS0tfC0tLS0tfAp8IEFwcCB8IE5leHQuanMgKEFwcCBSb3V0ZXIpICsgVHlwZVNjcmlwdCB8IE9uZSByZXBvIGZvciBwYWdlcyBhbmQgdGhlIHNtYWxsIHNlcnZlciByb3V0ZXM7IGRlcGxveXMgdG8gVmVyY2VsIGluIG9uZSBzdGVwIHwKfCBTdHlsaW5nIHwgVGFpbHdpbmQgQ1NTICsgQ1NTIHZhcmlhYmxlcyBmb3IgdG9rZW5zIHwgVG9rZW5zIGluIG9uZSBwbGFjZSAoYGRvY3MvMDYtZGVzaWduLXN5c3RlbS5tZGApIHwKfCBNYXAgfCBNYXBMaWJyZSBHTCBKUyB8IE9wZW4gc291cmNlLCB2ZWN0b3IgdGlsZXMsIG5vIGtleSBmb3IgdGhlIGxpYnJhcnkuIFBpY2sgYSBmcmVlIHRpbGUgc291cmNlIGFuZCAqKnJlYWQgaXRzIHRlcm1zKiogKGNhbmRpZGF0ZXM6IE9wZW5GcmVlTWFwLCBQcm90b21hcHMpIHwKfCBFbmdpbmUgfCBQdXJlIFR5cGVTY3JpcHQgbW9kdWxlcyBpbiBgc3JjL2xpYi9gIChgdnR0LWVuZ2luZS50c2AsIGBhdXRvcmVzZWFyY2gudHNgLCBgYXdhYWItY2xvY2sudHNgLCBgbWVlcy0yMDMwLnRzYCksIG5vIEkvTyB8IEVhc3kgdG8gcHJvcGVydHktdGVzdDsgcnVucyBpbiB0aGUgYnJvd3NlciBhbmQgaW4gTm9kZSB8CnwgVGVzdHMgfCBWaXRlc3QgKyBmYXN0LWNoZWNrIChwcm9wZXJ0eS1iYXNlZCkgKyBQbGF5d3JpZ2h0IChlbmQgdG8gZW5kKSB8IGZhc3QtY2hlY2sgaXMgdGhlIFBCVCBsaWJyYXJ5IEtpcm8gY2FuIGRyaXZlIHwKfCBDaGFydHMgfCBIYW5kLXJvbGxlZCBTVkcgfCBTbWFsbCwgdGhlbWVhYmxlLCBwcmludGFibGUgfAp8IFJlcG9ydCB8IFByaW50IHN0eWxlc2hlZXQg4oaSIGJyb3dzZXIgIlNhdmUgYXMgUERGIiB8IE5vIFBERiBsaWJyYXJ5IHRvIGRlYnVnIHwKfCBBdXRoIChzdHJldGNoKSB8IEF1dGguanMgd2l0aCBHb29nbGUsIEpXVCBzZXNzaW9ucywgbm8gZGF0YWJhc2UgfCBTaWduLWluIHdpdGhvdXQgc3RvcmluZyBhbnl0aGluZyBzZXJ2ZXItc2lkZSB8CnwgSG9zdGluZyB8IFZlcmNlbCB8IFJlcXVpcmVkIGRlbGl2ZXJhYmxlIGlzIGEgd29ya2luZyBVUkwgfAoKIyMgTGl2ZSBhcmNoaXRlY3R1cmUgKERlY2VtYmVyIDIwMjYpCgpgYGBtZXJtYWlkCmZsb3djaGFydCBUQgogIEJyb3dzZXJbIkJyb3dzZXI6IExhbmRpbmdQYWdlICsgTW91bGRlckdlaXN0Q29ja3BpdCArIFJhZGFyTWFwIChNYXBMaWJyZSArIFRocmVlLmpzKSArIFZvaWNlQ29uY2llcmdlRG9jayJdCiAgTmV4dFsiTmV4dC5qcyAxNSBBcHAgUm91dGVyIChTU1IgKyBBUEkgcm91dGVzKSJdCiAgQ2FjaGVbIkNhY2hlOiBpbi1tZW1vcnkgTFJVIDYwMCBlbnRyaWVzLCBzaW5nbGUtZmxpZ2h0IChSZWRpcyB3aGVuIFJFRElTX1VSTCBpcyBzZXQpIl0KICBSYWRhclN2Y1sicmFkYXItc2VydmljZS50czogRVBDICsgd2VhdGhlciArIE9OUywgVVBSTiBkZWR1cCwgMS4yIGttIGZhbGxiYWNrIl0KICBVa0N0eFsidWstb3Blbi1kYXRhLnRzOiBFQSBmbG9vZHMgKyBPcGVuLU1ldGVvIHNvaWwvYWlyICsgTmF0aW9uYWwgR3JpZCJdCiAgRW5naW5lWyJ2dHQtZW5naW5lLnRzOiBJU08gMTM3ODggKyBzaW1wbGlmaWVkIFZUVCBpbmRleCAocHVyZSwgbm8gSS9PKSJdCiAgVm9pY2VbIlZvaWNlOiAvYXBpL3ZvaWNlL2Fzc2lzdGFudCAoR3JvcSkgKyAvYXBpL3ZvaWNlL3RyYW5zY3JpYmUgKFdoaXNwZXIpICsgL2FwaS9icmllZmluZy9hdWRpbyAoRWxldmVuTGFicykiXQogIEF1dG9bImF1dG9yZXNlYXJjaC50czogZmFicmljLWd1YXJkZWQgRml4LUl0IHBsYW5uZXIgKEdyb3EpIl0KCiAgQnJvd3NlciAtLT4gTmV4dAogIE5leHQgLS0+IENhY2hlCiAgTmV4dCAtLT4gUmFkYXJTdmMKICBOZXh0IC0tPiBVa0N0eAogIE5leHQgLS0+IFZvaWNlCiAgTmV4dCAtLT4gQXV0bwogIFJhZGFyU3ZjIC0tPiBFbmdpbmUKICBVa0N0eCAtLT4gQ2FjaGUKCiAgc3ViZ3JhcGggVXBzdHJlYW0gWyJOaW5lIHVwc3RyZWFtIHN5c3RlbXMsIGdyb3VwZWQgYnkgb3duZXIiXQogICAgZGlyZWN0aW9uIExSCiAgICBHb3ZVS1siR09WLlVLIE1IQ0xHIEVQQyBBUEkiXQogICAgUG9zdGNvZGVzWyJwb3N0Y29kZXMuaW8gKyBPTlMiXQogICAgTWV0ZW9bIk9wZW4tTWV0ZW8gd2VhdGhlciArIGFpciBxdWFsaXR5Il0KICAgIEVBWyJFbnZpcm9ubWVudCBBZ2VuY3kgZmxvb2RzIl0KICAgIEdyaWRbIk5hdGlvbmFsIEdyaWQgY2FyYm9uIGludGVuc2l0eSJdCiAgICBUaWxlc1siRXNyaSArIE9wZW5GcmVlTWFwICsgVGVycmFyaXVtIERFTSJdCiAgICBHcm9xWyJHcm9xIChRd2VuICsgV2hpc3BlcikiXQogICAgRWxldmVuWyJFbGV2ZW5MYWJzIFRUUyJdCiAgZW5kCgogIFJhZGFyU3ZjIC0tPiBHb3ZVSwogIFJhZGFyU3ZjIC0tPiBQb3N0Y29kZXMKICBSYWRhclN2YyAtLT4gTWV0ZW8KICBVa0N0eCAtLT4gRUEKICBVa0N0eCAtLT4gTWV0ZW8KICBVa0N0eCAtLT4gR3JpZAogIEJyb3dzZXIgLS0+IFRpbGVzCiAgVm9pY2UgLS0+IEdyb3EKICBWb2ljZSAtLT4gRWxldmVuCiAgQXV0byAtLT4gR3JvcQpgYGAKCiMjIERhdGEgZmxvdyAobGl2ZSByb3V0ZXMpCgpgYGAKQnJvd3NlcgogIOKUnOKUgCBtYXAgdGlsZXMg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pa6IEVzcmkgV29ybGQgSW1hZ2VyeSArIE9wZW5GcmVlTWFwICsgVGVycmFyaXVtIERFTSAocHVibGljKQogIOKUnOKUgCBHRVQgL3JhZGFyP3Bvc3Rjb2RlPSDilIDilIDilIDilIDilrogU1NSOiBsb29rdXBQb3N0Y29kZSDihpIgYnVpbGRSYWRhckRhdGEgKyBmZXRjaFVrT3BlbkNvbnRleHQgKDExMDAgbXMgc29mdCB0aW1lb3V0KQogIOKUnOKUgCBHRVQgL2FwaS9yYWRhciDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilrogc2VydmVyIHJvdXRlIOKUgOKWuiByYWRhci1zZXJ2aWNlLnRzIOKUgOKWuiBNSENMRyBFUEMgKyBPcGVuLU1ldGVvICsgcG9zdGNvZGVzLmlvL09OUwogIOKUnOKUgCBHRVQgL2FwaS9yYWRhci9uZWFyYnkg4pSA4pSA4pSA4pa6IHNlcnZlciByb3V0ZSDilIDilrogbmVhcmJ5IHBvc3Rjb2RlcyBzdHJlYW1pbmcgKHJvYW1pbmcpCiAg4pSc4pSAIEdFVCAvYXBpL3VrLWNvbnRleHQg4pSA4pSA4pSA4pSA4pSA4pa6IHNlcnZlciByb3V0ZSDilIDilrogdWstb3Blbi1kYXRhLnRzIOKUgOKWuiBFQSBmbG9vZHMgKyBPcGVuLU1ldGVvIHNvaWwvYWlyICsgTmF0aW9uYWwgR3JpZAogIOKUnOKUgCBQT1NUIC9hcGkvYXV0b3Jlc2VhcmNoIOKUgOKUgOKWuiBzZXJ2ZXIgcm91dGUg4pSA4pa6IGF1dG9yZXNlYXJjaC50cyDilIDilrogR3JvcSBxd2VuL3F3ZW4zLjgtMjdiIChmYWJyaWMtZ3VhcmRlZCkKICDilJzilIAgUE9TVCAvYXBpL3ZvaWNlL2Fzc2lzdGFudOKWuiBzZXJ2ZXIgcm91dGUg4pSA4pa6IEdyb3EgcXdlbi9xd2VuMy44LTI3YiAoSlNPTiBhY3Rpb25zKSBvciBkZXRlcm1pbmlzdGljIGZhbGxiYWNrCiAg4pSc4pSAIFBPU1QgL2FwaS92b2ljZS90cmFuc2NyaWJl4pa6IHNlcnZlciByb3V0ZSDilIDilrogR3JvcSBXaGlzcGVyIGxhcmdlLXYzLXR1cmJvCiAg4pSc4pSAIFBPU1QgL2FwaS9icmllZmluZy9hdWRpbyDilIDilrogc2VydmVyIHJvdXRlIOKUgOKWuiBFbGV2ZW5MYWJzIGVsZXZlbl9mbGFzaF92Ml81IChjYWNoZS1maXJzdCwgcGVyLXN0cmVldCBkYWlseSBjYXApCiAg4pSc4pSAIEdFVCAvYXBpL2hlYWx0aCDilIDilIDilIDilIDilIDilIDilIDilIDilIDilrogcHJvY2VzcyBzdGF0ZSBvbmx5IChubyB1cHN0cmVhbSBjYWxscyk7IHVzYWdlIHN1bW1hcnkgaW5saW5lCiAg4pSc4pSAIEdFVCAvYXBpL2hlYWx0aC92b2ljZSDilIDilIDilIDilrogY29uZmlndXJhdGlvbiBvbmx5LCBvciA/cHJvYmU9MSBmb3Igb25lIHRpbnkgbGl2ZSBHcm9xICsgRWxldmVuTGFicyBjaGVjawogIOKUnOKUgCBHRVQgL2FwaS91c2FnZSDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilrogaW4tbWVtb3J5IEdyb3EvRWxldmVuTGFicyBjb3N0IGxlZGdlcgogIOKUlOKUgCBlbmdpbmUgKHZ0dC1lbmdpbmUudHMpIHJ1bnMgaW4gdGhlIGJyb3dzZXIgYW5kIGluIE5vZGU6IHB1cmUsIG5vIEkvTwpgYGAKCldoeSBzZXJ2ZXIgcm91dGVzIGF0IGFsbDogdGhlIEVQQyBrZXksIEdyb3Ega2V5LCBhbmQgRWxldmVuTGFicyBrZXkgbXVzdCBzdGF5IG9mZiB0aGUgY2xpZW50LCBhbmQgYSBzbWFsbCBjYWNoZSBrZWVwcyB5b3Ugd2VsbCB1bmRlciBPcGVuLU1ldGVvJ3MgZGFpbHkgbGltaXQuIFRoZSByb3V0ZXMgbG9nIG5vdGhpbmcgYWJvdXQgdGhlIHF1ZXJ5LgoKIyMgVGhlIGVuZ2luZSBpbiBmb3VyIHN0ZXBzCgpBbGwgZm9ybXVsYXMgYW5kIGNvbnN0YW50cyBiZWxvdyBhcmUgdG8gYmUgKip2ZXJpZmllZCBhZ2FpbnN0IHRoZSBjaXRlZCBzb3VyY2VzKiogYmVmb3JlIHNoaXBwaW5nLiBgLmtpcm8vc3RlZXJpbmcvc2NpZW5jZS5tZGAgaXMgdGhlIHNpbmdsZSBzb3VyY2Ugb2YgdHJ1dGggb25jZSB2ZXJpZmllZC4KCjEuICoqT3V0ZG9vciB2YXBvdXIgcHJlc3N1cmUuKiogRnJvbSBvdXRkb29yIHRlbXBlcmF0dXJlIGBUb2AgYW5kIHJlbGF0aXZlIGh1bWlkaXR5IGBSSG9gOiBgZV9vID0gUkhvLzEwMCDDlyBlX3NhdChUbylgLiBTYXR1cmF0aW9uIHByZXNzdXJlIGJ5IHRoZSBNYWdudXMgZm9ybS4KMi4gKipJbmRvb3IgdmFwb3VyIHByZXNzdXJlLioqIGBlX2kgPSBlX28gKyDOlGVgLCB3aGVyZSBgzpRlYCBpcyB0aGUgbW9pc3R1cmUgdGhlIGhvdXNlaG9sZCBhZGRzLiBJdCBjb21lcyBmcm9tIHRoZSBvY2N1cGFuY3kgc2NlbmFyaW8gKGxvdyAvIHR5cGljYWwgLyBoaWdoKSBhbmQgdGFwZXJzIHRvIHplcm8gYXMgdGhlIHdlYXRoZXIgd2FybXMsIGZvbGxvd2luZyB0aGUgaW50ZXJuYWwgaHVtaWRpdHkgY2xhc3MgaWRlYSBpbiBJU08gMTM3ODggLyBCUyA1MjUwLgozLiAqKlN1cmZhY2UgY29uZGl0aW9uLioqIENvbGRlc3QgaW5zaWRlIHN1cmZhY2UgdGVtcGVyYXR1cmU6IGBUc2kgPSBUbyArIGZSc2kgw5cgKFRpIOKIkiBUbylgLiBgVGlgIGlzIHRoZSBoZWF0aW5nIHNjZW5hcmlvLiBgZlJzaWAgaXMgdGhlIHRlbXBlcmF0dXJlIGZhY3RvciBvZiB0aGUgYnVpbGRpbmcgcHJvZmlsZSAobG93ZXIgPSBjb2xkZXIgY29ybmVycykuIFN1cmZhY2UgaHVtaWRpdHk6IGBSSHMgPSAxMDAgw5cgZV9pIC8gZV9zYXQoVHNpKWAsIGNhcHBlZCBhdCAxMDAuCjQuICoqTW91bGQgaW5kZXguKiogRmVlZCBob3VybHkgYFRzaWAgYW5kIGBSSHNgIGludG8gdGhlIFZUVCBtb2RlbC4gT3V0cHV0IGluZGV4IE0gZnJvbSAwIHRvIDY7IE0g4omlIDMgbWVhbnMgZ3Jvd3RoIHZpc2libGUgdG8gdGhlIGV5ZS4KCiMjIyBDYXVzZSBzcGxpdAoKUnVuIHRoZSBtb2RlbCB0aHJlZSBtb3JlIHRpbWVzLCBjaGFuZ2luZyBvbmUgdGhpbmcgZWFjaCB0aW1lIHRvIGEgYmVuaWduIHJlZmVyZW5jZSwgYW5kIGNvbXBhcmUgcGVhayBpbmRleDoKCnwgUnVuIHwgQ2hhbmdlIHwgUmVhZHMgYXMgfAp8LS0tLS18LS0tLS0tLS18LS0tLS0tLS0tLXwKfCBCdWlsZGluZyBmaXhlZCB8IGBmUnNpYCBzZXQgdG8gYSB3ZWxsLWluc3VsYXRlZCByZWZlcmVuY2UgfCBIb3cgbXVjaCB0aGUgZmFicmljIGNvbnRyaWJ1dGVzIHwKfCBIYWJpdHMgZml4ZWQgfCBgzpRlYCBzZXQgdG8gdGhlIGxvdyBjbGFzcywgYFRpYCB0byB0aGUgcmVmZXJlbmNlIHwgSG93IG11Y2ggbW9pc3R1cmUgYW5kIGhlYXRpbmcgY29udHJpYnV0ZSB8CnwgV2VhdGhlciBmaXhlZCB8IFJlcGxhY2UgdGhlIHdpbnRlciB3aXRoIHRoZSBtaWxkZXN0IG9mIHRoZSB0ZW4gfCBIb3cgbXVjaCB0aGUgd2VhdGhlciBjb250cmlidXRlcyB8CgpTaG93IHRoZSB0aHJlZSByZWR1Y3Rpb25zIGFzIHNoYXJlcy4gU3RhdGUgY2xlYXJseSB0aGF0IHRoZSBlZmZlY3RzIGludGVyYWN0LCBzbyBzaGFyZXMgYXJlIGluZGljYXRpdmUuCgojIyBNb2R1bGVzCgpgYGAKc3JjLwogIGxpYi8gICAgICAgICAgIHZ0dC1lbmdpbmUudHMgIGF1dG9yZXNlYXJjaC50cyAgYXdhYWItY2xvY2sudHMgIG1lZXMtMjAzMC50cyAgcmFkYXItc2VydmljZS50cyAgdWstb3Blbi1kYXRhLnRzICBjYWNoZS50cwogIGxpYi9jb25uZWN0b3JzLyBlcGMtY2xpZW50LnRzICB3ZWF0aGVyLWNsaWVudC50cyAgcG9zdGNvZGUtY2xpZW50LnRzCiAgYXBwLyAgICAgICAgICAgcGFnZS50c3ggIHJhZGFyL3BhZ2UudHN4ICBhcGkvKgogIGNvbXBvbmVudHMvICAgIExhbmRpbmdQYWdlICBNb3VsZGVyR2Vpc3RDb2NrcGl0ICBSYWRhck1hcCAgRXhvcmNpc21EcmF3ZXIgIEh5Z3JvdGhlcm1hbEh1ZCAgS3BpU3RyaXAgIFZvaWNlQ29uY2llcmdlRG9jawp0ZXN0cy8KICBlMmUvKi5zcGVjLnRzICBlbmdpbmUvc21va2UudGVzdC50cwpgYGAKCiMjIFBlcmZvcm1hbmNlIGJ1ZGdldAoKLSBUZW4gd2ludGVycyDiiYggNDMsNzAwIGhvdXJseSByb3dzLiBPbmUgbW9kZWwgcnVuIHNob3VsZCB0YWtlIHdlbGwgdW5kZXIgNTAgbXM7IGZvdXIgcnVucyBmb3IgYXR0cmlidXRpb24gdW5kZXIgMjAwIG1zLiBSdW4gaW4gYSB3b3JrZXIgc28gc2xpZGVycyBuZXZlciBibG9jayB0aGUgcGFnZS4KLSBTaW1wbGlmeSBib3VuZGFyeSBnZW9tZXRyeSB0byBrZWVwIGBsYS1ib3VuZGFyaWVzLmpzb25gIHVuZGVyIH4xIE1CLgoKIyMgRmFpbHVyZSBiZWhhdmlvdXIgKGxpdmUsIERlY2VtYmVyIDIwMjYpCgp8IEZhaWx1cmUgfCBXaGF0IHRoZSB1c2VyIHNlZXMgfCBXaGVyZSBpdCBpcyBoYW5kbGVkIHwKfC0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS0tLS0tLXwtLS0tLS0tLS0tLS0tLS0tLS0tLS18CnwgRW52aXJvbm1lbnQgQWdlbmN5IGZsb29kIGZlZWQgZG93biB8IExhc3QgZ29vZCByZWFkaW5nIGxhYmVsbGVkICJMYXN0IHVwZGF0ZWQgSEg6TU0iLCBvciAiRUEgT2ZmbGluZSIgd2hlbiBub25lIGV4aXN0czsgbmV2ZXIgIjAgQWxlcnRzIiB8IGB1ay1vcGVuLWRhdGEudHNgIGxhc3QtZ29vZCBjYWNoZSArIGBkZXNjcmliZUZsb29kc2AgfAp8IE1IQ0xHIEVQQyBBUEkgZG93biBvciBubyBrZXkgfCBDYWNoZWQgRVBDIHNuYXBzaG90IHdoZXJlIG9uZSBleGlzdHMsIGNsZWFybHkgbGFiZWxsZWQgYGNhY2hlZC1zbmFwc2hvdGA7IGVtcHR5IHN0cmVldHMgZmFsbCBiYWNrIHRvIG5lYXJieSByZXNpZGVudGlhbCBwb3N0Y29kZXMgd2l0aGluIDEuMiBrbSB8IGByYWRhci1zZXJ2aWNlLnRzYCB8CnwgUG9zdGNvZGVzLmlvIGRvd24gfCBMb29rdXAgZmFpbHMgb3BlbiB3aGVyZSBzYWZlOyB1bmtub3duIHBvc3Rjb2RlcyBnZXQgdGhlIGV4cGxpY2l0IGVtcHR5IHN0YXRlIHdpdGggdGhlIHJhdyByZWFzb24gfCBgc3JjL2FwcC9hcGkvdWstY29udGV4dC9yb3V0ZS50c2AsIGBzcmMvYXBwL3JhZGFyL3BhZ2UudHN4YCB8CnwgT3Blbi1NZXRlbyBkb3duIHwgU29pbCBhbmQgd2VhdGhlciByZW5kZXIgIlVuYXZhaWxhYmxlIi8iT2ZmbGluZSIgd2l0aCBudWxscywgbmV2ZXIgZmFicmljYXRlZCB2YWx1ZXMgfCBgdWstb3Blbi1kYXRhLnRzYCwgYEh5Z3JvdGhlcm1hbEh1ZC50c3hgIHwKfCBOYXRpb25hbCBHcmlkIGRvd24gfCBHcmlkIHRpbGUgc2hvd3Mgbm8gaW50ZW5zaXR5LCBuZXZlciBhIGd1ZXNzZWQgbWl4IHwgYHVrLW9wZW4tZGF0YS50c2AgfAp8IEdyb3EgZG93biBvciBubyBrZXkgfCBEZXRlcm1pbmlzdGljIHRleHQgZmFsbGJhY2sgYW5zd2VycyB2b2ljZSBjb21tYW5kczsgRml4LUl0IHBsYW5uZXIgcmVwb3J0cyBpdCBjYW5ub3QgcnVuIHwgYC9hcGkvdm9pY2UvYXNzaXN0YW50YCwgYGF1dG9yZXNlYXJjaC50c2AgfAp8IEVsZXZlbkxhYnMgZG93biBvciBubyBrZXkgfCBXcml0dGVuIHNjcmlwdCBzZXJ2ZWQgaW5zdGVhZCBvZiBhdWRpbzsgdm9pY2UgZG9jayBmYWxscyBiYWNrIHRvIHNwZWVjaFN5bnRoZXNpcyB8IGAvYXBpL2JyaWVmaW5nL2F1ZGlvYCwgYHNwZWVjaC1zeW5jLnRzYCB8CnwgUmVkaXMgZG93biBvciB1bnNldCB8IFNpbGVudCBmYWxsIGJhY2sgdG8gdGhlIGluLW1lbW9yeSBMUlUgY2FjaGU7IGAvYXBpL2hlYWx0aGAgcmVwb3J0cyB0aGUgbGl2ZSBiYWNrZW5kIHwgYHNyYy9saWIvY2FjaGUudHNgIHwKfCBNYXAgdGlsZXMgYmxvY2tlZCB8IFN0cmVldCBsaXN0LCBLUElzLCBhbmQgcmlzayBzY29yZXMgc3RpbGwgcmVuZGVyOyB0aGUgbWFwIGFyZWEgc3RheXMgZW1wdHkgcmF0aGVyIHRoYW4gY3Jhc2hpbmcgfCBgUmFkYXJNYXAudHN4YCB8CnwgV2ViR0wgdW5hdmFpbGFibGUgfCAyRCBtYXAgYW5kIGxpc3Qgc3RpbGwgcmVuZGVyOyAzRCByb29mcyBhbmQgbWlzdCBhcmUgc2tpcHBlZCB8IGBSYWRhck1hcC50c3hgLCBgdGhyZWUtc2F0ZWxsaXRlLWxheWVyLnRzYCB8CnwgUG9zdGNvZGUgb3V0c2lkZSBFbmdsYW5kL1dhbGVzIHwgUmVnaW9uYWwgQm91bmRhcnkgSG9uZXN0eSBOb3RpY2Ugd2l0aCB6ZXJvIGZhYnJpY2F0ZWQgRVBDcyB8IGBNb3VsZGVyR2Vpc3RDb2NrcGl0LnRzeGAgfAo=
+# System design
+
+## Stack
+
+| Layer | Choice | Why |
+|-------|--------|-----|
+| App | Next.js (App Router) + TypeScript | One repo for pages and the small server routes; deploys to Vercel in one step |
+| Styling | Tailwind CSS + CSS variables for tokens | Tokens in one place (`docs/06-design-system.md`) |
+| Map | MapLibre GL JS | Open source, vector tiles, no key for the library. Pick a free tile source and **read its terms** (candidates: OpenFreeMap, Protomaps) |
+| Engine | Pure TypeScript modules in `src/lib/` (`vtt-engine.ts`, `autoresearch.ts`, `awaab-clock.ts`, `mees-2030.ts`), no I/O | Easy to property-test; runs in the browser and in Node |
+| Tests | Vitest + fast-check (property-based) + Playwright (end to end) | fast-check is the PBT library Kiro can drive |
+| Charts | Hand-rolled SVG | Small, themeable, printable |
+| Report | Print stylesheet → browser "Save as PDF" | No PDF library to debug |
+| Auth (stretch) | Auth.js with Google, JWT sessions, no database | Sign-in without storing anything server-side |
+| Hosting | Vercel | Required deliverable is a working URL |
+
+## Live architecture (December 2026)
+
+```mermaid
+flowchart TB
+  Browser["Browser: LandingPage + MoulderGeistCockpit + RadarMap (MapLibre + Three.js) + VoiceConciergeDock"]
+  Next["Next.js 15 App Router (SSR + API routes)"]
+  Cache["Cache: in-memory LRU 600 entries, single-flight (Redis when REDIS_URL is set)"]
+  RadarSvc["radar-service.ts: EPC + weather + ONS, UPRN dedup, 1.2 km fallback"]
+  UkCtx["uk-open-data.ts: EA floods + Open-Meteo soil/air + National Grid"]
+  Engine["vtt-engine.ts: ISO 13788 + simplified VTT index (pure, no I/O)"]
+  Voice["Voice: /api/voice/assistant (Groq) + /api/voice/transcribe (Whisper) + /api/briefing/audio (ElevenLabs)"]
+  Auto["autoresearch.ts: fabric-guarded Fix-It planner (Groq)"]
+
+  Browser --> Next
+  Next --> Cache
+  Next --> RadarSvc
+  Next --> UkCtx
+  Next --> Voice
+  Next --> Auto
+  RadarSvc --> Engine
+  UkCtx --> Cache
+
+  subgraph Upstream ["Nine upstream systems, grouped by owner"]
+    direction LR
+    GovUK["GOV.UK MHCLG EPC API"]
+    Postcodes["postcodes.io + ONS"]
+    Meteo["Open-Meteo weather + air quality"]
+    EA["Environment Agency floods"]
+    Grid["National Grid carbon intensity"]
+    Tiles["Esri + OpenFreeMap + Terrarium DEM"]
+    Groq["Groq (Qwen + Whisper)"]
+    Eleven["ElevenLabs TTS"]
+  end
+
+  RadarSvc --> GovUK
+  RadarSvc --> Postcodes
+  RadarSvc --> Meteo
+  UkCtx --> EA
+  UkCtx --> Meteo
+  UkCtx --> Grid
+  Browser --> Tiles
+  Voice --> Groq
+  Voice --> Eleven
+  Auto --> Groq
+```
+
+## Data flow (live routes)
+
+```
+Browser
+  ├─ map tiles ───────────────► Esri World Imagery + OpenFreeMap + Terrarium DEM (public)
+  ├─ GET /radar?postcode= ────► SSR: lookupPostcode → buildRadarData + fetchUkOpenContext (1100 ms soft timeout)
+  ├─ GET /api/radar ──────────► server route ─► radar-service.ts ─► MHCLG EPC + Open-Meteo + postcodes.io/ONS
+  ├─ GET /api/radar/nearby ───► server route ─► nearby postcodes streaming (roaming)
+  ├─ GET /api/uk-context ─────► server route ─► uk-open-data.ts ─► EA floods + Open-Meteo soil/air + National Grid
+  ├─ POST /api/autoresearch ──► server route ─► autoresearch.ts ─► Groq qwen/qwen3.8-27b (fabric-guarded)
+  ├─ POST /api/voice/assistant► server route ─► Groq qwen/qwen3.8-27b (JSON actions) or deterministic fallback
+  ├─ POST /api/voice/transcribe► server route ─► Groq Whisper large-v3-turbo
+  ├─ POST /api/briefing/audio ─► server route ─► ElevenLabs eleven_flash_v2_5 (cache-first, per-street daily cap)
+  ├─ GET /api/health ─────────► process state only (no upstream calls); usage summary inline
+  ├─ GET /api/health/voice ───► configuration only, or ?probe=1 for one tiny live Groq + ElevenLabs check
+  ├─ GET /api/usage ──────────► in-memory Groq/ElevenLabs cost ledger
+  └─ engine (vtt-engine.ts) runs in the browser and in Node: pure, no I/O
+```
+
+Why server routes at all: the EPC key, Groq key, and ElevenLabs key must stay off the client, and a small cache keeps you well under Open-Meteo's daily limit. The routes log nothing about the query.
+
+## The engine in four steps
+
+All formulas and constants below are to be **verified against the cited sources** before shipping. `.kiro/steering/science.md` is the single source of truth once verified.
+
+1. **Outdoor vapour pressure.** From outdoor temperature `To` and relative humidity `RHo`: `e_o = RHo/100 × e_sat(To)`. Saturation pressure by the Magnus form.
+2. **Indoor vapour pressure.** `e_i = e_o + Δe`, where `Δe` is the moisture the household adds. It comes from the occupancy scenario (low / typical / high) and tapers to zero as the weather warms, following the internal humidity class idea in ISO 13788 / BS 5250.
+3. **Surface condition.** Coldest inside surface temperature: `Tsi = To + fRsi × (Ti − To)`. `Ti` is the heating scenario. `fRsi` is the temperature factor of the building profile (lower = colder corners). Surface humidity: `RHs = 100 × e_i / e_sat(Tsi)`, capped at 100.
+4. **Mould index.** Feed hourly `Tsi` and `RHs` into the VTT model. Output index M from 0 to 6; M ≥ 3 means growth visible to the eye.
+
+### Cause split
+
+Run the model three more times, changing one thing each time to a benign reference, and compare peak index:
+
+| Run | Change | Reads as |
+|-----|--------|----------|
+| Building fixed | `fRsi` set to a well-insulated reference | How much the fabric contributes |
+| Habits fixed | `Δe` set to the low class, `Ti` to the reference | How much moisture and heating contribute |
+| Weather fixed | Replace the winter with the mildest of the ten | How much the weather contributes |
+
+Show the three reductions as shares. State clearly that the effects interact, so shares are indicative.
+
+## Modules
+
+```
+src/
+  lib/           vtt-engine.ts  autoresearch.ts  awaab-clock.ts  mees-2030.ts  radar-service.ts  uk-open-data.ts  cache.ts
+  lib/connectors/ epc-client.ts  weather-client.ts  postcode-client.ts
+  app/           page.tsx  radar/page.tsx  api/*
+  components/    LandingPage  MoulderGeistCockpit  RadarMap  ExorcismDrawer  HygrothermalHud  KpiStrip  VoiceConciergeDock
+tests/
+  e2e/*.spec.ts  engine/smoke.test.ts
+```
+
+## Performance budget
+
+- Ten winters ≈ 43,700 hourly rows. One model run should take well under 50 ms; four runs for attribution under 200 ms. Run in a worker so sliders never block the page.
+- Simplify boundary geometry to keep `la-boundaries.json` under ~1 MB.
+
+## Failure behaviour (live, December 2026)
+
+| Failure | What the user sees | Where it is handled |
+|---------|--------------------|---------------------|
+| Environment Agency flood feed down | Last good reading labelled "Last updated HH:MM", or "EA Offline" when none exists; never "0 Alerts" | `uk-open-data.ts` last-good cache + `describeFloods` |
+| MHCLG EPC API down or no key | Cached EPC snapshot where one exists, clearly labelled `cached-snapshot`; empty streets fall back to nearby residential postcodes within 1.2 km | `radar-service.ts` |
+| Postcodes.io down | Lookup fails open where safe; unknown postcodes get the explicit empty state with the raw reason | `src/app/api/uk-context/route.ts`, `src/app/radar/page.tsx` |
+| Open-Meteo down | Soil and weather render "Unavailable"/"Offline" with nulls, never fabricated values | `uk-open-data.ts`, `HygrothermalHud.tsx` |
+| National Grid down | Grid tile shows no intensity, never a guessed mix | `uk-open-data.ts` |
+| Groq down or no key | Deterministic text fallback answers voice commands; Fix-It planner reports it cannot run | `/api/voice/assistant`, `autoresearch.ts` |
+| ElevenLabs down or no key | Written script served instead of audio; voice dock falls back to speechSynthesis | `/api/briefing/audio`, `speech-sync.ts` |
+| Redis down or unset | Silent fall back to the in-memory LRU cache; `/api/health` reports the live backend | `src/lib/cache.ts` |
+| Map tiles blocked | Street list, KPIs, and risk scores still render; the map area stays empty rather than crashing | `RadarMap.tsx` |
+| WebGL unavailable | 2D map and list still render; 3D roofs and mist are skipped | `RadarMap.tsx`, `three-satellite-layer.ts` |
+| Postcode outside England/Wales | Regional Boundary Honesty Notice with zero fabricated EPCs | `MoulderGeistCockpit.tsx` |

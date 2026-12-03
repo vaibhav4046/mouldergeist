@@ -1,1 +1,91 @@
-Ly8gQ29zdCBhY2NvdW50aW5nOiBHcm9xIHRva2VuIG1hdGgsIEVsZXZlbkxhYnMgY2hhcmFjdGVyIG1hdGgsIGFuZCB0aGUKLy8gcGVyLXN0cmVldCBkYWlseSBUVFMgY2FwLiBSYXRlcyBhcmUgdGhlIHByb3ZpZGVycycgcHVibGlzaGVkIEFQSSByYXRlcwovLyAoR3JvcSBxd2VuL3F3ZW4zLjgtMjdiICQwLjgwLyQ0LjAwIHBlciAxTSB0b2tlbnM7IEVsZXZlbkxhYnMgRmxhc2ggdjIuNQovLyAkMC4wNCBwZXIgMSwwMDAgY2hhcmFjdGVycyksIHZlcmlmaWVkIDMgRGVjIDIwMjYuCmltcG9ydCB7IGRlc2NyaWJlLCBpdCwgZXhwZWN0IH0gZnJvbSAidml0ZXN0IjsKaW1wb3J0IHsKICBjaGVja0FuZFJlY29yZFR0cywKICBnZXRVc2FnZVRvdGFscywKICByZWNvcmRHcm9xQ2FsbCwKICByZWNvcmRUdHNDYWNoZUhpdCwKICBUVFNfREFJTFlfQ0FQX0NIQVJTX1BFUl9LRVksCn0gZnJvbSAiLi4vdXNhZ2UiOwoKZGVzY3JpYmUoInVzYWdlIGxlZGdlciIsICgpID0+IHsKICBpdCgicHJpY2VzIEdyb3EgaW5wdXQgYXQgJDAuODAgYW5kIG91dHB1dCBhdCAkNC4wMCBwZXIgbWlsbGlvbiB0b2tlbnMiLCAoKSA9PiB7CiAgICBjb25zdCBiZWZvcmUgPSBnZXRVc2FnZVRvdGFscygpOwogICAgcmVjb3JkR3JvcUNhbGwoewogICAgICByb3V0ZTogIi9hcGkvdm9pY2UvYXNzaXN0YW50IiwKICAgICAgbW9kZWw6ICJxd2VuL3F3ZW4zLjgtMjdiIiwKICAgICAgcHJvbXB0VG9rZW5zOiAxXzAwMF8wMDAsCiAgICAgIGNvbXBsZXRpb25Ub2tlbnM6IDI1MF8wMDAsCiAgICB9KTsKICAgIGNvbnN0IGFmdGVyID0gZ2V0VXNhZ2VUb3RhbHMoKTsKICAgIGV4cGVjdChhZnRlci5ncm9xQ2FsbHMgLSBiZWZvcmUuZ3JvcUNhbGxzKS50b0JlKDEpOwogICAgZXhwZWN0KGFmdGVyLmdyb3FQcm9tcHRUb2tlbnMgLSBiZWZvcmUuZ3JvcVByb21wdFRva2VucykudG9CZSgxXzAwMF8wMDApOwogICAgZXhwZWN0KGFmdGVyLmdyb3FDb21wbGV0aW9uVG9rZW5zIC0gYmVmb3JlLmdyb3FDb21wbGV0aW9uVG9rZW5zKS50b0JlKDI1MF8wMDApOwogICAgLy8gMU0gaW5wdXQgeCAkMC44MCArIDAuMjVNIG91dHB1dCB4ICQ0LjAwID0gJDAuODAgKyAkMS4wMCA9ICQxLjgwLgogICAgZXhwZWN0KGFmdGVyLmdyb3FFc3RpbWF0ZWRVc2QgLSBiZWZvcmUuZ3JvcUVzdGltYXRlZFVzZCkudG9CZUNsb3NlVG8oMS44LCA2KTsKICB9KTsKCiAgaXQoInByaWNlcyBFbGV2ZW5MYWJzIEZsYXNoIHYyLjUgYXQgJDAuMDQgcGVyIDEsMDAwIGNoYXJhY3RlcnMiLCAoKSA9PiB7CiAgICBjb25zdCBiZWZvcmUgPSBnZXRVc2FnZVRvdGFscygpOwogICAgY29uc3QgcmVzID0gY2hlY2tBbmRSZWNvcmRUdHMoewogICAgICBrZXk6ICJ1c2FnZS10ZXN0LXN0cmVldC1hIiwKICAgICAgY2hhcmFjdGVyczogNDAwLAogICAgICBtb2RlbDogImVsZXZlbl9mbGFzaF92Ml81IiwKICAgIH0pOwogICAgZXhwZWN0KHJlcy5hbGxvd2VkKS50b0JlKHRydWUpOwogICAgY29uc3QgYWZ0ZXIgPSBnZXRVc2FnZVRvdGFscygpOwogICAgZXhwZWN0KGFmdGVyLnR0c0NhbGxzIC0gYmVmb3JlLnR0c0NhbGxzKS50b0JlKDEpOwogICAgZXhwZWN0KGFmdGVyLnR0c0NoYXJzIC0gYmVmb3JlLnR0c0NoYXJzKS50b0JlKDQwMCk7CiAgICBleHBlY3QoYWZ0ZXIudHRzRXN0aW1hdGVkVXNkIC0gYmVmb3JlLnR0c0VzdGltYXRlZFVzZCkudG9CZUNsb3NlVG8oMC4wMTYsIDYpOwogIH0pOwoKICBpdCgiZW5mb3JjZXMgdGhlIHBlci1zdHJlZXQgZGFpbHkgVFRTIGNhcCBhbmQgY291bnRzIGJsb2NrcyIsICgpID0+IHsKICAgIGNvbnN0IGtleSA9IGB1c2FnZS10ZXN0LXN0cmVldC1iLSR7RGF0ZS5ub3coKX1gOwogICAgY29uc3QgZmlyc3QgPSBjaGVja0FuZFJlY29yZFR0cyh7CiAgICAgIGtleSwKICAgICAgY2hhcmFjdGVyczogVFRTX0RBSUxZX0NBUF9DSEFSU19QRVJfS0VZLAogICAgICBtb2RlbDogImVsZXZlbl9mbGFzaF92Ml81IiwKICAgIH0pOwogICAgZXhwZWN0KGZpcnN0LmFsbG93ZWQpLnRvQmUodHJ1ZSk7CiAgICBjb25zdCBiZWZvcmUgPSBnZXRVc2FnZVRvdGFscygpOwogICAgY29uc3QgYmxvY2tlZCA9IGNoZWNrQW5kUmVjb3JkVHRzKHsKICAgICAga2V5LAogICAgICBjaGFyYWN0ZXJzOiAxLAogICAgICBtb2RlbDogImVsZXZlbl9mbGFzaF92Ml81IiwKICAgIH0pOwogICAgZXhwZWN0KGJsb2NrZWQuYWxsb3dlZCkudG9CZShmYWxzZSk7CiAgICBleHBlY3QoYmxvY2tlZC5jYXBwZWRBdENoYXJzKS50b0JlKFRUU19EQUlMWV9DQVBfQ0hBUlNfUEVSX0tFWSk7CiAgICBjb25zdCBhZnRlciA9IGdldFVzYWdlVG90YWxzKCk7CiAgICBleHBlY3QoYWZ0ZXIudHRzQ2FwQmxvY2tzIC0gYmVmb3JlLnR0c0NhcEJsb2NrcykudG9CZSgxKTsKICAgIGV4cGVjdChhZnRlci50dHNDYWxscyAtIGJlZm9yZS50dHNDYWxscykudG9CZSgwKTsKICB9KTsKCiAgaXQoImNhY2hlIGhpdHMgYXJlIGNvdW50ZWQgYnV0IG5ldmVyIGJpbGxlZCIsICgpID0+IHsKICAgIGNvbnN0IGJlZm9yZSA9IGdldFVzYWdlVG90YWxzKCk7CiAgICByZWNvcmRUdHNDYWNoZUhpdCgpOwogICAgY29uc3QgYWZ0ZXIgPSBnZXRVc2FnZVRvdGFscygpOwogICAgZXhwZWN0KGFmdGVyLnR0c0NhY2hlSGl0cyAtIGJlZm9yZS50dHNDYWNoZUhpdHMpLnRvQmUoMSk7CiAgICBleHBlY3QoYWZ0ZXIudHRzQ2hhcnMgLSBiZWZvcmUudHRzQ2hhcnMpLnRvQmUoMCk7CiAgICBleHBlY3QoYWZ0ZXIuZXN0aW1hdGVkVXNkVG90YWwgLSBiZWZvcmUuZXN0aW1hdGVkVXNkVG90YWwpLnRvQmUoMCk7CiAgfSk7Cn0pOwoKZGVzY3JpYmUoIkdFVCAvYXBpL3VzYWdlIiwgKCkgPT4gewogIGl0KCJyZXR1cm5zIHRvdGFscywgcmF0ZXMsIGFuZCB0aGUgbW9kZWwgbGFkZGVyIiwgYXN5bmMgKCkgPT4gewogICAgY29uc3QgeyBHRVQgfSA9IGF3YWl0IGltcG9ydCgiLi4vLi4vYXBwL2FwaS91c2FnZS9yb3V0ZSIpOwogICAgY29uc3QgcmVzID0gYXdhaXQgR0VUKCk7CiAgICBleHBlY3QocmVzLnN0YXR1cykudG9CZSgyMDApOwogICAgY29uc3QgYm9keSA9IChhd2FpdCByZXMuanNvbigpKSBhcyB7CiAgICAgIGdyb3FDYWxscz86IG51bWJlcjsKICAgICAgcmF0ZXM/OiB7IGdyb3FNb2RlbD86IHN0cmluZzsgZWxldmVuTGFic01vZGVsPzogc3RyaW5nIH07CiAgICAgIG1vZGVsTGFkZGVyPzogQXJyYXk8eyBjYWxsPzogc3RyaW5nIH0+OwogICAgfTsKICAgIGV4cGVjdCh0eXBlb2YgYm9keS5ncm9xQ2FsbHMpLnRvQmUoIm51bWJlciIpOwogICAgZXhwZWN0KGJvZHkucmF0ZXM/Lmdyb3FNb2RlbCkudG9CZSgicXdlbi9xd2VuMy44LTI3YiIpOwogICAgZXhwZWN0KGJvZHkucmF0ZXM/LmVsZXZlbkxhYnNNb2RlbCkudG9CZSgiZWxldmVuX2ZsYXNoX3YyXzUiKTsKICAgIGV4cGVjdChib2R5Lm1vZGVsTGFkZGVyPy5tYXAoKG0pID0+IG0uY2FsbCkpLnRvQ29udGFpbigiUE9TVCAvYXBpL3ZvaWNlL2Fzc2lzdGFudCIpOwogIH0pOwp9KTsK
+// Cost accounting: Groq token math, ElevenLabs character math, and the
+// per-street daily TTS cap. Rates are the providers' published API rates
+// (Groq qwen/qwen3.8-27b $0.80/$4.00 per 1M tokens; ElevenLabs Flash v2.5
+// $0.04 per 1,000 characters), verified 3 Dec 2026.
+import { describe, it, expect } from "vitest";
+import {
+  checkAndRecordTts,
+  getUsageTotals,
+  recordGroqCall,
+  recordTtsCacheHit,
+  TTS_DAILY_CAP_CHARS_PER_KEY,
+} from "../usage";
+
+describe("usage ledger", () => {
+  it("prices Groq input at $0.80 and output at $4.00 per million tokens", () => {
+    const before = getUsageTotals();
+    recordGroqCall({
+      route: "/api/voice/assistant",
+      model: "qwen/qwen3.8-27b",
+      promptTokens: 1_000_000,
+      completionTokens: 250_000,
+    });
+    const after = getUsageTotals();
+    expect(after.groqCalls - before.groqCalls).toBe(1);
+    expect(after.groqPromptTokens - before.groqPromptTokens).toBe(1_000_000);
+    expect(after.groqCompletionTokens - before.groqCompletionTokens).toBe(250_000);
+    // 1M input x $0.80 + 0.25M output x $4.00 = $0.80 + $1.00 = $1.80.
+    expect(after.groqEstimatedUsd - before.groqEstimatedUsd).toBeCloseTo(1.8, 6);
+  });
+
+  it("prices ElevenLabs Flash v2.5 at $0.04 per 1,000 characters", () => {
+    const before = getUsageTotals();
+    const res = checkAndRecordTts({
+      key: "usage-test-street-a",
+      characters: 400,
+      model: "eleven_flash_v2_5",
+    });
+    expect(res.allowed).toBe(true);
+    const after = getUsageTotals();
+    expect(after.ttsCalls - before.ttsCalls).toBe(1);
+    expect(after.ttsChars - before.ttsChars).toBe(400);
+    expect(after.ttsEstimatedUsd - before.ttsEstimatedUsd).toBeCloseTo(0.016, 6);
+  });
+
+  it("enforces the per-street daily TTS cap and counts blocks", () => {
+    const key = `usage-test-street-b-${Date.now()}`;
+    const first = checkAndRecordTts({
+      key,
+      characters: TTS_DAILY_CAP_CHARS_PER_KEY,
+      model: "eleven_flash_v2_5",
+    });
+    expect(first.allowed).toBe(true);
+    const before = getUsageTotals();
+    const blocked = checkAndRecordTts({
+      key,
+      characters: 1,
+      model: "eleven_flash_v2_5",
+    });
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.cappedAtChars).toBe(TTS_DAILY_CAP_CHARS_PER_KEY);
+    const after = getUsageTotals();
+    expect(after.ttsCapBlocks - before.ttsCapBlocks).toBe(1);
+    expect(after.ttsCalls - before.ttsCalls).toBe(0);
+  });
+
+  it("cache hits are counted but never billed", () => {
+    const before = getUsageTotals();
+    recordTtsCacheHit();
+    const after = getUsageTotals();
+    expect(after.ttsCacheHits - before.ttsCacheHits).toBe(1);
+    expect(after.ttsChars - before.ttsChars).toBe(0);
+    expect(after.estimatedUsdTotal - before.estimatedUsdTotal).toBe(0);
+  });
+});
+
+describe("GET /api/usage", () => {
+  it("returns totals, rates, and the model ladder", async () => {
+    const { GET } = await import("../../app/api/usage/route");
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      groqCalls?: number;
+      rates?: { groqModel?: string; elevenLabsModel?: string };
+      modelLadder?: Array<{ call?: string }>;
+    };
+    expect(typeof body.groqCalls).toBe("number");
+    expect(body.rates?.groqModel).toBe("qwen/qwen3.8-27b");
+    expect(body.rates?.elevenLabsModel).toBe("eleven_flash_v2_5");
+    expect(body.modelLadder?.map((m) => m.call)).toContain("POST /api/voice/assistant");
+  });
+});

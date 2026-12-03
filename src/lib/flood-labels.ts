@@ -1,1 +1,74 @@
-Ly8gUHVyZSBmbG9vZCBoZWxwZXJzIHdpdGggbm8gSS9PIGFuZCBubyBOb2RlIGltcG9ydHMsIHNvIGNsaWVudCBjb21wb25lbnRzCi8vIChIeWdyb3RoZXJtYWxIdWQpIGNhbiB1c2UgdGhlbSB3aXRob3V0IHB1bGxpbmcgdGhlIHNlcnZlciBjYWNoZSBvciB0aGUKLy8gaW9yZWRpcyBjbGllbnQgaW50byB0aGUgYnJvd3NlciBidW5kbGUuCgpleHBvcnQgaW50ZXJmYWNlIEZsb29kU3VtbWFyeSB7CiAgYXZhaWxhYmxlSW5SZWdpb246IGJvb2xlYW47CiAgbGl2ZVJlYWNoYWJsZTogYm9vbGVhbjsKICBhY3RpdmVDb3VudDogbnVtYmVyIHwgbnVsbDsKICBzZXZlcml0eUxhYmVsOiBzdHJpbmc7CiAgcml2ZXJzOiBzdHJpbmdbXTsKICBzdGFsZT86IGJvb2xlYW47CiAgbGFzdFVwZGF0ZWQ/OiBzdHJpbmc7Cn0KCi8vIEhhdmVyc2luZSBkaXN0YW5jZSBpbiBraWxvbWV0cmVzIGJldHdlZW4gdHdvIFdHUzg0IHBvaW50cy4KLy8gVXNlZCB0byBwaWNrIHRoZSBnZW51aW5lbHkgbmVhcmVzdCBFQSBnYXVnZSBpbnN0ZWFkIG9mIHRoZSBmaXJzdCBsYWJlbAovLyB0aGUgRUEgQVBJIGhhcHBlbnMgdG8gcmV0dXJuICh2ZXJpZmllZCBsaXZlOiAiQnJpZGdlIFRyYWZmb3JkIiBpcyBmaXJzdAovLyBmb3IgTDE1IDNKQSB5ZXQgc2l0cyB+MTkga20gYXdheSBpbiBDaGVzdGVyKS4KZXhwb3J0IGZ1bmN0aW9uIGhhdmVyc2luZUttKAogIGxhdDE6IG51bWJlciwKICBsbmcxOiBudW1iZXIsCiAgbGF0MjogbnVtYmVyLAogIGxuZzI6IG51bWJlciwKKTogbnVtYmVyIHsKICBjb25zdCBSID0gNjM3MTsgLy8gbWVhbiBFYXJ0aCByYWRpdXMsIGttCiAgY29uc3QgZExhdCA9ICgobGF0MiAtIGxhdDEpICogTWF0aC5QSSkgLyAxODA7CiAgY29uc3QgZExuZyA9ICgobG5nMiAtIGxuZzEpICogTWF0aC5QSSkgLyAxODA7CiAgY29uc3QgYSA9CiAgICBNYXRoLnNpbihkTGF0IC8gMikgKiBNYXRoLnNpbihkTGF0IC8gMikgKwogICAgTWF0aC5jb3MoKGxhdDEgKiBNYXRoLlBJKSAvIDE4MCkgKgogICAgICBNYXRoLmNvcygobGF0MiAqIE1hdGguUEkpIC8gMTgwKSAqCiAgICAgIE1hdGguc2luKGRMbmcgLyAyKSAqCiAgICAgIE1hdGguc2luKGRMbmcgLyAyKTsKICByZXR1cm4gMiAqIFIgKiBNYXRoLmFzaW4oTWF0aC5zcXJ0KGEpKTsKfQoKZXhwb3J0IGZ1bmN0aW9uIGZvcm1hdExhc3RVcGRhdGVkSEhNTShpc286IHN0cmluZyk6IHN0cmluZyB7CiAgY29uc3QgZCA9IG5ldyBEYXRlKGlzbyk7CiAgaWYgKE51bWJlci5pc05hTihkLmdldFRpbWUoKSkpIHJldHVybiAidW5rbm93biB0aW1lIjsKICByZXR1cm4gZC50b0xvY2FsZVRpbWVTdHJpbmcoImVuLUdCIiwgewogICAgaG91cjogIjItZGlnaXQiLAogICAgbWludXRlOiAiMi1kaWdpdCIsCiAgICB0aW1lWm9uZTogIkV1cm9wZS9Mb25kb24iLAogIH0pOwp9CgovLyBTaW5nbGUgc291cmNlIG9mIHRydXRoIGZvciBldmVyeSBmbG9vZCBsYWJlbCBpbiB0aGUgcHJvZHVjdDogdGhlIEhVRCB0aWxlLAovLyB0aGUgY291bmNpbCBDU1YgIkZsb29kIENvbnRleHQiIGNvbHVtbiwgYW5kIHRoZSB2b2ljZSBicmllZmluZyBhbGwgcmVhZAovLyBmcm9tIGhlcmUsIHNvIGEgc3RhbGUgb3Igb2ZmbGluZSBmZWVkIGNhbiBuZXZlciByZW5kZXIgYXMgIjAgQWxlcnRzIi4KZXhwb3J0IGZ1bmN0aW9uIGRlc2NyaWJlRmxvb2RzKGZsb29kczogRmxvb2RTdW1tYXJ5KTogewogIHRpbGVMYWJlbDogc3RyaW5nOwogIHRpbGVTdWJsaW5lOiBzdHJpbmc7CiAgY3N2TGFiZWw6IHN0cmluZzsKfSB7CiAgaWYgKCFmbG9vZHMuYXZhaWxhYmxlSW5SZWdpb24pIHsKICAgIHJldHVybiB7IHRpbGVMYWJlbDogZmxvb2RzLnNldmVyaXR5TGFiZWwsIHRpbGVTdWJsaW5lOiAiUmVnaW9uYWwiLCBjc3ZMYWJlbDogZmxvb2RzLnNldmVyaXR5TGFiZWwgfTsKICB9CiAgaWYgKGZsb29kcy5saXZlUmVhY2hhYmxlICYmIGZsb29kcy5hY3RpdmVDb3VudCAhPT0gbnVsbCkgewogICAgcmV0dXJuIHsKICAgICAgdGlsZUxhYmVsOiBgJHtmbG9vZHMuYWN0aXZlQ291bnR9IEFsZXJ0c2AsCiAgICAgIHRpbGVTdWJsaW5lOiBmbG9vZHMucml2ZXJzWzBdID8/ICJFQSBSaXZlcnMiLAogICAgICBjc3ZMYWJlbDogYCR7Zmxvb2RzLmFjdGl2ZUNvdW50fSBFQSBBbGVydHNgLAogICAgfTsKICB9CiAgaWYgKGZsb29kcy5zdGFsZSAmJiBmbG9vZHMuYWN0aXZlQ291bnQgIT09IG51bGwgJiYgZmxvb2RzLmxhc3RVcGRhdGVkKSB7CiAgICBjb25zdCB3aGVuID0gZm9ybWF0TGFzdFVwZGF0ZWRISE1NKGZsb29kcy5sYXN0VXBkYXRlZCk7CiAgICByZXR1cm4gewogICAgICB0aWxlTGFiZWw6IGAke2Zsb29kcy5hY3RpdmVDb3VudH0gQWxlcnRzYCwKICAgICAgdGlsZVN1YmxpbmU6IGBMYXN0IHVwZGF0ZWQgJHt3aGVufWAsCiAgICAgIGNzdkxhYmVsOiBgJHtmbG9vZHMuYWN0aXZlQ291bnR9IEVBIEFsZXJ0cyAobGFzdCB1cGRhdGVkICR7d2hlbn0sIGxpdmUgZmVlZCB1bnJlYWNoYWJsZSlgLAogICAgfTsKICB9CiAgcmV0dXJuIHsgdGlsZUxhYmVsOiAiRUEgT2ZmbGluZSIsIHRpbGVTdWJsaW5lOiAiRUEgUml2ZXJzIiwgY3N2TGFiZWw6ICJFQSBGZWVkIFVuYXZhaWxhYmxlIiB9Owp9Cg==
+// Pure flood helpers with no I/O and no Node imports, so client components
+// (HygrothermalHud) can use them without pulling the server cache or the
+// ioredis client into the browser bundle.
+
+export interface FloodSummary {
+  availableInRegion: boolean;
+  liveReachable: boolean;
+  activeCount: number | null;
+  severityLabel: string;
+  rivers: string[];
+  stale?: boolean;
+  lastUpdated?: string;
+}
+
+// Haversine distance in kilometres between two WGS84 points.
+// Used to pick the genuinely nearest EA gauge instead of the first label
+// the EA API happens to return (verified live: "Bridge Trafford" is first
+// for L15 3JA yet sits ~19 km away in Chester).
+export function haversineKm(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number,
+): number {
+  const R = 6371; // mean Earth radius, km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+export function formatLastUpdatedHHMM(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "unknown time";
+  return d.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/London",
+  });
+}
+
+// Single source of truth for every flood label in the product: the HUD tile,
+// the council CSV "Flood Context" column, and the voice briefing all read
+// from here, so a stale or offline feed can never render as "0 Alerts".
+export function describeFloods(floods: FloodSummary): {
+  tileLabel: string;
+  tileSubline: string;
+  csvLabel: string;
+} {
+  if (!floods.availableInRegion) {
+    return { tileLabel: floods.severityLabel, tileSubline: "Regional", csvLabel: floods.severityLabel };
+  }
+  if (floods.liveReachable && floods.activeCount !== null) {
+    return {
+      tileLabel: `${floods.activeCount} Alerts`,
+      tileSubline: floods.rivers[0] ?? "EA Rivers",
+      csvLabel: `${floods.activeCount} EA Alerts`,
+    };
+  }
+  if (floods.stale && floods.activeCount !== null && floods.lastUpdated) {
+    const when = formatLastUpdatedHHMM(floods.lastUpdated);
+    return {
+      tileLabel: `${floods.activeCount} Alerts`,
+      tileSubline: `Last updated ${when}`,
+      csvLabel: `${floods.activeCount} EA Alerts (last updated ${when}, live feed unreachable)`,
+    };
+  }
+  return { tileLabel: "EA Offline", tileSubline: "EA Rivers", csvLabel: "EA Feed Unavailable" };
+}

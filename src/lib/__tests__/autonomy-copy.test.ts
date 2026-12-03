@@ -1,1 +1,26 @@
-Ly8gVGhlIGluLWFwcCBhdXRvbm9teSBwYW5lbCAoIldoYXQgdGhlIEFyY2hpdmlzdCBtYXkgZG8iIG9uIHRoZSBsYW5kaW5nCi8vIHBhZ2UpIG11c3Qgc3RhdGUgYWxsIGZvdXIgbGV2ZWxzLCBhbmQgdGhlIGxhbmRpbmcgcGFnZSBtdXN0IGNhcnJ5IG5vCi8vIGJhbm5lZCBkaWFnbm9zdGljL2JsYW1lIHdvcmRpbmcuIFRoZSBiYW5uZWQgbGlzdCBpcyB0aGUgc2FtZSBvbmUgQ0kKLy8gZW5mb3JjZXMgaW4gc2NyaXB0cy93b3JkaW5nLWNoZWNrLm1qcy4KaW1wb3J0IHsgZGVzY3JpYmUsIGl0LCBleHBlY3QgfSBmcm9tICJ2aXRlc3QiOwppbXBvcnQgeyByZWFkRmlsZVN5bmMgfSBmcm9tICJub2RlOmZzIjsKaW1wb3J0IHsgam9pbiB9IGZyb20gIm5vZGU6cGF0aCI7CmltcG9ydCB7IEJBTk5FRCB9IGZyb20gIi4uLy4uLy4uL3NjcmlwdHMvYmFubmVkLXdvcmRpbmcubWpzIjsKCmRlc2NyaWJlKCJhdXRvbm9teSBwYW5lbCBjb3B5IiwgKCkgPT4gewogIGl0KCJzdGF0ZXMgQVVUTywgTk9USUZZLCBBUFBST1ZFIGFuZCBCTE9DSywgYW5kIGNhcnJpZXMgbm8gYmFubmVkIHdvcmRpbmciLCAoKSA9PiB7CiAgICBjb25zdCBzcmMgPSByZWFkRmlsZVN5bmMoCiAgICAgIGpvaW4ocHJvY2Vzcy5jd2QoKSwgInNyYy9jb21wb25lbnRzL0xhbmRpbmdQYWdlLnRzeCIpLAogICAgICAidXRmOCIsCiAgICApOwogICAgZXhwZWN0KHNyYykudG9Db250YWluKCdkYXRhLXRlc3RpZD0iYXV0b25vbXktcGFuZWwiJyk7CiAgICBleHBlY3Qoc3JjKS50b0NvbnRhaW4oIldoYXQgdGhlIEFyY2hpdmlzdCBtYXkgZG8iKTsKICAgIGZvciAoY29uc3QgbGV2ZWwgb2YgWyJBVVRPOiIsICJOT1RJRlk6IiwgIkFQUFJPVkU6IiwgIkJMT0NLOiJdKSB7CiAgICAgIGV4cGVjdChzcmMpLnRvQ29udGFpbihsZXZlbCk7CiAgICB9CiAgICBleHBlY3Qoc3JjKS50b0NvbnRhaW4oImh1bWFuIGNhc2V3b3JrZXIiKTsKICAgIGZvciAoY29uc3QgcmUgb2YgQkFOTkVEKSB7CiAgICAgIGV4cGVjdChzcmMpLm5vdC50b01hdGNoKHJlKTsKICAgIH0KICB9KTsKfSk7Cg==
+// The in-app autonomy panel ("What the Archivist may do" on the landing
+// page) must state all four levels, and the landing page must carry no
+// banned diagnostic/blame wording. The banned list is the same one CI
+// enforces in scripts/wording-check.mjs.
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { BANNED } from "../../../scripts/banned-wording.mjs";
+
+describe("autonomy panel copy", () => {
+  it("states AUTO, NOTIFY, APPROVE and BLOCK, and carries no banned wording", () => {
+    const src = readFileSync(
+      join(process.cwd(), "src/components/LandingPage.tsx"),
+      "utf8",
+    );
+    expect(src).toContain('data-testid="autonomy-panel"');
+    expect(src).toContain("What the Archivist may do");
+    for (const level of ["AUTO:", "NOTIFY:", "APPROVE:", "BLOCK:"]) {
+      expect(src).toContain(level);
+    }
+    expect(src).toContain("human caseworker");
+    for (const re of BANNED) {
+      expect(src).not.toMatch(re);
+    }
+  });
+});

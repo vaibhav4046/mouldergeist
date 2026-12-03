@@ -1,1 +1,157 @@
-Ly8gQ29zdCBhY2NvdW50aW5nIGZvciB0aGUgcGFpZCBBSSBjYWxscyAoR3JvcSArIEVsZXZlbkxhYnMpLgovLyBFdmVyeSBHcm9xIGNoYXQgY29tcGxldGlvbiBhbmQgZXZlcnkgRWxldmVuTGFicyBzeW50aGVzaXMgaXMgbG9nZ2VkIGhlcmUKLy8gaW4gbWVtb3J5IHdpdGggaXRzIHRva2Vucy9jaGFyYWN0ZXJzLCBhbmQgY29zdCBpcyBlc3RpbWF0ZWQgZnJvbSB0aGUKLy8gcHJvdmlkZXJzJyBwdWJsaXNoZWQgQVBJIHJhdGVzICh2ZXJpZmllZCAzIERlYyAyMDI2KToKLy8gLSBHcm9xIHF3ZW4vcXdlbjMuOC0yN2I6ICQwLjgwIGlucHV0IC8gJDQuMDAgb3V0cHV0IHBlciAxTSB0b2tlbnMKLy8gICAoR3JvcSBtb2RlbCBkb2NzLCBjb25zb2xlLmdyb3EuY29tL2RvY3MvbW9kZWxzLCBjaGVja2VkIDE5IE5vdiAyMDI2KS4KLy8gLSBFbGV2ZW5MYWJzIGVsZXZlbl9mbGFzaF92Ml81OiAkMC4wNCBwZXIgMSwwMDAgY2hhcmFjdGVycwovLyAgIChlbGV2ZW5sYWJzLmlvL3ByaWNpbmcvYXBpLCBPY3QtTm92IDIwMjYpLgovLyBHcm9xIFdoaXNwZXIgdHJhbnNjcmlwdGlvbiBpcyBjb3VudGVkIGJ5IGNhbGxzIG9ubHk6IGl0cyBwZXItaG91ciByYXRlCi8vIHdhcyBub3QgdmVyaWZpZWQgZm9yIHRoaXMgbGVkZ2VyLCBzbyBubyBjb3N0IGlzIGVzdGltYXRlZCBmb3IgaXQuCi8vIFRvdGFscyBhcmUgZXhwb3NlZCBvbiBHRVQgL2FwaS91c2FnZSBhbmQgc3VtbWFyaXNlZCBpbiAvYXBpL2hlYWx0aC4KLy8gTm8ga2V5cywgcHJvbXB0cywgdHJhbnNjcmlwdHMsIG9yIGF1ZGlvIGFyZSBzdG9yZWQuIENvdW50cyBsaXZlIGluCi8vIHByb2Nlc3MgbWVtb3J5IGFuZCByZXNldCBvbiBzZXJ2ZXIgcmVzdGFydDsgdGhhdCBpcyBzdGF0ZWQgaW4gdGhlIGRvY3MKLy8gcmF0aGVyIHRoYW4gaGlkZGVuLgoKZXhwb3J0IGNvbnN0IEdST1FfSU5QVVRfVVNEX1BFUl9NX1RPS0VOID0gMC44OwpleHBvcnQgY29uc3QgR1JPUV9PVVRQVVRfVVNEX1BFUl9NX1RPS0VOID0gNC4wOwpleHBvcnQgY29uc3QgRUxFVkVOTEFCU19VU0RfUEVSXzFLX0NIQVJTID0gMC4wNDsKLy8gUGVyLXBvc3Rjb2RlIGRhaWx5IFRUUyBidWRnZXQ6IGEgc3Bva2VuIGJyaWVmaW5nIHNjcmlwdCBpcyBhdCBtb3N0IDQyMAovLyBjaGFyYWN0ZXJzLCBzbyAxMCwwMDAgY2hhcmFjdGVycyBhIGRheSBpcyBhYm91dCAyMCBicmllZmluZ3MgZm9yIG9uZQovLyBzdHJlZXQuIENhY2hlLWZpcnN0IHJvdXRpbmcgbWVhbnMgcmVwZWF0IGJyaWVmaW5ncyBjb3N0IG5vdGhpbmcuCmV4cG9ydCBjb25zdCBUVFNfREFJTFlfQ0FQX0NIQVJTX1BFUl9LRVkgPSAxMF8wMDA7CgpleHBvcnQgaW50ZXJmYWNlIFVzYWdlRW50cnkgewogIGF0OiBzdHJpbmc7CiAga2luZDogImdyb3EiIHwgInR0cyIgfCAid2hpc3BlciI7CiAgcm91dGU6IHN0cmluZzsKICBtb2RlbD86IHN0cmluZzsKICBwcm9tcHRUb2tlbnM/OiBudW1iZXI7CiAgY29tcGxldGlvblRva2Vucz86IG51bWJlcjsKICBjaGFyYWN0ZXJzPzogbnVtYmVyOwogIGVzdGltYXRlZFVzZD86IG51bWJlcjsKfQoKZXhwb3J0IGludGVyZmFjZSBVc2FnZVRvdGFscyB7CiAgZ3JvcUNhbGxzOiBudW1iZXI7CiAgZ3JvcVByb21wdFRva2VuczogbnVtYmVyOwogIGdyb3FDb21wbGV0aW9uVG9rZW5zOiBudW1iZXI7CiAgZ3JvcUVzdGltYXRlZFVzZDogbnVtYmVyOwogIHR0c0NhbGxzOiBudW1iZXI7CiAgdHRzQ2hhcnM6IG51bWJlcjsKICB0dHNDYWNoZUhpdHM6IG51bWJlcjsKICB0dHNFc3RpbWF0ZWRVc2Q6IG51bWJlcjsKICB0dHNDYXBCbG9ja3M6IG51bWJlcjsKICB3aGlzcGVyQ2FsbHM6IG51bWJlcjsKICBlc3RpbWF0ZWRVc2RUb3RhbDogbnVtYmVyOwogIHNpbmNlOiBzdHJpbmc7CiAgcmVjZW50OiBVc2FnZUVudHJ5W107Cn0KCmNvbnN0IHN0YXJ0ZWRBdCA9IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKTsKY29uc3QgcmVjZW50OiBVc2FnZUVudHJ5W10gPSBbXTsKY29uc3QgTUFYX1JFQ0VOVCA9IDIwOwoKY29uc3QgdG90YWxzID0gewogIGdyb3FDYWxsczogMCwKICBncm9xUHJvbXB0VG9rZW5zOiAwLAogIGdyb3FDb21wbGV0aW9uVG9rZW5zOiAwLAogIGdyb3FFc3RpbWF0ZWRVc2Q6IDAsCiAgdHRzQ2FsbHM6IDAsCiAgdHRzQ2hhcnM6IDAsCiAgdHRzQ2FjaGVIaXRzOiAwLAogIHR0c0VzdGltYXRlZFVzZDogMCwKICB0dHNDYXBCbG9ja3M6IDAsCiAgd2hpc3BlckNhbGxzOiAwLAp9OwoKLy8gUGVyLWtleSBUVFMgc3BlbmQgaW4gdGhlIGN1cnJlbnQgVVRDIGRheSwgZm9yIHRoZSBkYWlseSBjYXAuCmNvbnN0IHR0c0RhaWx5QnlLZXkgPSBuZXcgTWFwPHN0cmluZywgeyBkYXk6IHN0cmluZzsgY2hhcnM6IG51bWJlciB9PigpOwoKZnVuY3Rpb24gdXRjRGF5KCk6IHN0cmluZyB7CiAgcmV0dXJuIG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKS5zbGljZSgwLCAxMCk7Cn0KCmZ1bmN0aW9uIHB1c2hSZWNlbnQoZW50cnk6IFVzYWdlRW50cnkpOiB2b2lkIHsKICByZWNlbnQudW5zaGlmdChlbnRyeSk7CiAgaWYgKHJlY2VudC5sZW5ndGggPiBNQVhfUkVDRU5UKSByZWNlbnQucG9wKCk7Cn0KCmZ1bmN0aW9uIHJvdW5kVXNkKG46IG51bWJlcik6IG51bWJlciB7CiAgcmV0dXJuIE1hdGgucm91bmQobiAqIDFfMDAwXzAwMCkgLyAxXzAwMF8wMDA7Cn0KCmV4cG9ydCBmdW5jdGlvbiByZWNvcmRHcm9xQ2FsbChwYXJhbXM6IHsKICByb3V0ZTogc3RyaW5nOwogIG1vZGVsOiBzdHJpbmc7CiAgcHJvbXB0VG9rZW5zOiBudW1iZXI7CiAgY29tcGxldGlvblRva2VuczogbnVtYmVyOwp9KTogdm9pZCB7CiAgY29uc3QgZXN0aW1hdGVkVXNkID0KICAgIChwYXJhbXMucHJvbXB0VG9rZW5zIC8gMV8wMDBfMDAwKSAqIEdST1FfSU5QVVRfVVNEX1BFUl9NX1RPS0VOICsKICAgIChwYXJhbXMuY29tcGxldGlvblRva2VucyAvIDFfMDAwXzAwMCkgKiBHUk9RX09VVFBVVF9VU0RfUEVSX01fVE9LRU47CiAgdG90YWxzLmdyb3FDYWxscyArPSAxOwogIHRvdGFscy5ncm9xUHJvbXB0VG9rZW5zICs9IHBhcmFtcy5wcm9tcHRUb2tlbnM7CiAgdG90YWxzLmdyb3FDb21wbGV0aW9uVG9rZW5zICs9IHBhcmFtcy5jb21wbGV0aW9uVG9rZW5zOwogIHRvdGFscy5ncm9xRXN0aW1hdGVkVXNkICs9IGVzdGltYXRlZFVzZDsKICBwdXNoUmVjZW50KHsKICAgIGF0OiBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCksCiAgICBraW5kOiAiZ3JvcSIsCiAgICByb3V0ZTogcGFyYW1zLnJvdXRlLAogICAgbW9kZWw6IHBhcmFtcy5tb2RlbCwKICAgIHByb21wdFRva2VuczogcGFyYW1zLnByb21wdFRva2VucywKICAgIGNvbXBsZXRpb25Ub2tlbnM6IHBhcmFtcy5jb21wbGV0aW9uVG9rZW5zLAogICAgZXN0aW1hdGVkVXNkOiByb3VuZFVzZChlc3RpbWF0ZWRVc2QpLAogIH0pOwp9CgpleHBvcnQgZnVuY3Rpb24gcmVjb3JkV2hpc3BlckNhbGwocm91dGU6IHN0cmluZyk6IHZvaWQgewogIHRvdGFscy53aGlzcGVyQ2FsbHMgKz0gMTsKICBwdXNoUmVjZW50KHsgYXQ6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKSwga2luZDogIndoaXNwZXIiLCByb3V0ZSB9KTsKfQoKLy8gUmV0dXJucyBmYWxzZSAoYW5kIGNvdW50cyBhIGNhcCBibG9jaykgd2hlbiB0aGUga2V5IGFscmVhZHkgc3BlbnQgaXRzCi8vIGRhaWx5IFRUUyBidWRnZXQ7IHRoZSBjYWxsZXIgc2hvdWxkIHRoZW4gc2VydmUgdGhlIHRleHQgZmFsbGJhY2suCmV4cG9ydCBmdW5jdGlvbiBjaGVja0FuZFJlY29yZFR0cyhwYXJhbXM6IHsKICBrZXk6IHN0cmluZzsKICBjaGFyYWN0ZXJzOiBudW1iZXI7CiAgbW9kZWw6IHN0cmluZzsKfSk6IHsgYWxsb3dlZDogYm9vbGVhbjsgY2FwcGVkQXRDaGFyczogbnVtYmVyIH0gewogIGNvbnN0IGRheSA9IHV0Y0RheSgpOwogIGNvbnN0IGJ1Y2tldCA9IHR0c0RhaWx5QnlLZXkuZ2V0KHBhcmFtcy5rZXkpOwogIGNvbnN0IHNwZW50VG9kYXkgPSBidWNrZXQgJiYgYnVja2V0LmRheSA9PT0gZGF5ID8gYnVja2V0LmNoYXJzIDogMDsKICBpZiAoc3BlbnRUb2RheSArIHBhcmFtcy5jaGFyYWN0ZXJzID4gVFRTX0RBSUxZX0NBUF9DSEFSU19QRVJfS0VZKSB7CiAgICB0b3RhbHMudHRzQ2FwQmxvY2tzICs9IDE7CiAgICByZXR1cm4geyBhbGxvd2VkOiBmYWxzZSwgY2FwcGVkQXRDaGFyczogVFRTX0RBSUxZX0NBUF9DSEFSU19QRVJfS0VZIH07CiAgfQogIHR0c0RhaWx5QnlLZXkuc2V0KHBhcmFtcy5rZXksIHsgZGF5LCBjaGFyczogc3BlbnRUb2RheSArIHBhcmFtcy5jaGFyYWN0ZXJzIH0pOwogIGNvbnN0IGVzdGltYXRlZFVzZCA9IChwYXJhbXMuY2hhcmFjdGVycyAvIDEwMDApICogRUxFVkVOTEFCU19VU0RfUEVSXzFLX0NIQVJTOwogIHRvdGFscy50dHNDYWxscyArPSAxOwogIHRvdGFscy50dHNDaGFycyArPSBwYXJhbXMuY2hhcmFjdGVyczsKICB0b3RhbHMudHRzRXN0aW1hdGVkVXNkICs9IGVzdGltYXRlZFVzZDsKICBwdXNoUmVjZW50KHsKICAgIGF0OiBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCksCiAgICBraW5kOiAidHRzIiwKICAgIHJvdXRlOiAiL2FwaS9icmllZmluZy9hdWRpbyIsCiAgICBtb2RlbDogcGFyYW1zLm1vZGVsLAogICAgY2hhcmFjdGVyczogcGFyYW1zLmNoYXJhY3RlcnMsCiAgICBlc3RpbWF0ZWRVc2Q6IHJvdW5kVXNkKGVzdGltYXRlZFVzZCksCiAgfSk7CiAgcmV0dXJuIHsgYWxsb3dlZDogdHJ1ZSwgY2FwcGVkQXRDaGFyczogVFRTX0RBSUxZX0NBUF9DSEFSU19QRVJfS0VZIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiByZWNvcmRUdHNDYWNoZUhpdCgpOiB2b2lkIHsKICB0b3RhbHMudHRzQ2FjaGVIaXRzICs9IDE7Cn0KCmV4cG9ydCBmdW5jdGlvbiBnZXRVc2FnZVRvdGFscygpOiBVc2FnZVRvdGFscyB7CiAgY29uc3QgZXN0aW1hdGVkVXNkVG90YWwgPSB0b3RhbHMuZ3JvcUVzdGltYXRlZFVzZCArIHRvdGFscy50dHNFc3RpbWF0ZWRVc2Q7CiAgcmV0dXJuIHsKICAgIC4uLnRvdGFscywKICAgIGdyb3FFc3RpbWF0ZWRVc2Q6IHJvdW5kVXNkKHRvdGFscy5ncm9xRXN0aW1hdGVkVXNkKSwKICAgIHR0c0VzdGltYXRlZFVzZDogcm91bmRVc2QodG90YWxzLnR0c0VzdGltYXRlZFVzZCksCiAgICBlc3RpbWF0ZWRVc2RUb3RhbDogcm91bmRVc2QoZXN0aW1hdGVkVXNkVG90YWwpLAogICAgc2luY2U6IHN0YXJ0ZWRBdCwKICAgIHJlY2VudDogWy4uLnJlY2VudF0sCiAgfTsKfQo=
+// Cost accounting for the paid AI calls (Groq + ElevenLabs).
+// Every Groq chat completion and every ElevenLabs synthesis is logged here
+// in memory with its tokens/characters, and cost is estimated from the
+// providers' published API rates (verified 3 Dec 2026):
+// - Groq qwen/qwen3.8-27b: $0.80 input / $4.00 output per 1M tokens
+//   (Groq model docs, console.groq.com/docs/models, checked 19 Nov 2026).
+// - ElevenLabs eleven_flash_v2_5: $0.04 per 1,000 characters
+//   (elevenlabs.io/pricing/api, Oct-Nov 2026).
+// Groq Whisper transcription is counted by calls only: its per-hour rate
+// was not verified for this ledger, so no cost is estimated for it.
+// Totals are exposed on GET /api/usage and summarised in /api/health.
+// No keys, prompts, transcripts, or audio are stored. Counts live in
+// process memory and reset on server restart; that is stated in the docs
+// rather than hidden.
+
+export const GROQ_INPUT_USD_PER_M_TOKEN = 0.8;
+export const GROQ_OUTPUT_USD_PER_M_TOKEN = 4.0;
+export const ELEVENLABS_USD_PER_1K_CHARS = 0.04;
+// Per-postcode daily TTS budget: a spoken briefing script is at most 420
+// characters, so 10,000 characters a day is about 20 briefings for one
+// street. Cache-first routing means repeat briefings cost nothing.
+export const TTS_DAILY_CAP_CHARS_PER_KEY = 10_000;
+
+export interface UsageEntry {
+  at: string;
+  kind: "groq" | "tts" | "whisper";
+  route: string;
+  model?: string;
+  promptTokens?: number;
+  completionTokens?: number;
+  characters?: number;
+  estimatedUsd?: number;
+}
+
+export interface UsageTotals {
+  groqCalls: number;
+  groqPromptTokens: number;
+  groqCompletionTokens: number;
+  groqEstimatedUsd: number;
+  ttsCalls: number;
+  ttsChars: number;
+  ttsCacheHits: number;
+  ttsEstimatedUsd: number;
+  ttsCapBlocks: number;
+  whisperCalls: number;
+  estimatedUsdTotal: number;
+  since: string;
+  recent: UsageEntry[];
+}
+
+const startedAt = new Date().toISOString();
+const recent: UsageEntry[] = [];
+const MAX_RECENT = 20;
+
+const totals = {
+  groqCalls: 0,
+  groqPromptTokens: 0,
+  groqCompletionTokens: 0,
+  groqEstimatedUsd: 0,
+  ttsCalls: 0,
+  ttsChars: 0,
+  ttsCacheHits: 0,
+  ttsEstimatedUsd: 0,
+  ttsCapBlocks: 0,
+  whisperCalls: 0,
+};
+
+// Per-key TTS spend in the current UTC day, for the daily cap.
+const ttsDailyByKey = new Map<string, { day: string; chars: number }>();
+
+function utcDay(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function pushRecent(entry: UsageEntry): void {
+  recent.unshift(entry);
+  if (recent.length > MAX_RECENT) recent.pop();
+}
+
+function roundUsd(n: number): number {
+  return Math.round(n * 1_000_000) / 1_000_000;
+}
+
+export function recordGroqCall(params: {
+  route: string;
+  model: string;
+  promptTokens: number;
+  completionTokens: number;
+}): void {
+  const estimatedUsd =
+    (params.promptTokens / 1_000_000) * GROQ_INPUT_USD_PER_M_TOKEN +
+    (params.completionTokens / 1_000_000) * GROQ_OUTPUT_USD_PER_M_TOKEN;
+  totals.groqCalls += 1;
+  totals.groqPromptTokens += params.promptTokens;
+  totals.groqCompletionTokens += params.completionTokens;
+  totals.groqEstimatedUsd += estimatedUsd;
+  pushRecent({
+    at: new Date().toISOString(),
+    kind: "groq",
+    route: params.route,
+    model: params.model,
+    promptTokens: params.promptTokens,
+    completionTokens: params.completionTokens,
+    estimatedUsd: roundUsd(estimatedUsd),
+  });
+}
+
+export function recordWhisperCall(route: string): void {
+  totals.whisperCalls += 1;
+  pushRecent({ at: new Date().toISOString(), kind: "whisper", route });
+}
+
+// Returns false (and counts a cap block) when the key already spent its
+// daily TTS budget; the caller should then serve the text fallback.
+export function checkAndRecordTts(params: {
+  key: string;
+  characters: number;
+  model: string;
+}): { allowed: boolean; cappedAtChars: number } {
+  const day = utcDay();
+  const bucket = ttsDailyByKey.get(params.key);
+  const spentToday = bucket && bucket.day === day ? bucket.chars : 0;
+  if (spentToday + params.characters > TTS_DAILY_CAP_CHARS_PER_KEY) {
+    totals.ttsCapBlocks += 1;
+    return { allowed: false, cappedAtChars: TTS_DAILY_CAP_CHARS_PER_KEY };
+  }
+  ttsDailyByKey.set(params.key, { day, chars: spentToday + params.characters });
+  const estimatedUsd = (params.characters / 1000) * ELEVENLABS_USD_PER_1K_CHARS;
+  totals.ttsCalls += 1;
+  totals.ttsChars += params.characters;
+  totals.ttsEstimatedUsd += estimatedUsd;
+  pushRecent({
+    at: new Date().toISOString(),
+    kind: "tts",
+    route: "/api/briefing/audio",
+    model: params.model,
+    characters: params.characters,
+    estimatedUsd: roundUsd(estimatedUsd),
+  });
+  return { allowed: true, cappedAtChars: TTS_DAILY_CAP_CHARS_PER_KEY };
+}
+
+export function recordTtsCacheHit(): void {
+  totals.ttsCacheHits += 1;
+}
+
+export function getUsageTotals(): UsageTotals {
+  const estimatedUsdTotal = totals.groqEstimatedUsd + totals.ttsEstimatedUsd;
+  return {
+    ...totals,
+    groqEstimatedUsd: roundUsd(totals.groqEstimatedUsd),
+    ttsEstimatedUsd: roundUsd(totals.ttsEstimatedUsd),
+    estimatedUsdTotal: roundUsd(estimatedUsdTotal),
+    since: startedAt,
+    recent: [...recent],
+  };
+}

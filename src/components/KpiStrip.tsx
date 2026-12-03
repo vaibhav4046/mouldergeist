@@ -1,1 +1,79 @@
-InVzZSBjbGllbnQiOwoKaW1wb3J0IHR5cGUgeyBSYWRhclJlc3BvbnNlIH0gZnJvbSAiQC9saWIvdHlwZXMiOwoKaW50ZXJmYWNlIEtwaVN0cmlwUHJvcHMgewogIGtwaXM6IFJhZGFyUmVzcG9uc2VbImtwaXMiXTsKICAvLyBXaGlsZSB0aGUgZmlyc3QgcmFkYXIgcmVzcG9uc2UgaXMgc3RpbGwgbG9hZGluZywgc2hvdyBkYXNoZXMgYW5kIGEKICAvLyAiTG9hZGluZ+KApiIgbGFiZWwgaW5zdGVhZCBvZiB6ZXJvczogemVyb3Mgd291bGQgZmFsc2VseSBjbGFpbQogIC8vICIwIGhvbWVzIHNjYW5uZWQiLgogIGxvYWRpbmc/OiBib29sZWFuOwp9CgpleHBvcnQgZnVuY3Rpb24gS3BpU3RyaXAoeyBrcGlzLCBsb2FkaW5nID0gZmFsc2UgfTogS3BpU3RyaXBQcm9wcykgewogIGlmIChsb2FkaW5nKSB7CiAgICByZXR1cm4gKAogICAgICA8Zm9vdGVyCiAgICAgICAgZGF0YS10ZXN0aWQ9ImtwaS1zdHJpcCIKICAgICAgICBjbGFzc05hbWU9Imtpcm8tZ2xhc3Mgbm8tcHJpbnQgei0yMCBmbGV4IGZsZXgtd3JhcCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGdhcC0zIGJvcmRlci14LTAgYm9yZGVyLWItMCBib3JkZXItdCBib3JkZXItWyNGMkU5RDhdLzIwIHB4LTQgcHktMiB0ZXh0LXhzIgogICAgICA+CiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJmb250LWRpc3BsYXkgdGV4dC1zbSBmb250LWJvbGQgdGV4dC1bI0YyRTlEOF0iPgogICAgICAgICAgTG9hZGluZyBsaXZlIHJhZGFyIGRhdGHigKYKICAgICAgICA8L3NwYW4+CiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJmb250LW1vbm8tbnVtIHRleHQtWzExcHhdIHRleHQtWyNEREQzQzBdIj4KICAgICAgICAgIEF2ZyBFUEMgTi9BIMK3IEJlbG93IDIwMzAgQyBOL0EgwrcgQXNzdW1lZCBmYWJyaWMgTi9BCiAgICAgICAgPC9zcGFuPgogICAgICA8L2Zvb3Rlcj4KICAgICk7CiAgfQogIHJldHVybiAoCiAgICA8Zm9vdGVyCiAgICAgIGRhdGEtdGVzdGlkPSJrcGktc3RyaXAiCiAgICAgIGNsYXNzTmFtZT0ia2lyby1nbGFzcyBuby1wcmludCB6LTIwIGZsZXggZmxleC13cmFwIGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW4gZ2FwLTMgYm9yZGVyLXgtMCBib3JkZXItYi0wIGJvcmRlci10IGJvcmRlci1bI0YyRTlEOF0vMjAgcHgtNCBweS0yIHRleHQteHMiCiAgICA+CiAgICAgIHsvKiBQcmltYXJ5IG5hcnJhdGl2ZSBhbmNob3IgKi99CiAgICAgIDxkaXYgY2xhc3NOYW1lPSJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMyI+CiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJmb250LWRpc3BsYXkgdGV4dC1zbSBmb250LWJvbGQgdGV4dC1bI0YyRTlEOF0iPgogICAgICAgICAgPHNwYW4gZGF0YS10ZXN0aWQ9ImtwaS1zY2FubmVkIiBjbGFzc05hbWU9ImZvbnQtbW9uby1udW0gdGV4dC1bI0JGQjBFOF0iPgogICAgICAgICAgICB7a3Bpcy5zY2FubmVkQ291bnR9CiAgICAgICAgICA8L3NwYW4+eyIgIn0KICAgICAgICAgIGhvbWVzIHNjYW5uZWQKICAgICAgICA8L3NwYW4+CiAgICAgICAgPHNwYW4gYXJpYS1oaWRkZW49InRydWUiIGNsYXNzTmFtZT0idGV4dC1bI0YyRTlEOF0vMjUiPgogICAgICAgICAgfAogICAgICAgIDwvc3Bhbj4KICAgICAgICA8c3BhbiBjbGFzc05hbWU9ImZvbnQtbW9uby1udW0gZm9udC1ib2xkIHRleHQtWyNGMDhDQTJdIj4KICAgICAgICAgIHtrcGlzLmNyaXRpY2FsTW91bGRDb3VudH0gaGlnaCBtb3VsZCByaXNrCiAgICAgICAgPC9zcGFuPgogICAgICA8L2Rpdj4KCiAgICAgIHsvKiBJbmxpbmUgc2Vjb25kYXJ5IG1ldHJpY3MgKi99CiAgICAgIDxkaXYgY2xhc3NOYW1lPSJmb250LW1vbm8tbnVtIGZsZXggZmxleC13cmFwIGl0ZW1zLWNlbnRlciBnYXAtNCB0ZXh0LVsxMXB4XSB0ZXh0LVsjREREM0MwXSI+CiAgICAgICAgPHNwYW4+CiAgICAgICAgICBBdmcgRVBDeyIgIn0KICAgICAgICAgIDxzdHJvbmcgY2xhc3NOYW1lPSJ0ZXh0LVsjRkZGRkZGXSI+CiAgICAgICAgICAgIHtrcGlzLmF2Z0VwY0JhbmR9CiAgICAgICAgICAgIHtrcGlzLmF2Z0VwY1Njb3JlICE9PSBudWxsID8gYCAoJHtrcGlzLmF2Z0VwY1Njb3JlfSlgIDogIiJ9CiAgICAgICAgICA8L3N0cm9uZz4KICAgICAgICA8L3NwYW4+CiAgICAgICAgPHNwYW4+CiAgICAgICAgICBCZWxvdyAyMDMwIEMgPHN0cm9uZyBjbGFzc05hbWU9InRleHQtWyNGRkIzN0FdIj57a3Bpcy5iZWxvd0NQZXJjZW50fSU8L3N0cm9uZz4KICAgICAgICA8L3NwYW4+CiAgICAgICAgPHNwYW4+CiAgICAgICAgICBBc3N1bWVkIGZhYnJpYyA8c3Ryb25nIGNsYXNzTmFtZT0idGV4dC1bI0ZGRkZGRl0iPntrcGlzLmFzc3VtZWRGYWJyaWNSYXRlUGN0fSU8L3N0cm9uZz4KICAgICAgICA8L3NwYW4+CiAgICAgICAgPHNwYW4+CiAgICAgICAgICA8YQogICAgICAgICAgICBocmVmPSJodHRwczovL2dpdGh1Yi5jb20vdmFpYmhhdjQwNDYvbW91bGRlcmdlaXN0L2Jsb2IvbWFpbi9kb2NzL3ZhbGlkYXRpb24ubWQiCiAgICAgICAgICAgIHRhcmdldD0iX2JsYW5rIgogICAgICAgICAgICByZWw9Im5vcmVmZXJyZXIiCiAgICAgICAgICAgIGNsYXNzTmFtZT0idGV4dC1bI0RERDNDMF0gdW5kZXJsaW5lIGRlY29yYXRpb24tWyNEREQzQzBdLzQwIHVuZGVybGluZS1vZmZzZXQtMiBob3Zlcjp0ZXh0LVsjRkZGRkZGXSIKICAgICAgICAgICAgdGl0bGU9IlBoeXNpY3MgY2hlY2tlZCBhZ2FpbnN0IGFuIGluZGVwZW5kZW50IElTTyAxMzc4OCBjbG9zZWQtZm9ybSBkZXJpdmF0aW9uOiAxNzYgY2FzZXMsIG1heCBkZXZpYXRpb24gMC4wMCIKICAgICAgICAgID4KICAgICAgICAgICAgUGh5c2ljcyBjaGVjayA8c3Ryb25nIGNsYXNzTmFtZT0idGV4dC1bI0ZGRkZGRl0iPklTTyAxMzc4OCDCtyAxNzYgY2FzZXMgwrcgMC4wMDwvc3Ryb25nPgogICAgICAgICAgPC9hPgogICAgICAgIDwvc3Bhbj4KICAgICAgPC9kaXY+CiAgICA8L2Zvb3Rlcj4KICApOwp9Cg==
+"use client";
+
+import type { RadarResponse } from "@/lib/types";
+
+interface KpiStripProps {
+  kpis: RadarResponse["kpis"];
+  // While the first radar response is still loading, show dashes and a
+  // "Loading…" label instead of zeros: zeros would falsely claim
+  // "0 homes scanned".
+  loading?: boolean;
+}
+
+export function KpiStrip({ kpis, loading = false }: KpiStripProps) {
+  if (loading) {
+    return (
+      <footer
+        data-testid="kpi-strip"
+        className="kiro-glass no-print z-20 flex flex-wrap items-center justify-between gap-3 border-x-0 border-b-0 border-t border-[#F2E9D8]/20 px-4 py-2 text-xs"
+      >
+        <span className="font-display text-sm font-bold text-[#F2E9D8]">
+          Loading live radar data…
+        </span>
+        <span className="font-mono-num text-[11px] text-[#DDD3C0]">
+          Avg EPC N/A · Below 2030 C N/A · Assumed fabric N/A
+        </span>
+      </footer>
+    );
+  }
+  return (
+    <footer
+      data-testid="kpi-strip"
+      className="kiro-glass no-print z-20 flex flex-wrap items-center justify-between gap-3 border-x-0 border-b-0 border-t border-[#F2E9D8]/20 px-4 py-2 text-xs"
+    >
+      {/* Primary narrative anchor */}
+      <div className="flex items-center gap-3">
+        <span className="font-display text-sm font-bold text-[#F2E9D8]">
+          <span data-testid="kpi-scanned" className="font-mono-num text-[#BFB0E8]">
+            {kpis.scannedCount}
+          </span>{" "}
+          homes scanned
+        </span>
+        <span aria-hidden="true" className="text-[#F2E9D8]/25">
+          |
+        </span>
+        <span className="font-mono-num font-bold text-[#F08CA2]">
+          {kpis.criticalMouldCount} high mould risk
+        </span>
+      </div>
+
+      {/* Inline secondary metrics */}
+      <div className="font-mono-num flex flex-wrap items-center gap-4 text-[11px] text-[#DDD3C0]">
+        <span>
+          Avg EPC{" "}
+          <strong className="text-[#FFFFFF]">
+            {kpis.avgEpcBand}
+            {kpis.avgEpcScore !== null ? ` (${kpis.avgEpcScore})` : ""}
+          </strong>
+        </span>
+        <span>
+          Below 2030 C <strong className="text-[#FFB37A]">{kpis.belowCPercent}%</strong>
+        </span>
+        <span>
+          Assumed fabric <strong className="text-[#FFFFFF]">{kpis.assumedFabricRatePct}%</strong>
+        </span>
+        <span>
+          <a
+            href="https://github.com/vaibhav4046/mouldergeist/blob/main/docs/validation.md"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#DDD3C0] underline decoration-[#DDD3C0]/40 underline-offset-2 hover:text-[#FFFFFF]"
+            title="Physics checked against an independent ISO 13788 closed-form derivation: 176 cases, max deviation 0.00"
+          >
+            Physics check <strong className="text-[#FFFFFF]">ISO 13788 · 176 cases · 0.00</strong>
+          </a>
+        </span>
+      </div>
+    </footer>
+  );
+}

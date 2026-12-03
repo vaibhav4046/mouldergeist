@@ -1,1 +1,55 @@
-IyBDb250cmlidXRpbmcgdG8gTW91bGRlckdlaXN0CgpNb3VsZGVyR2Vpc3QgaXMgYSBLaXJvd2VlbiAyMDI2IGhhY2thdGhvbiBlbnRyeSwgYnVpbHQgaW4gcHVibGljIHVuZGVyIHRoZQpNSVQgbGljZW5jZS4gQ29udHJpYnV0aW9ucyBhcmUgd2VsY29tZSwgYW5kIHRoZSBwaHlzaWNzIGhvbmVzdHkgcnVsZXMgYmVsb3cKYXJlIG5vbi1uZWdvdGlhYmxlOiB0aGlzIHRvb2wgZXN0aW1hdGVzIG1vdWxkIHJpc2sgZm9yIHJlYWwgaG9tZXMsIHNvIGEKd3JvbmcgbnVtYmVyIGlzIHdvcnNlIHRoYW4gYSBtaXNzaW5nIGZlYXR1cmUuCgojIyBHcm91bmQgcnVsZXMKCi0gKipOZXZlciBmYWJyaWNhdGUgZGF0YS4qKiBBIG1pc3NpbmcgdmFsdWUgcmVuZGVycyBhcyB1bmF2YWlsYWJsZSwgbmV2ZXIKICBhcyB6ZXJvLiBBIGZhaWxlZCB1cHN0cmVhbSBBUEkgcmVuZGVycyBhcyBvZmZsaW5lLCBuZXZlciBhcyAiMCBhbGVydHMiLgotICoqTmV2ZXIgY2xhaW0gYSBkaWFnbm9zaXMuKiogVGhlIHByb2R1Y3Qgc2hvd3MgbW9kZWxsZWQgZXN0aW1hdGVzLCBub3QKICBpbnNwZWN0aW9ucy4gVGhlIGJhbm5lZC13b3JkaW5nIGxpc3QgaW4gYHNjcmlwdHMvYmFubmVkLXdvcmRpbmcubWpzYAogIChlbmZvcmNlZCBieSBgbm9kZSBzY3JpcHRzL3dvcmRpbmctY2hlY2subWpzYCBpbiBDSSkgYmxvY2tzIGRpYWdub3N0aWMKICBhbmQgYmxhbWUgdGVybXMgZnJvbSBVSSBjb3B5LgotICoqQ2l0ZSBldmVyeSBjb25zdGFudC4qKiBQaHlzaWNzIGFuZCBsYXcgY29uc3RhbnRzIGNhcnJ5IGEgYC8vIHNvdXJjZTpgCiAgY29tbWVudCBuYW1pbmcgdGhlIHN0YW5kYXJkIGFuZCB0aGUgdmVyaWZpY2F0aW9uIHN0YXR1cywgcGVyCiAgYC5raXJvL3N0ZWVyaW5nL3NjaWVuY2UubWRgLgotICoqVGVzdHMgZm9yIGV2ZXJ5IGZpeC4qKiBSdW4gYG5wbSB0ZXN0YCwgYG5weCB0c2MgLS1ub0VtaXRgLAogIGBub2RlIHNjcmlwdHMvcmVwby1ndWFyZC5tanNgLCBgbm9kZSBzY3JpcHRzL3dvcmRpbmctY2hlY2subWpzYCwgYW5kCiAgYG5wbSBydW4gYnVpbGRgIGJlZm9yZSBvcGVuaW5nIGEgUFIuIEUyRTogYG5wbSBydW4gZTJlYC4KCiMjIEdvb2QgZmlyc3QgaXNzdWVzCgotICoqQWRkIGEgbmV3IG5hdGlvbiBncmFudCBzb3VyY2UuKiogVGhlIGdyYW50IHNpZ25wb3N0aW5nIGluCiAgYHNyYy9saWIvdWstZ3JhbnRzLnRzYCBpcyBuYXRpb24tZ2F0ZWQgKEVuZ2xhbmQgLyBXYWxlcyAvIFNjb3RsYW5kKS4KICBBZGQgYSByZWFsIHNjaGVtZSB3aXRoIGl0cyBvZmZpY2lhbCBlbGlnaWJpbGl0eSB0ZXh0LCBpdHMgc291cmNlIFVSTCwKICBhbmQgYSB0ZXN0IGFzc2VydGluZyBpdCBvbmx5IGFwcGVhcnMgZm9yIGl0cyBuYXRpb24uCi0gKipBZGQgYSBuZXcgZmFicmljIGd1YXJkLioqIFRoZSBGaXgtSXQgcGxhbm5lciBpbiBgc3JjL2xpYi9hdXRvcmVzZWFyY2gudHNgCiAgZGlzY2FyZHMgbWVhc3VyZXMgdGhhdCB3b3JzZW4gZGFtcCAoZm9yIGV4YW1wbGUgY2F2aXR5IGZpbGwgb24gc29saWQKICBicmljaykuIEFkZCBhIGd1YXJkIGZvciBhIHJlYWwgcGh5c2ljYWwgY29uc3RyYWludCwgd2l0aCBhIHJlZ3Jlc3Npb24KICB0ZXN0IHByb3ZpbmcgYSBtZWFzdXJlIHRoYXQgYnJlYWtzIGl0IGlzIGRpc2NhcmRlZC4KLSAqKkFkZCBhIG5ldyBhc3N1bWVkLWZhYnJpYyBhdWRpdCBydWxlLioqIFRoZSBFUEMgYXVkaXQgaW4KICBgc3JjL2xpYi9yYWRhci1zZXJ2aWNlLnRzYCBmbGFncyBgKGFzc3VtZWQpYCBmYWJyaWMgZmllbGRzLiBFeHRlbmQgaXQKICB0byBhIG5ldyBFUEMgZmllbGQsIHdpdGggYSB0ZXN0IHByb3ZpbmcgdGhlIGZpZWxkIGlzIHN1cmZhY2VkIGluIHRoZQogIGF1ZGl0IGJhZGdlIGFuZCB0aGUgcGVyLWhvbWUgY29uZmlkZW5jZSBsYWJlbC4KLSAqKkFkZCBhIHdvcmtlZCBleGFtcGxlIHRvIHRoZSBsZWFybmVyIGd1aWRlLioqIFBpY2sgYSByZWFsIHdhbGwgdHlwZSBhbmQKICBpbmRvb3IgY29uZGl0aW9uLCBydW4gYGFzc2Vzc1Z0dFJpc2tgLCBhbmQgYWRkIHRoZSB2ZXJpZmllZCBudW1iZXJzIHRvCiAgYGRvY3MvZW5naW5lLWxlYXJuZXItZ3VpZGUubWRgIHdpdGggdGhlIGlucHV0cyBzdGF0ZWQuCgojIyBIb3cgdG8gcnVuIGl0CgpgYGBiYXNoCm5wbSBpbnN0YWxsCm5wbSBydW4gZGV2ICAgICAgICAjIGh0dHA6Ly9sb2NhbGhvc3Q6MzAwMApucG0gdGVzdCAgICAgICAgICAgIyBWaXRlc3Qgc3VpdGUKbnBtIHJ1biBlMmUgICAgICAgICMgUGxheXdyaWdodCBlbmQtdG8tZW5kIChDaHJvbWl1bSkKbnBtIHJ1biBidWlsZCAgICAgICMgcHJvZHVjdGlvbiBidWlsZApgYGAKCkNvcHkgYC5lbnYuZXhhbXBsZWAgdG8gYC5lbnYubG9jYWxgIGZvciB0aGUgb3B0aW9uYWwga2V5cyAoYEVQQ19BUElfS0VZYApmb3IgbGl2ZSBNSENMRyBFUEMgZGF0YSwgYEdST1FfQVBJX0tFWWAgZm9yIHRoZSB2b2ljZSBhc3Npc3RhbnQgYW5kIEZpeC1JdApwbGFubmVyLCBgRUxFVkVOTEFCU19BUElfS0VZYCBmb3Igc3Bva2VuIGJyaWVmaW5ncywgYFJFRElTX1VSTGAgZm9yIHRoZQpzaGFyZWQgY2FjaGUpLiBXaXRob3V0IGtleXMgdGhlIGFwcCBydW5zIG9uIGNhY2hlZCBzbmFwc2hvdHMgYW5kCmRldGVybWluaXN0aWMgZmFsbGJhY2tzLCBjbGVhcmx5IGxhYmVsbGVkLgo=
+# Contributing to MoulderGeist
+
+MoulderGeist is a Kiroween 2026 hackathon entry, built in public under the
+MIT licence. Contributions are welcome, and the physics honesty rules below
+are non-negotiable: this tool estimates mould risk for real homes, so a
+wrong number is worse than a missing feature.
+
+## Ground rules
+
+- **Never fabricate data.** A missing value renders as unavailable, never
+  as zero. A failed upstream API renders as offline, never as "0 alerts".
+- **Never claim a diagnosis.** The product shows modelled estimates, not
+  inspections. The banned-wording list in `scripts/banned-wording.mjs`
+  (enforced by `node scripts/wording-check.mjs` in CI) blocks diagnostic
+  and blame terms from UI copy.
+- **Cite every constant.** Physics and law constants carry a `// source:`
+  comment naming the standard and the verification status, per
+  `.kiro/steering/science.md`.
+- **Tests for every fix.** Run `npm test`, `npx tsc --noEmit`,
+  `node scripts/repo-guard.mjs`, `node scripts/wording-check.mjs`, and
+  `npm run build` before opening a PR. E2E: `npm run e2e`.
+
+## Good first issues
+
+- **Add a new nation grant source.** The grant signposting in
+  `src/lib/uk-grants.ts` is nation-gated (England / Wales / Scotland).
+  Add a real scheme with its official eligibility text, its source URL,
+  and a test asserting it only appears for its nation.
+- **Add a new fabric guard.** The Fix-It planner in `src/lib/autoresearch.ts`
+  discards measures that worsen damp (for example cavity fill on solid
+  brick). Add a guard for a real physical constraint, with a regression
+  test proving a measure that breaks it is discarded.
+- **Add a new assumed-fabric audit rule.** The EPC audit in
+  `src/lib/radar-service.ts` flags `(assumed)` fabric fields. Extend it
+  to a new EPC field, with a test proving the field is surfaced in the
+  audit badge and the per-home confidence label.
+- **Add a worked example to the learner guide.** Pick a real wall type and
+  indoor condition, run `assessVttRisk`, and add the verified numbers to
+  `docs/engine-learner-guide.md` with the inputs stated.
+
+## How to run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # Vitest suite
+npm run e2e        # Playwright end-to-end (Chromium)
+npm run build      # production build
+```
+
+Copy `.env.example` to `.env.local` for the optional keys (`EPC_API_KEY`
+for live MHCLG EPC data, `GROQ_API_KEY` for the voice assistant and Fix-It
+planner, `ELEVENLABS_API_KEY` for spoken briefings, `REDIS_URL` for the
+shared cache). Without keys the app runs on cached snapshots and
+deterministic fallbacks, clearly labelled.

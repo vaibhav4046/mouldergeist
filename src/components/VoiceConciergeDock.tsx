@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import { ArchivistPortrait } from "@/components/ArchivistPortrait";
 import {
+  computeAdaptivePauseMs,
   createMicMonitor,
   isHaltCommand,
   isLikelySelfEcho,
@@ -105,6 +106,7 @@ export function VoiceConciergeDock({
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [duplexActive, setDuplexActive] = useState(false);
+  const [langMode, setLangMode] = useState<"any" | "uk-fast">("any");
   const [micMuted, setMicMuted] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -113,7 +115,7 @@ export function VoiceConciergeDock({
   const [muted, setMuted] = useState(false);
   const [interimText, setInterimText] = useState("");
   const [replyText, setReplyText] = useState(
-    "Ask about cold walls, air quality, or start a live call.",
+    "Ask in any language, chat with the Archivist, or start a live call.",
   );
   const [messages, setMessages] = useState<ChatTurn[]>([]);
 
@@ -127,7 +129,10 @@ export function VoiceConciergeDock({
   const duplexChunksRef = useRef<BlobPart[]>([]);
   const turnTimerRef = useRef<number | null>(null);
   const pendingUtteranceRef = useRef("");
+  const hasLiveInterimRef = useRef(false);
   const processedResultIdxRef = useRef(0);
+  const langModeRef = useRef<"any" | "uk-fast">("any");
+  langModeRef.current = langMode;
 
   const duplexActiveRef = useRef(false);
   const micMutedRef = useRef(false);
@@ -145,7 +150,10 @@ export function VoiceConciergeDock({
   messagesRef.current = messages;
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    transcriptEndRef.current?.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
   }, [messages, interimText]);
 
   useEffect(() => {
@@ -203,11 +211,11 @@ export function VoiceConciergeDock({
     hardStopAudio("Listening, go ahead...");
   }
 
-  async function askArchivist(message: string) {
+  async function askArchivist(message: string, detectedLanguage?: string) {
     const trimmed = message.trim();
     if (!trimmed) return;
 
-    if (isHaltCommand(trimmed)) {
+    if (isHaltCommand(trimmed) && (speakingRef.current || thinkingRef.current)) {
       hardStopAudio(duplexActiveRef.current ? "Paused. Go ahead whenever you're ready." : "Stopped speaking.");
       return;
     }
@@ -246,6 +254,7 @@ export function VoiceConciergeDock({
           currentPostcode,
           indoorTempC,
           indoorRhPct,
+          detectedLanguage,
           history: priorHistory,
           interrupted: wasInterrupted,
           selectedProperty: selectedProperty
@@ -253,7 +262,11 @@ export function VoiceConciergeDock({
                 label: selectedProperty.property.label,
                 hauntScore: selectedProperty.vtt.hauntScore,
                 epcBand: selectedProperty.property.currentBand,
+                epcScore: selectedProperty.property.currentScore,
                 walls: selectedProperty.property.walls,
+                surfaceTempC: Number(selectedProperty.vtt.surfaceTempC.toFixed(1)),
+                surfaceRhPct: Math.round(selectedProperty.vtt.surfaceRhPct),
+                vttIndex: Number(selectedProperty.vtt.vttIndex.toFixed(2)),
               }
             : undefined,
           liveContext: {
@@ -277,14 +290,15 @@ export function VoiceConciergeDock({
       const json = (await res.json()) as {
         reply?: string;
         action?: VoiceAction | null;
+        lang?: string;
         error?: string;
       };
 
       const nextReply =
         json.reply ??
         (res.status === 429
-          ? "Give me a moment, then ask again."
-          : "Done. Tell me what street or check you'd like next.");
+          ? "Give me a brief breath, companion, then ask again."
+          : "Done. Tell me which street, wall, or question you'd like next.");
       activeSpokenRef.current = nextReply;
       setReplyText(nextReply);
       appendTurn("assistant", nextReply);
@@ -304,7 +318,7 @@ export function VoiceConciergeDock({
             onStart: () => syncSpeakingState(true),
             onEnd: () => syncSpeakingState(false),
           },
-          { role, signal: turnAbort.signal },
+          { role, lang: json.lang, signal: turnAbort.signal },
         );
       }
     } catch (err) {
@@ -355,7 +369,8 @@ export function VoiceConciergeDock({
 
     try {
       const rec = new SR();
-      rec.lang = "en-GB";
+      rec.lang =
+        typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-GB";
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
@@ -382,9 +397,20 @@ export function VoiceConciergeDock({
         const combinedCheck = [finalizedDelta, interim].filter(Boolean).join(" ").trim();
         if (!combinedCheck) return;
 
-        // Instant zero-latency halt on natural human pause words
-        if (isHaltCommand(combinedCheck) && (speakingRef.current || thinkingRef.current)) {
+        // Instant zero-latency halt on unambiguous halt cues while assistant is speaking;
+        // defer ambiguous openers ("wait", "hold on") until finalized so "Wait, what about Cardiff?" is never dropped.
+        const unambiguousInterimHalt =
+          Boolean(finalizedDelta) ||
+          /^(?:stop|pause|quiet|be quiet|cancel|ruko|bas|para|detente|arrête|arrete|stopp)\b/i.test(
+            combinedCheck,
+          );
+        if (
+          unambiguousInterimHalt &&
+          isHaltCommand(combinedCheck) &&
+          (speakingRef.current || thinkingRef.current)
+        ) {
           pendingUtteranceRef.current = "";
+          hasLiveInterimRef.current = false;
           setInterimText("");
           hardStopAudio("Paused. Go ahead whenever you're ready.");
           return;
@@ -406,12 +432,19 @@ export function VoiceConciergeDock({
           pendingUtteranceRef.current = `${pendingUtteranceRef.current} ${finalizedDelta}`.trim();
         }
 
+        hasLiveInterimRef.current = interim.length > 0;
         const displayInterim = [pendingUtteranceRef.current, interim].filter(Boolean).join(" ").trim();
         setInterimText(displayInterim);
 
-        if (pendingUtteranceRef.current) {
-          if (turnTimerRef.current !== null) window.clearTimeout(turnTimerRef.current);
-          turnTimerRef.current = window.setTimeout(flushPendingRecognitionTurn, 580);
+        // Cancel pending flush timer whenever speaker is still mid-clause in interim text,
+        // and use adaptive pause tolerance so natural mid-thought pauses never chop sentences.
+        if (turnTimerRef.current !== null) {
+          window.clearTimeout(turnTimerRef.current);
+          turnTimerRef.current = null;
+        }
+        if (pendingUtteranceRef.current && !hasLiveInterimRef.current) {
+          const pauseMs = computeAdaptivePauseMs(pendingUtteranceRef.current);
+          turnTimerRef.current = window.setTimeout(flushPendingRecognitionTurn, pauseMs);
         }
       };
 
@@ -470,13 +503,13 @@ export function VoiceConciergeDock({
         setThinking(true);
         try {
           const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
-          const json = (await res.json()) as { text?: string };
+          const json = (await res.json()) as { text?: string; language?: string };
           const spoken = json.text?.trim() ?? "";
           if (spoken && duplexActiveRef.current && !micMutedRef.current) {
-            if (isHaltCommand(spoken)) {
+            if (isHaltCommand(spoken) && (speakingRef.current || thinkingRef.current)) {
               hardStopAudio("Paused. Go ahead whenever you're ready.");
             } else if (!isLikelySelfEcho(spoken, activeSpokenRef.current, true)) {
-              await askArchivist(spoken);
+              await askArchivist(spoken, json.language);
             }
           }
         } catch {
@@ -547,11 +580,20 @@ export function VoiceConciergeDock({
     setMicMuted(false);
     setListening(true);
 
+    const canUseWhisperMic =
+      typeof navigator !== "undefined" &&
+      typeof navigator.mediaDevices?.getUserMedia === "function" &&
+      typeof MediaRecorder !== "undefined";
+
+    // In "any" language mode, route live speech through Groq Whisper (99+ languages auto-recognised)
+    // whenever MediaRecorder is available. In "uk-fast" mode, use instant browser SpeechRecognition.
     let hasContinuousSr = false;
-    try {
-      hasContinuousSr = startDuplexSpeechRecognition();
-    } catch {
-      hasContinuousSr = false;
+    if (langModeRef.current === "uk-fast" || !canUseWhisperMic) {
+      try {
+        hasContinuousSr = startDuplexSpeechRecognition();
+      } catch {
+        hasContinuousSr = false;
+      }
     }
 
     if (typeof navigator !== "undefined" && typeof navigator.mediaDevices?.getUserMedia === "function") {
@@ -568,12 +610,17 @@ export function VoiceConciergeDock({
             onTurnSilence: () => {
               if (!hasContinuousSr && duplexRecRef.current?.state === "recording") {
                 duplexRecRef.current.stop();
-              } else if (hasContinuousSr && pendingUtteranceRef.current.trim()) {
+              } else if (
+                hasContinuousSr &&
+                pendingUtteranceRef.current.trim() &&
+                !hasLiveInterimRef.current
+              ) {
                 flushPendingRecognitionTurn();
               }
             },
           },
-          { bargeInHoldMs: 180, endOfTurnSilenceMs: 580 },
+          // Gentle 1150ms post-speech pause tolerance so natural thinking breaths never cut off speech
+          { bargeInHoldMs: 220, endOfTurnSilenceMs: 1150 },
         );
         if (!duplexActiveRef.current) {
           monitor.stop();
@@ -584,7 +631,7 @@ export function VoiceConciergeDock({
       } catch {
         if (!hasContinuousSr) {
           stopDuplexCall();
-          setReplyText("The Archivist cannot hear you: the microphone is blocked. Type a message below and I will answer in writing.");
+          setReplyText("Microphone permission was blocked. Type a message below to chat.");
           return;
         }
       }
@@ -594,7 +641,7 @@ export function VoiceConciergeDock({
       return;
     }
 
-    const greeting = `Hello. I have ${currentPostcode} open on the satellite atlas. Ask about cold walls, air quality, or another UK postcode.`;
+    const greeting = `Good evening, friend. I'm the Archivist, stitched together to watch over ${currentPostcode} with you. Speak in any language, pause whenever you like, and ask about cold walls or simply say hello.`;
     activeSpokenRef.current = greeting;
     setReplyText(greeting);
     appendTurn("assistant", greeting);
@@ -641,10 +688,11 @@ export function VoiceConciergeDock({
     };
     const SR = w.SpeechRecognition ?? w.webkitSpeechRecognition;
 
-    if (SR) {
+    if (SR && langModeRef.current === "uk-fast") {
       try {
         const rec = new SR();
-        rec.lang = "en-GB";
+        rec.lang =
+          typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-GB";
         rec.continuous = false;
         rec.interimResults = false;
         rec.maxAlternatives = 1;
@@ -681,9 +729,9 @@ export function VoiceConciergeDock({
           setThinking(true);
           try {
             const res = await fetch("/api/voice/transcribe", { method: "POST", body: fd });
-            const json = (await res.json()) as { text?: string };
+            const json = (await res.json()) as { text?: string; language?: string };
             if (json.text?.trim()) {
-              await askArchivist(json.text);
+              await askArchivist(json.text, json.language);
             } else {
               setReplyText("I didn't catch that clearly. Type your request or tap a quick prompt.");
             }
@@ -699,9 +747,9 @@ export function VoiceConciergeDock({
         window.setTimeout(() => {
           if (rec.state === "recording") rec.stop();
           setListening(false);
-        }, 4500);
+        }, 12000);
       } catch {
-        setReplyText("The Archivist cannot hear you: microphone permission was denied. Type your question below and I will answer in writing.");
+        setReplyText("Microphone permission was denied. Type your question anytime below.");
         setListening(false);
       }
     } else {
@@ -729,13 +777,14 @@ export function VoiceConciergeDock({
   return (
     <div
       data-testid="voice-concierge-dock"
-      className="kiro-glass no-print relative z-30 mx-3 mb-3 flex max-h-[min(74vh,460px)] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:absolute sm:bottom-3 sm:left-[calc(50%+68px)] sm:right-auto sm:mx-0 sm:mb-0 sm:w-[22.5rem] sm:-translate-x-1/2 2xl:left-1/2 2xl:w-[25rem]"
+      className="kiro-glass no-print relative z-30 mx-3 mb-3 flex max-h-[min(74vh,460px)] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl shadow-[0_14px_38px_rgba(6,4,14,0.88)] sm:absolute sm:right-28 sm:bottom-3 sm:left-auto sm:mx-0 sm:mb-0 sm:w-[19rem] xl:w-[21.5rem] 2xl:w-[23.5rem]"
     >
       {/* Compact Header Bar: strictly max 2 shrink-0 right controls so Stop / End / Title NEVER overlap */}
       <div className="flex items-center justify-between gap-2 p-2.5">
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
+          aria-expanded={expanded}
           className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
         >
           <ArchivistPortrait
@@ -877,6 +926,21 @@ export function VoiceConciergeDock({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLangMode((m) => (m === "any" ? "uk-fast" : "any"))}
+                data-testid="voice-lang-toggle"
+                aria-pressed={langMode === "any"}
+                title={
+                  langMode === "any"
+                    ? "Recognise any language via Whisper"
+                    : "Fast browser live captions (device language)"
+                }
+                className="shrink-0 rounded-lg border border-[#F2E9D8]/22 bg-[#1A1326] px-2 py-1 text-[10px] font-bold text-[#BFB0E8] hover:border-[#E87A2E] hover:text-[#F2E9D8]"
+              >
+                {langMode === "any" ? "Any Lang" : "Fast SR"}
+              </button>
+
               {(speaking || thinking) && (
                 <button
                   type="button"
@@ -912,6 +976,9 @@ export function VoiceConciergeDock({
           {/* Multi-turn conversation log */}
           {(messages.length > 0 || interimText) && (
             <div
+              role="log"
+              aria-live="polite"
+              aria-label="Conversation with the Archivist"
               data-testid="voice-transcript"
               className="max-h-36 space-y-1.5 overflow-y-auto rounded-xl border border-[#F2E9D8]/16 bg-[#0E0A16]/92 p-2 text-[11px]"
             >
@@ -958,10 +1025,10 @@ export function VoiceConciergeDock({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask e.g. 'Should I open my window?'"
+              placeholder="Ask in any language, or 'What is your name?'"
               aria-label="Ask the Archivist a question"
               data-testid="voice-text-input"
-              className="w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/90 px-2.5 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/50"
+              className="w-full rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/90 px-2.5 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/75"
             />
             <button
               type="submit"

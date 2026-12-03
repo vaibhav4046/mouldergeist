@@ -1,1 +1,215 @@
-Ly8gc3JjL2xpYi9jb3VuY2lsLXRyaWFnZS50cwovLyBEZXRlcm1pbmlzdGljIHN0cmVldC1sZXZlbCBISFNSUyAvIEF3YWFiJ3MgTGF3IHByaW9yaXR5IHJhbmtpbmcgYW5kIFJGQy00MTgwCi8vIGZvcm11bGEtaW5qZWN0aW9uLXNhZmUgQ1NWIGV4cG9ydCBmb3IgVUsgbG9jYWwgYXV0aG9yaXRpZXMsIGhvdXNpbmcgYXNzb2NpYXRpb25zLCBhbmQgTUhDTEcuCgppbXBvcnQgdHlwZSB7IFBvc3Rjb2RlSW5mbywgUmFkYXJQcm9wZXJ0eSwgV2VhdGhlclNuYXBzaG90IH0gZnJvbSAiQC9saWIvdHlwZXMiOwppbXBvcnQgeyBkZXNjcmliZUZsb29kcyB9IGZyb20gIkAvbGliL2Zsb29kLWxhYmVscyI7CmltcG9ydCB0eXBlIHsgVWtPcGVuQ29udGV4dCB9IGZyb20gIkAvbGliL3VrLW9wZW4tZGF0YSI7CgpleHBvcnQgdHlwZSBUcmlhZ2VQcmlvcml0eVRpZXIgPSAiSW1tZWRpYXRlIiB8ICJQcmlvcml0eSIgfCAiTW9uaXRvciI7CgpleHBvcnQgaW50ZXJmYWNlIENvdW5jaWxUcmlhZ2VSb3cgewogIHJhbms6IG51bWJlcjsKICB0aWVyOiBUcmlhZ2VQcmlvcml0eVRpZXI7CiAgY2VydGlmaWNhdGVOdW1iZXI6IHN0cmluZzsKICB1cHJuOiBzdHJpbmc7CiAgbGFiZWw6IHN0cmluZzsKICBwb3N0Y29kZTogc3RyaW5nOwogIGVwY0JhbmQ6IHN0cmluZzsKICBlcGNTY29yZTogbnVtYmVyOwogIHdhbGxzOiBzdHJpbmc7CiAgYXNzdW1lZEZpZWxkc0NvdW50OiBudW1iZXI7CiAgaGF1bnRTY29yZTogbnVtYmVyOwogIHZ0dEluZGV4OiBudW1iZXI7CiAgc3VyZmFjZVRlbXBDOiBudW1iZXI7CiAgc3VyZmFjZVJoUGN0OiBudW1iZXI7CiAgY29tcGxpYW50MjAzMDogYm9vbGVhbjsKICByZWFzb25zOiBzdHJpbmdbXTsKfQoKZXhwb3J0IGludGVyZmFjZSBDb3VuY2lsVHJpYWdlU3VtbWFyeSB7CiAgdG90YWxIb21lczogbnVtYmVyOwogIGltbWVkaWF0ZUNvdW50OiBudW1iZXI7CiAgcHJpb3JpdHlDb3VudDogbnVtYmVyOwogIG1vbml0b3JDb3VudDogbnVtYmVyOwogIGJlbG93MjAzMENvdW50OiBudW1iZXI7CiAgYXNzdW1lZEZhYnJpY0NvdW50OiBudW1iZXI7CiAgcm93czogQ291bmNpbFRyaWFnZVJvd1tdOwp9Cgpjb25zdCBUSUVSX1dFSUdIVDogUmVjb3JkPFRyaWFnZVByaW9yaXR5VGllciwgbnVtYmVyPiA9IHsKICBJbW1lZGlhdGU6IDAsCiAgUHJpb3JpdHk6IDEsCiAgTW9uaXRvcjogMiwKfTsKCmV4cG9ydCBmdW5jdGlvbiByYW5rQ291bmNpbFRyaWFnZSgKICBwcm9wZXJ0aWVzOiBSYWRhclByb3BlcnR5W10sCiAgcG9zdGNvZGU6IFBvc3Rjb2RlSW5mbywKKTogQ291bmNpbFRyaWFnZVN1bW1hcnkgewogIGNvbnN0IG1hcHBlZDogT21pdDxDb3VuY2lsVHJpYWdlUm93LCAicmFuayI+W10gPSBwcm9wZXJ0aWVzLm1hcCgoaXRlbSkgPT4gewogICAgY29uc3QgeyBwcm9wZXJ0eSwgdnR0LCBtZWVzIH0gPSBpdGVtOwogICAgY29uc3QgcmVhc29uczogc3RyaW5nW10gPSBbXTsKICAgIGlmICh2dHQuaGF1bnRTY29yZSA+PSA2NSB8fCB2dHQudnR0SW5kZXggPj0gMy4wKSB7CiAgICAgIHJlYXNvbnMucHVzaCgiSGlnaCBjb25kZW5zYXRpb24gcmlzayIpOwogICAgfQogICAgaWYgKCFtZWVzLmNvbXBsaWFudDIwMzApIHsKICAgICAgcmVhc29ucy5wdXNoKCJCZWxvdyAyMDMwIEVQQyBDIik7CiAgICB9CiAgICBpZiAocHJvcGVydHkuYXVkaXQuYXNzdW1lZEZpZWxkcy5sZW5ndGggPiAwKSB7CiAgICAgIHJlYXNvbnMucHVzaChgQXNzdW1lZCBmYWJyaWMgKCR7cHJvcGVydHkuYXVkaXQuYXNzdW1lZEZpZWxkcy5sZW5ndGh9KWApOwogICAgfQogICAgaWYgKHR5cGVvZiBwb3N0Y29kZS5pbWREZWNpbGUgPT09ICJudW1iZXIiICYmIHBvc3Rjb2RlLmltZERlY2lsZSA8PSAyKSB7CiAgICAgIHJlYXNvbnMucHVzaChgSU1EIERlY2lsZSAke3Bvc3Rjb2RlLmltZERlY2lsZX1gKTsKICAgIH0KCiAgICBjb25zdCB0aWVyOiBUcmlhZ2VQcmlvcml0eVRpZXIgPQogICAgICB2dHQuaGF1bnRTY29yZSA+PSA2NSB8fCB2dHQudnR0SW5kZXggPj0gMy4wCiAgICAgICAgPyAiSW1tZWRpYXRlIgogICAgICAgIDogdnR0LmhhdW50U2NvcmUgPj0gNDAgfHwgIW1lZXMuY29tcGxpYW50MjAzMAogICAgICAgICAgPyAiUHJpb3JpdHkiCiAgICAgICAgICA6ICJNb25pdG9yIjsKCiAgICByZXR1cm4gewogICAgICB0aWVyLAogICAgICBjZXJ0aWZpY2F0ZU51bWJlcjogcHJvcGVydHkuY2VydGlmaWNhdGVOdW1iZXIsCiAgICAgIHVwcm46IHByb3BlcnR5LnVwcm4sCiAgICAgIGxhYmVsOiBwcm9wZXJ0eS5sYWJlbCwKICAgICAgcG9zdGNvZGU6IHByb3BlcnR5LnBvc3Rjb2RlIHx8IHBvc3Rjb2RlLm5vcm1hbGl6ZWQsCiAgICAgIGVwY0JhbmQ6IHByb3BlcnR5LmN1cnJlbnRCYW5kLAogICAgICBlcGNTY29yZTogcHJvcGVydHkuY3VycmVudFNjb3JlLAogICAgICB3YWxsczogcHJvcGVydHkud2FsbHMsCiAgICAgIGFzc3VtZWRGaWVsZHNDb3VudDogcHJvcGVydHkuYXVkaXQuYXNzdW1lZEZpZWxkcy5sZW5ndGgsCiAgICAgIGhhdW50U2NvcmU6IHZ0dC5oYXVudFNjb3JlLAogICAgICB2dHRJbmRleDogTnVtYmVyKHZ0dC52dHRJbmRleC50b0ZpeGVkKDIpKSwKICAgICAgc3VyZmFjZVRlbXBDOiBOdW1iZXIodnR0LnN1cmZhY2VUZW1wQy50b0ZpeGVkKDEpKSwKICAgICAgc3VyZmFjZVJoUGN0OiBNYXRoLnJvdW5kKHZ0dC5zdXJmYWNlUmhQY3QpLAogICAgICBjb21wbGlhbnQyMDMwOiBtZWVzLmNvbXBsaWFudDIwMzAsCiAgICAgIHJlYXNvbnMsCiAgICB9OwogIH0pOwoKICBtYXBwZWQuc29ydCgoYSwgYikgPT4gewogICAgaWYgKFRJRVJfV0VJR0hUW2EudGllcl0gIT09IFRJRVJfV0VJR0hUW2IudGllcl0pIHsKICAgICAgcmV0dXJuIFRJRVJfV0VJR0hUW2EudGllcl0gLSBUSUVSX1dFSUdIVFtiLnRpZXJdOwogICAgfQogICAgaWYgKGIuaGF1bnRTY29yZSAhPT0gYS5oYXVudFNjb3JlKSByZXR1cm4gYi5oYXVudFNjb3JlIC0gYS5oYXVudFNjb3JlOwogICAgaWYgKGEuZXBjU2NvcmUgIT09IGIuZXBjU2NvcmUpIHJldHVybiBhLmVwY1Njb3JlIC0gYi5lcGNTY29yZTsKICAgIHJldHVybiBhLnVwcm4ubG9jYWxlQ29tcGFyZShiLnVwcm4pOwogIH0pOwoKICBjb25zdCByb3dzOiBDb3VuY2lsVHJpYWdlUm93W10gPSBtYXBwZWQubWFwKChyb3csIGkpID0+ICh7CiAgICAuLi5yb3csCiAgICByYW5rOiBpICsgMSwKICB9KSk7CgogIHJldHVybiB7CiAgICB0b3RhbEhvbWVzOiByb3dzLmxlbmd0aCwKICAgIGltbWVkaWF0ZUNvdW50OiByb3dzLmZpbHRlcigocikgPT4gci50aWVyID09PSAiSW1tZWRpYXRlIikubGVuZ3RoLAogICAgcHJpb3JpdHlDb3VudDogcm93cy5maWx0ZXIoKHIpID0+IHIudGllciA9PT0gIlByaW9yaXR5IikubGVuZ3RoLAogICAgbW9uaXRvckNvdW50OiByb3dzLmZpbHRlcigocikgPT4gci50aWVyID09PSAiTW9uaXRvciIpLmxlbmd0aCwKICAgIGJlbG93MjAzMENvdW50OiByb3dzLmZpbHRlcigocikgPT4gIXIuY29tcGxpYW50MjAzMCkubGVuZ3RoLAogICAgYXNzdW1lZEZhYnJpY0NvdW50OiByb3dzLmZpbHRlcigocikgPT4gci5hc3N1bWVkRmllbGRzQ291bnQgPiAwKS5sZW5ndGgsCiAgICByb3dzLAogIH07Cn0KCi8qKgogKiBFc2NhcGVzIGEgc2luZ2xlIENTViBjZWxsIHBlciBSRkMtNDE4MCBhbmQgbmV1dHJhbGl6ZXMgc3ByZWFkc2hlZXQgZm9ybXVsYSBpbmplY3Rpb24KICogKGxlYWRpbmcgPSwgKywgLSwgQCwgdGFiLCBvciBjYXJyaWFnZSByZXR1cm4pIHNvIGNvdW5jaWwgRXhjZWwgaW1wb3J0cyBzdGF5IHNhZmUuCiAqLwpleHBvcnQgZnVuY3Rpb24gZXNjYXBlQ3N2Q2VsbCh2YWx1ZTogdW5rbm93bik6IHN0cmluZyB7CiAgY29uc3QgcmF3ID0gdmFsdWUgPT09IG51bGwgfHwgdmFsdWUgPT09IHVuZGVmaW5lZCA/ICIiIDogU3RyaW5nKHZhbHVlKTsKICBjb25zdCBzYWZlID0gL15bPStcLUBcdFxyXS8udGVzdChyYXcpID8gYCcke3Jhd31gIDogcmF3OwogIGlmICgvWyIsXHJcbl0vLnRlc3Qoc2FmZSkpIHsKICAgIHJldHVybiBgIiR7c2FmZS5yZXBsYWNlKC8iL2csICciIicpfSJgOwogIH0KICByZXR1cm4gc2FmZTsKfQoKZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkQ291bmNpbFRyaWFnZUNzdigKICByb3dzOiBDb3VuY2lsVHJpYWdlUm93W10sCiAgcG9zdGNvZGU6IFBvc3Rjb2RlSW5mbywKICB3ZWF0aGVyOiBXZWF0aGVyU25hcHNob3QsCiAgdWtDb250ZXh0OiBVa09wZW5Db250ZXh0IHwgbnVsbCwKKTogc3RyaW5nIHsKICBjb25zdCBoZWFkZXJzID0gWwogICAgIlByaW9yaXR5IFJhbmsiLAogICAgIlRyaWFnZSBUaWVyIiwKICAgICJVUFJOIiwKICAgICJFUEMgQ2VydGlmaWNhdGUiLAogICAgIlByb3BlcnR5IExhYmVsIiwKICAgICJQb3N0Y29kZSIsCiAgICAiTG9jYWwgQXV0aG9yaXR5IiwKICAgICJMb2NhbCBBdXRob3JpdHkgR1NTIiwKICAgICJXYXJkIiwKICAgICJMU09BIiwKICAgICJMU09BIENvZGUiLAogICAgIlBhcmxpYW1lbnRhcnkgQ29uc3RpdHVlbmN5IiwKICAgICJOSFMgSGVhbHRoIEJvYXJkIiwKICAgICJJTUQgU2NhbGUiLAogICAgIklNRCBSYW5rIiwKICAgICJJTUQgRGVjaWxlIiwKICAgICJFUEMgQmFuZCIsCiAgICAiRVBDIFNjb3JlIiwKICAgICIyMDMwIEVQQy1DIFJlYWR5IiwKICAgICJXYWxsIEZhYnJpYyIsCiAgICAiQXNzdW1lZCBGYWJyaWMgRmllbGRzIiwKICAgICJNb2RlbGxlZCBNb3VsZCBSaXNrICgwLTEwMCkiLAogICAgIlZUVCBJbmRleCAoMC02KSIsCiAgICAiQ29ybmVyIFN1cmZhY2UgVGVtcCAoQykiLAogICAgIkNvcm5lciBTdXJmYWNlIFJIICglKSIsCiAgICAiT3V0ZG9vciBUZW1wIChDKSIsCiAgICAiT3V0ZG9vciBSSCAoJSkiLAogICAgIk91dGRvb3IgUE0yLjUgKHVnL20zKSIsCiAgICAiT3V0ZG9vciBOTzIgKHVnL20zKSIsCiAgICAiRmxvb2QgQ29udGV4dCIsCiAgICAiVHJpYWdlIFJlYXNvbnMiLAogICAgIk1vZGVsIENhdmVhdCIsCiAgXTsKCiAgY29uc3QgZmxvb2RMYWJlbCA9IHVrQ29udGV4dCA/IGRlc2NyaWJlRmxvb2RzKHVrQ29udGV4dC5mbG9vZHMpLmNzdkxhYmVsIDogIlVuYXZhaWxhYmxlIjsKCiAgY29uc3QgY2F2ZWF0ID0gIk1vZGVsIHNjcmVlbmluZyBlc3RpbWF0ZSBvbmx5OyBwaHlzaWNhbCBpbnNwZWN0aW9uIHJlcXVpcmVkIChub3QgbGVnYWwgYWR2aWNlKS4iOwoKICBjb25zdCBsaW5lczogc3RyaW5nW10gPSBbaGVhZGVycy5tYXAoZXNjYXBlQ3N2Q2VsbCkuam9pbigiLCIpXTsKICBmb3IgKGNvbnN0IHIgb2Ygcm93cykgewogICAgY29uc3QgbGluZSA9IFsKICAgICAgci5yYW5rLAogICAgICByLnRpZXIsCiAgICAgIHIudXBybiwKICAgICAgci5jZXJ0aWZpY2F0ZU51bWJlciwKICAgICAgci5sYWJlbCwKICAgICAgci5wb3N0Y29kZSwKICAgICAgcG9zdGNvZGUuYWRtaW5EaXN0cmljdCwKICAgICAgcG9zdGNvZGUuYWRtaW5EaXN0cmljdENvZGUgPz8gIiIsCiAgICAgIHBvc3Rjb2RlLmFkbWluV2FyZCA/PyAiIiwKICAgICAgcG9zdGNvZGUubHNvYSA/PyAiIiwKICAgICAgcG9zdGNvZGUubHNvYUNvZGUgPz8gIiIsCiAgICAgIHBvc3Rjb2RlLnBhcmxpYW1lbnRhcnlDb25zdGl0dWVuY3kgPz8gIiIsCiAgICAgIHBvc3Rjb2RlLm5oc0hlYWx0aEJvYXJkID8/ICIiLAogICAgICBwb3N0Y29kZS5pbWRTY2FsZU5hbWUgPz8gIiIsCiAgICAgIHBvc3Rjb2RlLmltZFJhbmsgPz8gIiIsCiAgICAgIHBvc3Rjb2RlLmltZERlY2lsZSA/PyAiIiwKICAgICAgci5lcGNCYW5kLAogICAgICByLmVwY1Njb3JlLAogICAgICByLmNvbXBsaWFudDIwMzAgPyAiWWVzIiA6ICJObyIsCiAgICAgIHIud2FsbHMsCiAgICAgIHIuYXNzdW1lZEZpZWxkc0NvdW50LAogICAgICByLmhhdW50U2NvcmUsCiAgICAgIHIudnR0SW5kZXgsCiAgICAgIHIuc3VyZmFjZVRlbXBDLAogICAgICByLnN1cmZhY2VSaFBjdCwKICAgICAgd2VhdGhlci5jdXJyZW50LnRlbXBDLnRvRml4ZWQoMSksCiAgICAgIE1hdGgucm91bmQod2VhdGhlci5jdXJyZW50LnJoUGN0KSwKICAgICAgdWtDb250ZXh0Py5haXJRdWFsaXR5LnBtMjVVZ00zID8/ICIiLAogICAgICB1a0NvbnRleHQ/LmFpclF1YWxpdHkubm8yVWdNMyA/PyAiIiwKICAgICAgZmxvb2RMYWJlbCwKICAgICAgci5yZWFzb25zLmpvaW4oIjsgIiksCiAgICAgIGNhdmVhdCwKICAgIF07CiAgICBsaW5lcy5wdXNoKGxpbmUubWFwKGVzY2FwZUNzdkNlbGwpLmpvaW4oIiwiKSk7CiAgfQoKICByZXR1cm4gbGluZXMuam9pbigiXHJcbiIpOwp9Cg==
+// src/lib/council-triage.ts
+// Deterministic street-level HHSRS / Awaab's Law priority ranking and RFC-4180
+// formula-injection-safe CSV export for UK local authorities, housing associations, and MHCLG.
+
+import type { PostcodeInfo, RadarProperty, WeatherSnapshot } from "@/lib/types";
+import { describeFloods } from "@/lib/flood-labels";
+import type { UkOpenContext } from "@/lib/uk-open-data";
+
+export type TriagePriorityTier = "Immediate" | "Priority" | "Monitor";
+
+export interface CouncilTriageRow {
+  rank: number;
+  tier: TriagePriorityTier;
+  certificateNumber: string;
+  uprn: string;
+  label: string;
+  postcode: string;
+  epcBand: string;
+  epcScore: number;
+  walls: string;
+  assumedFieldsCount: number;
+  hauntScore: number;
+  vttIndex: number;
+  surfaceTempC: number;
+  surfaceRhPct: number;
+  compliant2030: boolean;
+  reasons: string[];
+}
+
+export interface CouncilTriageSummary {
+  totalHomes: number;
+  immediateCount: number;
+  priorityCount: number;
+  monitorCount: number;
+  below2030Count: number;
+  assumedFabricCount: number;
+  rows: CouncilTriageRow[];
+}
+
+const TIER_WEIGHT: Record<TriagePriorityTier, number> = {
+  Immediate: 0,
+  Priority: 1,
+  Monitor: 2,
+};
+
+export function rankCouncilTriage(
+  properties: RadarProperty[],
+  postcode: PostcodeInfo,
+): CouncilTriageSummary {
+  const mapped: Omit<CouncilTriageRow, "rank">[] = properties.map((item) => {
+    const { property, vtt, mees } = item;
+    const reasons: string[] = [];
+    if (vtt.hauntScore >= 65 || vtt.vttIndex >= 3.0) {
+      reasons.push("High condensation risk");
+    }
+    if (!mees.compliant2030) {
+      reasons.push("Below 2030 EPC C");
+    }
+    if (property.audit.assumedFields.length > 0) {
+      reasons.push(`Assumed fabric (${property.audit.assumedFields.length})`);
+    }
+    if (typeof postcode.imdDecile === "number" && postcode.imdDecile <= 2) {
+      reasons.push(`IMD Decile ${postcode.imdDecile}`);
+    }
+
+    const tier: TriagePriorityTier =
+      vtt.hauntScore >= 65 || vtt.vttIndex >= 3.0
+        ? "Immediate"
+        : vtt.hauntScore >= 40 || !mees.compliant2030
+          ? "Priority"
+          : "Monitor";
+
+    return {
+      tier,
+      certificateNumber: property.certificateNumber,
+      uprn: property.uprn,
+      label: property.label,
+      postcode: property.postcode || postcode.normalized,
+      epcBand: property.currentBand,
+      epcScore: property.currentScore,
+      walls: property.walls,
+      assumedFieldsCount: property.audit.assumedFields.length,
+      hauntScore: vtt.hauntScore,
+      vttIndex: Number(vtt.vttIndex.toFixed(2)),
+      surfaceTempC: Number(vtt.surfaceTempC.toFixed(1)),
+      surfaceRhPct: Math.round(vtt.surfaceRhPct),
+      compliant2030: mees.compliant2030,
+      reasons,
+    };
+  });
+
+  mapped.sort((a, b) => {
+    if (TIER_WEIGHT[a.tier] !== TIER_WEIGHT[b.tier]) {
+      return TIER_WEIGHT[a.tier] - TIER_WEIGHT[b.tier];
+    }
+    if (b.hauntScore !== a.hauntScore) return b.hauntScore - a.hauntScore;
+    if (a.epcScore !== b.epcScore) return a.epcScore - b.epcScore;
+    return a.uprn.localeCompare(b.uprn);
+  });
+
+  const rows: CouncilTriageRow[] = mapped.map((row, i) => ({
+    ...row,
+    rank: i + 1,
+  }));
+
+  return {
+    totalHomes: rows.length,
+    immediateCount: rows.filter((r) => r.tier === "Immediate").length,
+    priorityCount: rows.filter((r) => r.tier === "Priority").length,
+    monitorCount: rows.filter((r) => r.tier === "Monitor").length,
+    below2030Count: rows.filter((r) => !r.compliant2030).length,
+    assumedFabricCount: rows.filter((r) => r.assumedFieldsCount > 0).length,
+    rows,
+  };
+}
+
+/**
+ * Escapes a single CSV cell per RFC-4180 and neutralizes spreadsheet formula injection
+ * (leading =, +, -, @, tab, or carriage return) so council Excel imports stay safe.
+ */
+export function escapeCsvCell(value: unknown): string {
+  const raw = value === null || value === undefined ? "" : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+export function buildCouncilTriageCsv(
+  rows: CouncilTriageRow[],
+  postcode: PostcodeInfo,
+  weather: WeatherSnapshot,
+  ukContext: UkOpenContext | null,
+): string {
+  const headers = [
+    "Priority Rank",
+    "Triage Tier",
+    "UPRN",
+    "EPC Certificate",
+    "Property Label",
+    "Postcode",
+    "Local Authority",
+    "Local Authority GSS",
+    "Ward",
+    "LSOA",
+    "LSOA Code",
+    "Parliamentary Constituency",
+    "NHS Health Board",
+    "IMD Scale",
+    "IMD Rank",
+    "IMD Decile",
+    "EPC Band",
+    "EPC Score",
+    "2030 EPC-C Ready",
+    "Wall Fabric",
+    "Assumed Fabric Fields",
+    "Modelled Mould Risk (0-100)",
+    "VTT Index (0-6)",
+    "Corner Surface Temp (C)",
+    "Corner Surface RH (%)",
+    "Outdoor Temp (C)",
+    "Outdoor RH (%)",
+    "Outdoor PM2.5 (ug/m3)",
+    "Outdoor NO2 (ug/m3)",
+    "Flood Context",
+    "Triage Reasons",
+    "Model Caveat",
+  ];
+
+  const floodLabel = ukContext ? describeFloods(ukContext.floods).csvLabel : "Unavailable";
+
+  const caveat = "Model screening estimate only; physical inspection required (not legal advice).";
+
+  const lines: string[] = [headers.map(escapeCsvCell).join(",")];
+  for (const r of rows) {
+    const line = [
+      r.rank,
+      r.tier,
+      r.uprn,
+      r.certificateNumber,
+      r.label,
+      r.postcode,
+      postcode.adminDistrict,
+      postcode.adminDistrictCode ?? "",
+      postcode.adminWard ?? "",
+      postcode.lsoa ?? "",
+      postcode.lsoaCode ?? "",
+      postcode.parliamentaryConstituency ?? "",
+      postcode.nhsHealthBoard ?? "",
+      postcode.imdScaleName ?? "",
+      postcode.imdRank ?? "",
+      postcode.imdDecile ?? "",
+      r.epcBand,
+      r.epcScore,
+      r.compliant2030 ? "Yes" : "No",
+      r.walls,
+      r.assumedFieldsCount,
+      r.hauntScore,
+      r.vttIndex,
+      r.surfaceTempC,
+      r.surfaceRhPct,
+      weather.current.tempC.toFixed(1),
+      Math.round(weather.current.rhPct),
+      ukContext?.airQuality.pm25UgM3 ?? "",
+      ukContext?.airQuality.no2UgM3 ?? "",
+      floodLabel,
+      r.reasons.join("; "),
+      caveat,
+    ];
+    lines.push(line.map(escapeCsvCell).join(","));
+  }
+
+  return lines.join("\r\n");
+}

@@ -14,6 +14,7 @@ import {
   Sun,
 } from "lucide-react";
 import type { PostcodeInfo, RadarProperty, WeatherSnapshot } from "@/lib/types";
+import { classifyRiskBand, riskBandLabel } from "@/lib/vtt-engine";
 import { GoogleSpooky3DMap } from "@/components/GoogleSpooky3DMap";
 import {
   createThreeSatelliteLayer,
@@ -28,6 +29,8 @@ interface RadarMapProps {
   discoveredPostcodesCount?: number;
   radiusExpansionNote?: string;
   streaming?: boolean;
+  roamSignal?: number;
+  tiltToggleSignal?: number;
   onSelectProperty: (certNo: string) => void;
   onRoamStream?: (lat: number, lng: number) => void;
 }
@@ -44,16 +47,22 @@ const CARTO_LABELS_FALLBACK_TILES =
 
 const googleMapsApiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() ?? "";
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+
 function riskColor(score: number): string {
-  if (score >= 70) return "#E85D75";
-  if (score >= 35) return "#E87A2E";
+  const band = classifyRiskBand(score);
+  if (band === "high") return "#E85D75";
+  if (band === "watch") return "#E87A2E";
   return "#5EA876";
 }
 
 function riskLabel(score: number): string {
-  if (score >= 70) return "High Damp Risk";
-  if (score >= 35) return "Watch";
-  return "Low Risk";
+  return riskBandLabel(score);
 }
 
 function shortAddress(label: string): string {
@@ -372,6 +381,8 @@ export function RadarMap({
   discoveredPostcodesCount = 1,
   radiusExpansionNote,
   streaming = false,
+  roamSignal = 0,
+  tiltToggleSignal = 0,
   onSelectProperty,
   onRoamStream,
 }: RadarMapProps) {
@@ -437,11 +448,22 @@ export function RadarMap({
     lastStreamPosRef.current = { lat: nextLat, lng: nextLng };
     map?.easeTo({
       center: [nextLng, nextLat],
-      duration: 900,
-      essential: true,
+      duration: prefersReducedMotion() ? 0 : 900,
     });
     roamStreamRef.current?.(nextLat, nextLng);
   }, []);
+
+  useEffect(() => {
+    if (roamSignal > 0) {
+      exploreNextStreet();
+    }
+  }, [roamSignal, exploreNextStreet]);
+
+  useEffect(() => {
+    if (tiltToggleSignal > 0) {
+      setIs3D((prev) => !prev);
+    }
+  }, [tiltToggleSignal]);
 
   const resetCamera = useCallback(() => {
     const map = mapRef.current;
@@ -451,8 +473,7 @@ export function RadarMap({
       zoom: postcode.isEnglandOrWales ? 17.2 : 16.0,
       pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
-      duration: 850,
-      essential: true,
+      duration: prefersReducedMotion() ? 0 : 850,
     });
   }, [postcode.latitude, postcode.longitude, postcode.isEnglandOrWales, is3D]);
 
@@ -660,7 +681,7 @@ export function RadarMap({
     map.easeTo({
       pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
-      duration: 600,
+      duration: prefersReducedMotion() ? 0 : 600,
     });
   }, [is3D, mapReady]);
 
@@ -721,8 +742,7 @@ export function RadarMap({
       zoom: postcode.isEnglandOrWales ? 17.2 : 16.0,
       pitch: is3D ? 44 : 0,
       bearing: is3D ? -16 : 0,
-      duration: 850,
-      essential: true,
+      duration: prefersReducedMotion() ? 0 : 850,
     });
   }, [postcode.latitude, postcode.longitude, postcode.isEnglandOrWales, is3D]);
 
@@ -799,7 +819,7 @@ export function RadarMap({
       pointer.style.marginTop = "-1px";
       wrapper.appendChild(pointer);
 
-      wrapper.addEventListener("mouseenter", () => {
+      const showHoverCard = () => {
         if (!hoverPopupRef.current) return;
         const safeLabel = escapeHtml(item.property.label);
         const safeWalls = escapeHtml(item.property.walls.split(",")[0] ?? item.property.walls);
@@ -820,9 +840,14 @@ export function RadarMap({
             </div>`,
           )
           .addTo(map);
-      });
+      };
 
+      wrapper.addEventListener("mouseenter", showHoverCard);
+      wrapper.addEventListener("focus", showHoverCard);
       wrapper.addEventListener("mouseleave", () => {
+        hoverPopupRef.current?.remove();
+      });
+      wrapper.addEventListener("blur", () => {
         hoverPopupRef.current?.remove();
       });
 
@@ -833,7 +858,7 @@ export function RadarMap({
         map.easeTo({
           center: [item.longitude, item.latitude],
           zoom: Math.max(map.getZoom(), 18.6),
-          duration: 650,
+          duration: prefersReducedMotion() ? 0 : 650,
         });
       });
 
@@ -876,11 +901,11 @@ export function RadarMap({
         )}
       </div>
 
-      {/* Subtle top gothic ink horizon frame + optional Gothic Dusk moonlit tint */}
+      {/* Subtle top gothic ink horizon frame + softened Gothic Dusk moonlit tint */}
       {satMood === "dusk" && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(109,78,194,0.16)_0%,rgba(22,12,42,0.40)_72%,rgba(12,8,20,0.60)_100%)] mix-blend-multiply"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(109,78,194,0.10)_0%,rgba(22,12,42,0.22)_72%,rgba(12,8,20,0.34)_100%)] mix-blend-multiply"
         />
       )}
       <div
@@ -894,6 +919,7 @@ export function RadarMap({
           <button
             type="button"
             data-testid="map-engine-toggle"
+            aria-pressed={mapEngine === "google-3d"}
             onClick={() => {
               setMapEngine((prev) =>
                 prev === "google-3d" ? "satellite-3d" : "google-3d",
@@ -910,6 +936,7 @@ export function RadarMap({
         <button
           type="button"
           data-testid="sat-style-toggle"
+          aria-pressed={satMood === "dusk"}
           onClick={() => setSatMood((prev) => (prev === "daylight" ? "dusk" : "daylight"))}
           className="kiro-glass inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold text-[#F2E9D8] transition hover:border-[#D9641A]"
         >
@@ -1018,6 +1045,7 @@ export function RadarMap({
           <button
             type="button"
             onClick={() => setShowList((v) => !v)}
+            aria-expanded={showList}
             className="flex w-full items-center justify-between border-b border-[#F2E9D8]/16 px-1 pb-1.5 text-left"
           >
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFFFFF]">
@@ -1051,6 +1079,10 @@ export function RadarMap({
             </span>
           </div>
 
+          <p className="mt-1 px-1 text-[10px] text-[#C9BEA8]/85">
+            Pins anchored near postcode centroid (MHCLG open data)
+          </p>
+
           {radiusExpansionNote && (
             <p className="mt-1.5 rounded border border-[#D9641A]/45 bg-[#120D1A]/85 px-2 py-1 text-[10px] leading-snug text-[#FFB37A]">
               {radiusExpansionNote}
@@ -1072,7 +1104,7 @@ export function RadarMap({
                       mapRef.current?.easeTo({
                         center: [item.longitude, item.latitude],
                         zoom: Math.max(mapRef.current.getZoom(), 18.6),
-                        duration: 650,
+                        duration: prefersReducedMotion() ? 0 : 650,
                       });
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition ${

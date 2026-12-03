@@ -1,1 +1,3 @@
-Ly8gVHlwZSBkZWNsYXJhdGlvbiBmb3IgdGhlIHNoYXJlZCBiYW5uZWQtd29yZGluZyBsaXN0IChiYW5uZWQtd29yZGluZy5tanMpLAovLyBzbyBUeXBlU2NyaXB0IGNhbiB0eXBlIHRoZSBWaXRlc3QgaW1wb3J0IGluIHNyYy9saWIvX190ZXN0c19fL2F1dG9ub215LWNvcHkudGVzdC50cy4KZXhwb3J0IGNvbnN0IEJBTk5FRDogUmVnRXhwW107Cg==
+// Type declaration for the shared banned-wording list (banned-wording.mjs),
+// so TypeScript can type the Vitest import in src/lib/__tests__/autonomy-copy.test.ts.
+export const BANNED: RegExp[];

@@ -1,1 +1,22 @@
-LS0tCm5hbWU6IEJyb2tlbiBkYXRhIHNvdXJjZQphYm91dDogQW4gdXBzdHJlYW0gcHVibGljIGRhdGEgc291cmNlIHN0b3BwZWQgcmVzcG9uZGluZyBvciBjaGFuZ2VkIHNoYXBlCnRpdGxlOiAiW2RhdGEtc291cmNlXSAiCmxhYmVsczogWyJkYXRhLXNvdXJjZSIsICJyZWxpYWJpbGl0eSJdCi0tLQoKIyMgV2hpY2ggc291cmNlPwoKPCEtLSBlLmcuIEVudmlyb25tZW50IEFnZW5jeSBmbG9vZC1tb25pdG9yaW5nIEFQSSwgTUhDTEcgRVBDIEFQSSwgT3Blbi1NZXRlbywgcG9zdGNvZGVzLmlvLCBOYXRpb25hbCBHcmlkIENhcmJvbiBJbnRlbnNpdHkgLS0+CgojIyBXaGF0IGhhcHBlbmVkPwoKPCEtLSBXaGF0IHRoZSBhcHAgc2hvd3Mgbm93IChlLmcuICJFQSBPZmZsaW5lIiBvbiBldmVyeSBwb3N0Y29kZSwgZW1wdHkgRVBDIGxpc3QsIHN0YWxlIGFpciBxdWFsaXR5KSwgYW5kIHRoZSBIVFRQIHN0YXR1cyBvciBlcnJvciBmcm9tIHRoZSB1cHN0cmVhbSBBUEkgaWYgeW91IGhhdmUgaXQuIC0tPgoKIyMgV2hhdCB0aGUgYXBwIGRvZXMgdG9kYXkKCjwhLS0gVGhlIGhvbmVzdCBmYWxsYmFjayB0aGUgYXBwIGFscmVhZHkgc2VydmVzIChlLmcuIGxhc3QtZ29vZCBmbG9vZCByZWFkaW5nIGxhYmVsbGVkIHN0YWxlLCBjYWNoZWQgc25hcHNob3QsICJ1bmF2YWlsYWJsZSIgbGFiZWwpLiAtLT4KCiMjIFdoYXQgc2hvdWxkIGNoYW5nZT8KCjwhLS0gZS5nLiBuZXcgZW5kcG9pbnQsIG5ldyBmaWVsZCBuYW1lLCBsb25nZXIgdGltZW91dCwgYSBkaWZmZXJlbnQgZmFsbGJhY2suIExpbmsgdGhlIHVwc3RyZWFtIGNoYW5nZWxvZyBvciBzdGF0dXMgcGFnZSBpZiB0aGVyZSBpcyBvbmUuIC0tPgo=
+---
+name: Broken data source
+about: An upstream public data source stopped responding or changed shape
+title: "[data-source] "
+labels: ["data-source", "reliability"]
+---
+
+## Which source?
+
+<!-- e.g. Environment Agency flood-monitoring API, MHCLG EPC API, Open-Meteo, postcodes.io, National Grid Carbon Intensity -->
+
+## What happened?
+
+<!-- What the app shows now (e.g. "EA Offline" on every postcode, empty EPC list, stale air quality), and the HTTP status or error from the upstream API if you have it. -->
+
+## What the app does today
+
+<!-- The honest fallback the app already serves (e.g. last-good flood reading labelled stale, cached snapshot, "unavailable" label). -->
+
+## What should change?
+
+<!-- e.g. new endpoint, new field name, longer timeout, a different fallback. Link the upstream changelog or status page if there is one. -->

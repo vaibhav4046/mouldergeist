@@ -4,6 +4,7 @@ import { fetchLiveWeather } from "@/lib/connectors/weather-client";
 import { computeAwaabDeadlines } from "@/lib/awaab-clock";
 import { buildRadarProperty } from "@/lib/radar-builder";
 import { cacheGet, cacheSet } from "@/lib/cache";
+import { singleFlight } from "@/lib/single-flight";
 import type { IndoorAssumptions, PostcodeInfo, RadarProperty, RadarResponse } from "@/lib/types";
 
 function bandFromAvgScore(score: number | null): string {
@@ -90,10 +91,14 @@ export async function buildRadarData(params: {
   const indoorTempC = params.indoorTempC ?? 19;
   const indoorRhPct = params.indoorRhPct ?? 62;
   const cacheKey = `radar-v4:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${indoorTempC}:${indoorRhPct}`;
-  const cached = await cacheGet(cacheKey);
-  if (cached) return cached as RadarResponse;
+  const cached = await cacheGet<RadarResponse>(cacheKey);
+  if (cached) return cached;
 
-  const postcode = params.preloadedPostcode ?? (await lookupPostcode(params.postcode));
+  return singleFlight(cacheKey, async () => {
+    const cachedAgain = await cacheGet<RadarResponse>(cacheKey);
+    if (cachedAgain) return cachedAgain;
+
+    const postcode = params.preloadedPostcode ?? (await lookupPostcode(params.postcode));
   const assumptions: IndoorAssumptions = { indoorTempC, indoorRhPct };
 
   // Run weather, primary EPC, and nearby postcode discovery concurrently in Wave 1
@@ -231,6 +236,11 @@ export async function buildRadarData(params: {
     },
   };
 
-  await cacheSet(cacheKey, payload, 300);
+  // Shorten TTL when weather or EPC degraded to fallback so transient upstream
+  // blips never poison the cache for 5 minutes.
+  const isDegraded =
+    weather.dataSource === "cached-fallback" || epcDataSource === "cached-snapshot";
+  await cacheSet(cacheKey, payload, isDegraded ? 20 : 300);
   return payload;
+  });
 }

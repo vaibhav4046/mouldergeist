@@ -12,7 +12,7 @@ export function assessMees2030(
   // direction of travel is a DUAL-metric standard under the Home Energy
   // Model (fabric + heating system), and the legislation to enact it is
   // still awaited, so "compliant2030" here means "meets the proposed
-  // single-metric EPC-C check", not a guarantee of legal compliance.
+  // single-metric EPC-C check", not a legal assurance of compliance.
   // Do not present this as a settled legal test in user-facing copy.
   const targetScore = 69;
   const compliant2030 = currentScore >= targetScore;

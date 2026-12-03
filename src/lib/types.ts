@@ -64,6 +64,7 @@ export interface EpcProperty {
   floors: string;
   windows: string;
   heating: string;
+  tenure?: string;
   enriched: boolean;
   audit: FabricAudit;
   dataSource: "live-mhclg" | "cached-snapshot";
@@ -220,9 +221,8 @@ export interface AutoresearchIteration {
 }
 
 export interface AutoresearchResult {
-  // Real Groq model id (qwen/qwen3.8-27b). "groq/..." was a wrong prefix:
-  // Groq is the provider, not part of the model id.
-  reasoner: "qwen/qwen3.8-27b" | "deterministic-fallback";
+  // Real Groq model id (e.g. qwen/qwen3.8-27b) or deterministic-fallback.
+  reasoner: string;
   budgetCapGBP: number;
   baseline: {
     hauntScore: number;

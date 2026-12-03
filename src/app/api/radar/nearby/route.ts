@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createRequestId } from "@/lib/api-guard";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
 import {
   lookupNearbyPostcodes,
   normalizeUkPostcode,
@@ -20,6 +20,12 @@ const QuerySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(req, "radar-nearby", 45, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   const sp = req.nextUrl.searchParams;
   const parsed = QuerySchema.safeParse({
     lat: sp.get("lat"),
@@ -31,10 +37,13 @@ export async function GET(req: NextRequest) {
   });
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid nearby query parameters." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid nearby query parameters." },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 
-  const { lat, lon, indoorTempC, indoorRhPct, limit, exclude } = parsed.data;
+  const { lat, lon, indoorTempC, indoorRhPct, limit: maxTargets, exclude } = parsed.data;
   const assumptions: IndoorAssumptions = { indoorTempC, indoorRhPct };
 
   const excludeSet = new Set(
@@ -45,7 +54,6 @@ export async function GET(req: NextRequest) {
   );
 
   const fetchedAt = new Date().toISOString();
-  const requestId = createRequestId();
 
   try {
     // Run nearby postcode discovery and live weather concurrently for faster street roaming
@@ -71,8 +79,11 @@ export async function GET(req: NextRequest) {
     }
 
     const activePostcode = nearby[0];
+    const targetPostcodes = nearby
+      .filter((p) => p.isEnglandOrWales && !excludeSet.has(p.normalized))
+      .slice(0, maxTargets);
 
-    if (!activePostcode.isEnglandOrWales) {
+    if (targetPostcodes.length === 0) {
       const payload: NearbyStreamResponse = {
         fetchedAt,
         activePostcode,
@@ -87,10 +98,6 @@ export async function GET(req: NextRequest) {
         },
       });
     }
-
-    const targetPostcodes = nearby
-      .filter((p) => p.isEnglandOrWales && !excludeSet.has(p.normalized))
-      .slice(0, limit);
 
     const epcResults = await Promise.all(
       targetPostcodes.map((p) =>
@@ -121,10 +128,15 @@ export async function GET(req: NextRequest) {
     };
 
     return NextResponse.json(payload, {
-      headers: { "Cache-Control": "s-maxage=120, stale-while-revalidate=300" },
+      headers: {
+        "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+        "X-Request-Id": requestId,
+      },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Nearby lookup failed.";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { error: "Nearby street lookup failed.", code: "INTERNAL_ERROR" },
+      { status: 500, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 }

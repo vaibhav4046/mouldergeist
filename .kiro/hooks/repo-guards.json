@@ -13,7 +13,7 @@
       "name": "wording-check-on-ui-save",
       "description": "Check UI copy against the banned-word list when a page or component is saved.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/](app|components)[\\\\/].*\\.(ts|tsx|md)$",
+      "matcher": "src[\\\\/](app|components|lib)[\\\\/].*\\.(ts|tsx|md)$",
       "action": { "type": "command", "command": "node scripts/wording-check.mjs" },
       "timeout": 30,
       "enabled": true

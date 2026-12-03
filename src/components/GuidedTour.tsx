@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Compass,
   SpeakerHigh,
@@ -27,7 +27,7 @@ const TOUR_STEPS = [
   },
   {
     title: "Explore Real UK Satellite Streets",
-    body: "Every street pin is pulled live from public GOV.UK energy certificates, weather, river alerts, and grid telemetry over real aerial imagery. Pan across roads or tap 'Explore Next Street' to stream neighbouring homes.",
+    body: "Every street pin is pulled live from public GOV.UK energy certificates, weather, river alerts, and grid telemetry over real aerial imagery. Pan across roads or tap 'Next Street' to stream neighbouring homes.",
     icon: Compass,
   },
   {
@@ -37,7 +37,7 @@ const TOUR_STEPS = [
   },
   {
     title: "Compare Fixes & Talk Hands-Free",
-    body: "Rank real upgrades inside a £10,000 cap, export a repair deadline letter, or tap 'Live Call' to speak naturally with the Archivist.",
+    body: "Open 'Fix Plan' to rank real upgrades inside a £10,000 cap, print a calm inspection letter, or tap 'Live Call' to speak naturally in any language with the Archivist.",
     icon: SpeakerHigh,
   },
 ];
@@ -50,6 +50,42 @@ export function GuidedTour({
   onClose,
 }: GuidedTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -62,9 +98,12 @@ export function GuidedTour({
       aria-modal="true"
       aria-label="MoulderGeist field guide orientation"
       data-testid="guided-tour-modal"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#09060E]/80 p-4 backdrop-blur-sm"
     >
-      <div className="folio-card w-full max-w-md rounded-2xl p-5">
+      <div ref={dialogRef} className="folio-card w-full max-w-md rounded-2xl p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <ArchivistPortrait variant="scholar" compact className="h-12 w-12 shrink-0" />
@@ -79,6 +118,7 @@ export function GuidedTour({
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             data-testid="skip-tour-btn"

@@ -224,7 +224,11 @@ export async function buildRadarData(params: {
     },
   };
 
-  await cacheSet(cacheKey, payload, 300);
+  // Shorten TTL when weather or EPC degraded to fallback so transient upstream
+  // blips never poison the cache for 5 minutes.
+  const isDegraded =
+    weather.dataSource === "cached-fallback" || epcDataSource === "cached-snapshot";
+  await cacheSet(cacheKey, payload, isDegraded ? 20 : 300);
   return payload;
   });
 }

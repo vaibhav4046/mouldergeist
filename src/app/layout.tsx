@@ -46,8 +46,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/art/gothic-street-plate.jpg",
-        width: 1200,
-        height: 675,
+        width: 1376,
+        height: 768,
         alt: "MoulderGeist 1818 gothic copperplate street atlas of British home damp",
       },
     ],
@@ -81,7 +81,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased bg-[#120D1A] text-[#F2E9D8] font-sans">
         <noscript>
           <div style={{ padding: "1rem 1.25rem", background: "#1A1326", color: "#F2E9D8", fontFamily: "Georgia, serif" }}>
-            Mouldergeist needs JavaScript for the interactive satellite atlas. Without it you can
+            MoulderGeist needs JavaScript for the interactive satellite atlas. Without it you can
             still read the idea: enter any England &amp; Wales postcode and the atlas checks live
             weather, EPC records and flood data to estimate mould risk. Please enable JavaScript
             and reload to use the atlas.

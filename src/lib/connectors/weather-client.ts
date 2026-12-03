@@ -1,7 +1,18 @@
 import type { HourlyWeatherPoint, WeatherSnapshot } from "@/lib/types";
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const MAX_WEATHER_CACHE = 500;
 const weatherCache = new Map<string, { expiresAt: number; value: WeatherSnapshot }>();
+
+function setWeatherCache(key: string, value: WeatherSnapshot): void {
+  if (weatherCache.has(key)) {
+    weatherCache.delete(key);
+  } else if (weatherCache.size >= MAX_WEATHER_CACHE) {
+    const oldest = weatherCache.keys().next().value;
+    if (oldest !== undefined) weatherCache.delete(oldest);
+  }
+  weatherCache.set(key, { expiresAt: Date.now() + CACHE_TTL_MS, value });
+}
 
 function buildFallbackWeather(latitude: number, longitude: number): WeatherSnapshot {
   const now = new Date();
@@ -101,7 +112,7 @@ export async function fetchLiveWeather(
       dataSource: "live-open-meteo",
     };
 
-    weatherCache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, value: snapshot });
+    setWeatherCache(cacheKey, snapshot);
     return snapshot;
   } catch {
     return buildFallbackWeather(latitude, longitude);

@@ -196,7 +196,7 @@ describe("DuplexTurnTracker & conversational route", () => {
     expect(tracker.getThreshold()).toBeGreaterThanOrEqual(0.055);
   });
 
-  it("ignores brief <160ms transients while Dewey speaks (no false barge-in)", async () => {
+  it("ignores brief <160ms transients while Archivist speaks (no false barge-in)", async () => {
     const { DuplexTurnTracker } = await import("../duplex-voice");
     const tracker = new DuplexTurnTracker();
 
@@ -252,8 +252,8 @@ describe("DuplexTurnTracker & conversational route", () => {
         indoorRhPct: 62,
         interrupted: true,
         history: [
-          { role: "user", content: "Hey Dewey" },
-          { role: "assistant", content: "Hi! Want me to scan L15 3JA?" },
+          { role: "user", content: "Hey Archivist" },
+          { role: "assistant", content: "Good evening, friend! Want me to scan L15 3JA?" },
         ],
       }),
     });
@@ -267,7 +267,41 @@ describe("DuplexTurnTracker & conversational route", () => {
     };
     expect(json.reasoner).toBe("fallback");
     expect(json.action).toEqual({ type: "set_temp", tempC: 14 });
-    expect(json.reply.toLowerCase()).toContain("got it");
+    expect(json.reply.toLowerCase()).toContain("of course");
+    vi.unstubAllEnvs();
+  });
+
+  it("extends pause timeout on mid-thought fillers and handles multilingual echo suppression", async () => {
+    const { computeAdaptivePauseMs, isHaltCommand, isLikelySelfEcho } = await import("../duplex-voice");
+
+    expect(computeAdaptivePauseMs("So what if I turn down the heat and")).toBeGreaterThanOrEqual(1400);
+    expect(computeAdaptivePauseMs("What is your name?")).toBeLessThan(900);
+    expect(isHaltCommand("wait, what about Cardiff?")).toBe(false);
+    expect(isHaltCommand("ruko")).toBe(true);
+    expect(isLikelySelfEcho("नमस्ते दोस्त", "नमस्ते दोस्त मैं आर्किविस्ट हूँ", true)).toBe(true);
+  });
+
+  it("/api/voice/assistant answers 'What is your name?' in Frankenstein style without hijacking UI", async () => {
+    vi.stubEnv("GROQ_API_KEY", "");
+    const { POST } = await import("../../app/api/voice/assistant/route");
+    const req = new Request("http://localhost/api/voice/assistant", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: "What is your name?",
+        role: "tenant",
+        currentPostcode: "L15 3JA",
+        indoorTempC: 19,
+        indoorRhPct: 62,
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as { reply: string; action: unknown };
+    expect(json.action).toBeNull();
+    expect(json.reply).toMatch(/Archivist/i);
+    expect(json.reply).toMatch(/1818|Shelley|stitched/i);
     vi.unstubAllEnvs();
   });
 

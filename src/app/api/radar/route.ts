@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
 import { buildRadarData } from "@/lib/radar-service";
 
 const QuerySchema = z.object({
@@ -9,6 +10,12 @@ const QuerySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(req, "radar", 60, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   const sp = req.nextUrl.searchParams;
   const parsed = QuerySchema.safeParse({
     postcode: sp.get("postcode") ?? "L15 3JA",
@@ -18,8 +25,8 @@ export async function GET(req: NextRequest) {
 
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid radar query parameters." },
-      { status: 400 },
+      { error: "Invalid radar query parameters.", code: "BAD_QUERY" },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
 
@@ -28,11 +35,27 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(payload, {
       headers: {
         "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+        "X-Request-Id": requestId,
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to load radar data.";
-    const status = message.toLowerCase().includes("not found") ? 404 : 500;
-    return NextResponse.json({ error: message }, { status });
+    const rawMsg = err instanceof Error ? err.message : "";
+    const lower = rawMsg.toLowerCase();
+    if (lower.includes("valid uk postcode")) {
+      return NextResponse.json(
+        { error: rawMsg, code: "INVALID_POSTCODE" },
+        { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+      );
+    }
+    if (lower.includes("not found")) {
+      return NextResponse.json(
+        { error: rawMsg, code: "NOT_FOUND" },
+        { status: 404, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+      );
+    }
+    return NextResponse.json(
+      { error: "Unable to load radar telemetry right now.", code: "INTERNAL_ERROR" },
+      { status: 500, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 }

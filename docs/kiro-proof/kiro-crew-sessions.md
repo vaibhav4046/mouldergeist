@@ -2,7 +2,7 @@
 
 MoulderGeist was engineered using a verified dual-agent architecture: **Antigravity** (main architect, data connectors, UI/UX, Playwright QA) orchestrating **Kiro Crew (`v0.14.0`, `KAS 0.66.117`)** directly over a custom stdio MCP bridge (`kirocrew-mcp/server.py` → `kiro_run_task(mode="conductor")`).
 
-All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Users\lalwa\.kiro\crew\sessions\`) and remain available in Kiro Crew Desktop for live video verification.
+All session transcripts below are recorded by Kiro Crew's local gateway (`~/.kiro/crew/sessions/`) and remain available in Kiro Crew Desktop for live video verification.
 
 ---
 
@@ -38,7 +38,7 @@ All session transcripts below are recorded by Kiro Crew's local gateway (`C:\Use
 
 ## 3. Tracked `.kiro/` Artifacts in Repo
 - `.kiro/steering/`: `product.md`, `tech.md`, `science.md` (bound to `src/lib/**`), `design.md`, `legal-tone.md`, `structure.md`
-- `.kiro/specs/`: `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening` (each with EARS `requirements.md`, `design.md`, `tasks.md`)
-- `.kiro/hooks/`: `verify-physics-and-guard.json`, `engine-quality.json` (bound to `src/lib/`), `repo-guards.json`
+- `.kiro/specs/`: `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening`, `uk-gov-public-data`, `production-reliability-voice` (each with `requirements.md`, `design.md`, `tasks.md`)
+- `.kiro/hooks/`: `engine-quality.json` (bound to `src/lib/`), `repo-guards.json`
 - `.kiro/agents/`: `building-physicist.md`, `ghost-director.md`, `housing-caseworker.md`
 - `.kiro/settings/`: `mcp.json`

@@ -5,7 +5,18 @@ const CERT_CACHE_TTL_MS = 15 * 60 * 1000;
 const DEFAULT_MAX_ENRICHED = 6;
 const CONCURRENCY = 6;
 
+const MAX_CERT_CACHE = 500;
 const certCache = new Map<string, { expiresAt: number; data: EpcProperty }>();
+
+function setCertCache(key: string, data: EpcProperty): void {
+  if (certCache.has(key)) {
+    certCache.delete(key);
+  } else if (certCache.size >= MAX_CERT_CACHE) {
+    const oldest = certCache.keys().next().value;
+    if (oldest !== undefined) certCache.delete(oldest);
+  }
+  certCache.set(key, { expiresAt: Date.now() + CERT_CACHE_TTL_MS, data });
+}
 
 const BAND_DEFAULT_SCORE: Record<string, number> = {
   A: 94,
@@ -92,7 +103,14 @@ export function auditAssumedFabric(traits: {
     if (lower.includes("no insulation")) {
       riskFlags.push(`${label}: uninsulated`);
     }
-    if (lower.includes("solid brick") || lower.includes("system built")) {
+    if (
+      lower.includes("solid brick") ||
+      lower.includes("system built") ||
+      lower.includes("sandstone") ||
+      lower.includes("granite") ||
+      lower.includes("solid stone") ||
+      /\bcob\b/.test(lower)
+    ) {
       riskFlags.push(`${label}: low thermal mass/bridge risk`);
     }
     if (lower.includes("single glazed")) {
@@ -158,6 +176,8 @@ function mapCertificateData(
       .filter((x) => typeof x === "string" && x.trim().length > 0)
       .join(", ") || `Certificate ${certNo.slice(-6)}`;
 
+  const tenure = typeof d.tenure === "string" && d.tenure.trim() ? d.tenure.trim() : undefined;
+
   return {
     certificateNumber: certNo,
     uprn: String(d.uprn ?? fallbackRow?.uprn ?? certNo),
@@ -176,6 +196,7 @@ function mapCertificateData(
     floors,
     windows,
     heating,
+    ...(tenure ? { tenure } : {}),
     enriched: true,
     audit: auditAssumedFabric({ walls, roofs, floors, windows, heating }),
     dataSource,
@@ -246,7 +267,7 @@ export async function fetchSingleCertificate(
     const json = (await res.json()) as { data?: Record<string, unknown> };
     if (!json.data || typeof json.data !== "object") return null;
     const mapped = mapCertificateData(certificateNumber, json.data, fallbackRow, "live-mhclg");
-    certCache.set(certificateNumber, { expiresAt: Date.now() + CERT_CACHE_TTL_MS, data: mapped });
+    setCertCache(certificateNumber, mapped);
     return mapped;
   } catch {
     return null;

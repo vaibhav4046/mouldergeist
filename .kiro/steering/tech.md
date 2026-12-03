@@ -6,87 +6,58 @@ inclusion: always
 
 ## Stack
 
-- **Next.js 15** App Router, **TypeScript** strict mode
-- **Tailwind CSS** for styling
-- **MapLibre GL JS** with OpenFreeMap dark tiles (`https://tiles.openfreemap.org/styles/dark`)
-- **Zod** for all runtime schema validation (API inputs and EPC/weather response shapes)
+- **Next.js 15** App Router (`output: "standalone"`), **TypeScript** strict mode
+- **Tailwind CSS** + Motion (`motion/react`) for accessible animations
+- **MapLibre GL JS** + Esri Clarity/World Imagery satellite + AWS Terrarium DEM + unified **Three.js** CustomLayer condensation mist
+- **Zod** for runtime validation of all API inputs and upstream responses
+- **Hybrid Redis + bounded true-LRU in-memory cache** (`src/lib/cache.ts`) with single-flight coalescing (`src/lib/single-flight.ts`) and per-IP rate limiting (`src/lib/api-guard.ts`)
 
 ## Testing
 
-- **Vitest** for unit tests
-- **fast-check** for property-based tests
-- **Playwright** for end-to-end tests
+- **Vitest** + **fast-check** property-based tests (`npm test`)
+- **Playwright Chromium** end-to-end tests (`npm run e2e` after `npm run build`)
 
 ## Commands
 
 ```
 npm run dev      # local server
-npm test         # unit + property tests
-npm run e2e      # Playwright
+npm test         # unit + property-based tests
 npm run build    # production build
+npm run e2e      # Playwright Chromium suite
 ```
 
 ## External Services (server-side only)
 
 | Service | Key | Notes |
 |---|---|---|
-| Groq -- ``qwen/qwen3.8-27b`` reasoning | ``GROQ_API_KEY`` | Autoresearch ratchet orchestrator |
-| ElevenLabs TTS -- ``eleven_flash_v2_5`` | ``ELEVENLABS_API_KEY`` | Role-tailored voice briefing |
-| GOV.UK MHCLG Beta EPC API | ``EPC_API_KEY`` (Bearer token) | Building fabric data, deduplicated by latest ``registrationDate`` per UPRN |
-| Postcodes.io | none | Postcode to coordinates / admin district lookup |
-| Open-Meteo | none | Live + 72h outdoor weather telemetry |
+| Groq (`qwen/qwen3.8-27b` + `whisper-large-v3-turbo`) | `GROQ_API_KEY` | Fix-It ratchet, multilingual Frankenstein companion, 99+ language auto-detect STT |
+| ElevenLabs TTS (`eleven_flash_v2_5`) | `ELEVENLABS_API_KEY` | Low-latency 32-language Archivist voice synthesis |
+| GOV.UK MHCLG Beta EPC API | `EPC_API_KEY` | Raw Bearer token (code prepends `Bearer `); latest registration deduplication |
+| Postcodes.io / ONS Postcode Directory | none | Coordinates, GSS codes, Ward, LSOA, IMD/WIMD/SIMD/NIMDM, NHS ICB |
+| Open-Meteo (Forecast + Air Quality) | none | 72h weather, volumetric soil moisture, live PM2.5/NO2/EAQI |
+| Environment Agency Flood Monitoring | none | Live England river gauges and alerts |
+| National Grid Carbon Intensity API | none | Regional GB clean energy share |
 
-**All API keys are server-side only.** Nothing secret behind ``NEXT_PUBLIC_``.
+**All API keys are server-side only.** Nothing secret behind `NEXT_PUBLIC_`.
 
-## Server Routes
+## Server Routes (9 Routes)
 
-Routes exist only to hide keys, orchestrate live reasoning, and cache upstream calls:
+- `GET /api/radar` - unified postcode -> Postcodes.io + Open-Meteo + MHCLG EPC + VTT + Awaab + MEES payload
+- `GET /api/radar/nearby` - streaming neighbouring England & Wales EPC streets while panning
+- `GET /api/uk-context` - EA floods + Open-Meteo soil + Open-Meteo NO2/PM2.5 + National Grid carbon
+- `GET /api/epc/certificate/[certificateNumber]` - single EPC certificate deep enrichment
+- `POST /api/autoresearch` - Karpathy-style propose -> ISO 13788 verify -> keep/discard £10k retrofit loop
+- `POST /api/briefing/audio` - ElevenLabs `eleven_flash_v2_5` nation-aware spoken briefing
+- `POST /api/voice/assistant` - multilingual 1818 Frankenstein Archivist companion + typed UI actions
+- `POST /api/voice/transcribe` - Groq `whisper-large-v3-turbo` multilingual auto-detect STT
+- `GET /api/health` - liveness and cache status probe
 
-- ``/api/radar`` -- unified postcode → Postcodes.io + Open-Meteo + MHCLG EPC + VTT + Awaab + MEES 2030 payload
-- ``/api/epc/certificate/[certificateNumber]`` -- single certificate deep inspection
-- ``/api/autoresearch`` -- Groq ``qwen/qwen3.8-27b`` Karpathy autoresearch ratchet loop
-- ``/api/briefing/audio`` -- ElevenLabs ``eleven_flash_v2_5`` persona voice briefing
-- ``/api/health`` -- liveness probe
+## Pure Physics & Statutory Modules (`src/lib/`)
 
-## Scaling & Deployment
+`vtt-engine.ts`, `awaab-clock.ts`, `mees-2030.ts`, `council-triage.ts`, `uk-grants.ts`, `notice-letter.ts`, `duplex-voice.ts`, `voice-intent.ts` are pure, zero-network, zero-DOM deterministic modules.
 
-- Multi-stage ``Dockerfile`` (Next.js standalone) + ``docker-compose.yml``
-- Kubernetes manifests in ``k8s/`` (Deployment, ClusterIP Service, HPA 2–10 replicas)
-- Pure deterministic modules in ``src/lib/`` (``vtt-engine.ts``, ``awaab-clock.ts``, ``mees-2030.ts``) are zero-network and client-safe.
+## Scaling, Security & Deployment
 
-## Autoresearch (``/api/autoresearch``)
-
-Runs a ``karpathy/autoresearch``-style propose -> evaluate -> keep/discard ratchet loop:
-1. Groq ``qwen/qwen3-32b`` proposes an intervention.
-2. The deterministic VTT engine in ``src/lib/vtt-engine.ts`` evaluates it against live building + weather evidence.
-3. The ratchet keeps improvements and discards regressions.
-
-``src/lib/`` pure modules stay strictly zero-network and deterministic.
-
-## Pure Physics / Compliance Modules (``src/lib/``)
-
-| File | Responsibility |
-|---|---|
-| ``vtt-engine.ts`` | Deterministic VTT mould index + ISO 13788 corner surface temperature |
-| ``awaab-clock.ts`` | Awaab's Law Phase 2 working-day statutory clock |
-| ``mees-2030.ts`` | 2030 EPC-C MEES PS10,000 cap calculator |
-
-**Zero-network, zero-DOM, zero system clock.** Inputs in, numbers out. These modules never import anything outside ``src/lib/``.
-
-## Production Scaling
-
-- **Dockerfile** -- Next.js standalone build
-- **``k8s/``** manifests -- Deployment, ClusterIP Service, HPA
-- Supports multi-user horizontal scaling alongside Vercel deployment.
-
-## Privacy
-
-No database. No address or postcode is stored. Every data panel renders a ``<SourceLine>`` with provider and licence text.
-
-## Accessibility
-
-Keyboard navigable, visible focus indicators, ``prefers-reduced-motion`` respected, AA contrast, text equivalent for every ghost state.
-
-## Dependencies
-
-Prefer the platform. Add a dependency only if it removes more risk than it adds. No paid services without the owner's say-so.
+- Multi-stage `Dockerfile` (Next.js standalone + `public/` assets) + `docker-compose.yml` + `k8s/` manifests (Deployment, Service, HPA 2-10 replicas) alongside Vercel production deployment.
+- Security headers in `next.config.ts`: `poweredByHeader: false`, CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy: microphone=(self)`.
+- Privacy: No database; no user accounts; full Open-Meteo and OGL v3.0 attributions surfaced.

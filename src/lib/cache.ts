@@ -35,58 +35,70 @@ function memorySet<T>(key: string, value: T, ttlSeconds: number): void {
   memoryStore.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
 }
 
-// Redis lazy singleton with 30s self-healing retry cooldown
+// Redis lazy singleton with single in-flight connect lock and 30s self-healing retry cooldown
 const REDIS_RETRY_COOLDOWN_MS = 30_000;
 let redisClient: import("ioredis").Redis | null = null;
 let redisConnected = false;
 let redisAttempted = false;
 let redisNextRetryAt = 0;
+let redisConnectPromise: Promise<import("ioredis").Redis | null> | null = null;
 
 async function getRedis(): Promise<import("ioredis").Redis | null> {
   const url = process.env.REDIS_URL?.trim();
   if (!url) return null;
 
-  if (redisClient && redisConnected) return redisClient;
+  if (redisClient && (redisConnected || redisClient.status === "ready")) {
+    redisConnected = true;
+    return redisClient;
+  }
+  if (redisConnectPromise) return redisConnectPromise;
   if (redisAttempted && !redisConnected && Date.now() < redisNextRetryAt) return null;
 
   redisAttempted = true;
   redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
 
-  try {
-    if (redisClient) {
-      redisClient.disconnect();
-      redisClient = null;
-    }
-    const { default: Redis } = await import("ioredis");
-    const client = new Redis(url, {
-      maxRetriesPerRequest: 1,
-      connectTimeout: 1500,
-      lazyConnect: true,
-      enableOfflineQueue: false,
-    });
+  redisConnectPromise = (async () => {
+    try {
+      if (redisClient) {
+        redisClient.disconnect();
+        redisClient = null;
+      }
+      const { default: Redis } = await import("ioredis");
+      const client = new Redis(url, {
+        maxRetriesPerRequest: 1,
+        connectTimeout: 1500,
+        lazyConnect: true,
+        enableOfflineQueue: false,
+      });
 
-    client.on("error", () => {
+      client.on("error", () => {
+        redisConnected = false;
+        redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
+      });
+      client.on("ready", () => {
+        redisConnected = true;
+      });
+
+      await client.connect().catch(() => {
+        redisConnected = false;
+      });
+
+      if (redisConnected || client.status === "ready" || client.status === "connect") {
+        redisConnected = true;
+        redisClient = client;
+        return redisClient;
+      }
+      client.disconnect();
+      return null;
+    } catch {
       redisConnected = false;
-      redisNextRetryAt = Date.now() + REDIS_RETRY_COOLDOWN_MS;
-    });
-    client.on("ready", () => {
-      redisConnected = true;
-    });
-
-    await client.connect().catch(() => {
-      redisConnected = false;
-    });
-
-    if (redisConnected) {
-      redisClient = client;
-      return redisClient;
+      return null;
+    } finally {
+      redisConnectPromise = null;
     }
-    client.disconnect();
-    return null;
-  } catch {
-    redisConnected = false;
-    return null;
-  }
+  })();
+
+  return redisConnectPromise;
 }
 
 export async function cacheGet<T>(key: string): Promise<T | null> {

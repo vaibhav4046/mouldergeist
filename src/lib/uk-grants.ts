@@ -89,13 +89,31 @@ export function assessUkGrants(params: {
         : "Welsh Government advice and support service for damp, draughty, or hard-to-heat homes.",
       officialUrl: "https://www.gov.wales/get-help-energy-efficiency-your-home-nest",
     });
+    if (params.role === "council" || isLowEpc) {
+      schemes.push({
+        id: "wales-optimised-retrofit",
+        name: "Welsh Government Optimised RetroFit Programme (ORP)",
+        nation: "Wales",
+        fundingSummary: "Whole-house fabric and decarbonisation funding for Welsh social housing",
+        fitLevel: params.role === "council" && isLowEpc ? "strong" : "possible",
+        whyRelevant:
+          "Supports Welsh local authorities and registered social landlords upgrading cold solid-stone and brick stock.",
+        officialUrl: "https://www.gov.wales/optimised-retrofit-programme",
+      });
+    }
     schemes.push({
       id: "boiler-upgrade-scheme-wales",
       name: "Boiler Upgrade Scheme (England & Wales)",
       nation: "England & Wales",
       fundingSummary: "£7,500 towards an air-source or ground-source heat pump",
-      fitLevel: "possible",
-      whyRelevant: "Applies in Wales as well as England for eligible owners switching from fossil heating.",
+      fitLevel:
+        typeof params.cleanEnergyPct === "number" && params.cleanEnergyPct >= 50
+          ? "strong"
+          : "possible",
+      whyRelevant:
+        typeof params.cleanEnergyPct === "number"
+          ? `Regional grid is ${Math.round(params.cleanEnergyPct)}% clean power right now; applies in Wales alongside England.`
+          : "Applies in Wales as well as England for eligible owners switching from fossil heating.",
       officialUrl: "https://www.gov.uk/apply-boiler-upgrade-scheme",
     });
     return schemes;

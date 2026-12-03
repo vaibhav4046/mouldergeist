@@ -119,5 +119,75 @@ describe("Natural full-duplex echo suppression, halt cues, and council intents",
       type: "set_role",
       role: "landlord",
     });
+    expect(parseDeterministicIntent("Why are you called the Archivist?")).toBeNull();
+  });
+
+  it("generates tenure-accurate and 4-nation-accurate inspection request letters", async () => {
+    const { buildInspectionNoticeLetter } = await import("../notice-letter");
+    const { computeAwaabDeadlines } = await import("../awaab-clock");
+    const baseWeather = {
+      latitude: 53.4,
+      longitude: -2.9,
+      fetchedAt: "2026-12-02T12:00:00.000Z",
+      current: { tempC: 6, rhPct: 85, dewPointC: 3.7, precipitationMm: 0, windSpeedKmh: 12, surfacePressureHpa: 1012 },
+      hourly: [],
+      dataSource: "live-open-meteo" as const,
+    };
+    const engPostcode = {
+      query: "L15 3JA",
+      normalized: "L15 3JA",
+      latitude: 53.4,
+      longitude: -2.9,
+      country: "England",
+      adminDistrict: "Liverpool",
+      region: "North West",
+      isEnglandOrWales: true,
+    };
+    const engAwaab = computeAwaabDeadlines("2026-12-02T09:00:00.000Z", undefined, true, "England");
+    const socialLetter = buildInspectionNoticeLetter({
+      postcode: engPostcode,
+      weather: baseWeather,
+      assumptions: { indoorTempC: 16, indoorRhPct: 68 },
+      awaab: engAwaab,
+      reportedDate: "2026-12-02",
+      tenure: "social",
+    });
+    const privateLetter = buildInspectionNoticeLetter({
+      postcode: engPostcode,
+      weather: baseWeather,
+      assumptions: { indoorTempC: 16, indoorRhPct: 68 },
+      awaab: engAwaab,
+      reportedDate: "2026-12-02",
+      tenure: "private",
+    });
+    expect(socialLetter).toContain("Awaab's Law Phase 2");
+    expect(privateLetter).toContain("Homes (Fitness for Human Habitation) Act 2018");
+    expect(privateLetter).toContain("do not apply yet");
+  });
+
+  it("keeps postcode jitter order-independent and within postcode-street footprint (~24m)", async () => {
+    const { deterministicJitter } = await import("../radar-builder");
+    const a = deterministicJitter("38140473", 0);
+    const b = deterministicJitter("38140473", 17);
+    expect(a).toEqual(b);
+    expect(Math.abs(a.dLat)).toBeLessThan(0.0003);
+    expect(Math.abs(a.dLng)).toBeLessThan(0.0004);
+  });
+
+  it("does not reject upgrades on low-risk homes (<8) due to residual floor", async () => {
+    const { runAutoresearchRatchet } = await import("../autoresearch");
+    const res = await runAutoresearchRatchet({
+      wallDescription: "Cavity wall, filled cavity",
+      epcScore: 60,
+      epcBand: "D",
+      indoor: { indoorTempC: 20, indoorRhPct: 50 },
+      outdoorTempC: 14,
+      outdoorRhPct: 70,
+      hourlyForecast: [],
+      budgetCapGBP: 5000,
+      disableNetwork: true,
+    });
+    expect(res.baseline.hauntScore).toBeLessThan(8);
+    expect(res.iterations.every((it) => !it.reason.includes("increases condensation risk"))).toBe(true);
   });
 });

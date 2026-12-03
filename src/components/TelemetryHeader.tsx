@@ -117,7 +117,7 @@ export function TelemetryHeader({
             placeholder="Enter UK Postcode (e.g. L15 3JA)"
             aria-label="UK postcode search"
             data-testid="postcode-input"
-            className="font-mono-num w-44 rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/90 px-3 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/50 focus:border-[#D9641A] sm:w-56"
+            className="font-mono-num w-44 rounded-lg border border-[#F2E9D8]/24 bg-[#120D1A]/90 px-3 py-1.5 text-xs text-[#F2E9D8] placeholder:text-[#C9BEA8]/75 focus:border-[#D9641A] sm:w-56"
           />
           <button
             type="submit"
@@ -140,6 +140,7 @@ export function TelemetryHeader({
               <button
                 key={r}
                 type="button"
+                aria-pressed={role === r}
                 onClick={() => onRoleChange(r)}
                 data-testid={`role-${r}`}
                 className={`rounded-md px-2.5 py-1 text-xs font-bold transition ${
@@ -156,10 +157,11 @@ export function TelemetryHeader({
           <button
             type="button"
             onClick={onOpenTour}
-            className="hidden items-center gap-1 rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/85 px-2.5 py-1 text-xs font-semibold text-[#C9BEA8] hover:border-[#D9641A] hover:text-[#F2E9D8] sm:inline-flex"
+            aria-label="Open orientation guide"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#F2E9D8]/22 bg-[#120D1A]/85 px-2.5 py-1.5 text-xs font-semibold text-[#C9BEA8] hover:border-[#D9641A] hover:text-[#F2E9D8]"
           >
             <BookOpenText size={14} weight="duotone" />
-            Guide
+            <span className="hidden sm:inline">Guide</span>
           </button>
 
           <Link
@@ -172,9 +174,12 @@ export function TelemetryHeader({
         </div>
       </div>
 
-      {/* Sleek Book-Index Fast-Travel Row */}
-      <nav aria-label="UK postcode examples" className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-book text-[11px] italic text-[#C9BEA8]">Atlas index:</span>
+      {/* Sleek Book-Index Fast-Travel Row (single-line horizontal scroll on mobile to save viewport) */}
+      <nav
+        aria-label="UK postcode examples"
+        className="mt-2 flex items-center gap-x-3 gap-y-1 overflow-x-auto whitespace-nowrap pb-0.5 sm:flex-wrap sm:overflow-visible"
+      >
+        <span className="font-book shrink-0 text-[11px] italic text-[#C9BEA8]">Atlas index:</span>
         {HOTSPOTS.map((spot) => {
           const active =
             currentPostcode.replace(/\s+/g, "").toUpperCase() ===
@@ -183,12 +188,13 @@ export function TelemetryHeader({
             <button
               key={spot.postcode}
               type="button"
+              aria-current={active ? "location" : undefined}
               data-testid={`hotspot-chip-${spot.postcode.replace(/\s+/g, "")}`}
               onClick={() => {
                 setQuery(spot.postcode);
                 onSearch(spot.postcode);
               }}
-              className={`font-mono-num border-b pb-0.5 text-[11px] transition ${
+              className={`font-mono-num shrink-0 border-b py-1 text-[11px] transition sm:py-0.5 ${
                 active
                   ? "border-[#E87A2E] font-bold text-[#F2E9D8]"
                   : "border-transparent text-[#C9BEA8] hover:border-[#F2E9D8]/45 hover:text-[#F2E9D8]"

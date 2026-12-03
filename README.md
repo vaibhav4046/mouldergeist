@@ -3,7 +3,7 @@
 **British Satellite Street Atlas of Damp, Cold Walls & Home Warmth**  
 *Built for Kiroween 2026 (Frankenstein Category) · Live at [mouldergeist.vercel.app](https://mouldergeist.vercel.app)*
 
-> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice. For help, contact Shelter, Citizens Advice or your council's environmental health team.
+> **This is a model, not an inspection.** MoulderGeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice. For help, contact Shelter, Citizens Advice or your council's environmental health team.
 
 ---
 
@@ -76,12 +76,11 @@ Each subsystem comes from a different discipline, joined live at the UK postcode
 We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom agents, MCP config, and **Kiro Crew `v0.14.0`** conductor/worker sessions) alongside **Antigravity** as the orchestrator/UI builder. Every tool's real contribution is documented transparently:
 
 ### Native `.kiro/` Artefacts (All Tracked & Verified)
-- **6 EARS Specs (`.kiro/specs/`):** `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening`, and `uk-gov-public-data` (each with `requirements.md`, `design.md`, and `tasks.md`).
-- **6 Steering Rules (`.kiro/steering/`):** `product.md`, `tech.md`, `science.md` (bound to `src/lib/**` with `VERIFIED` constant citations including IMD denominators and WHO 2021 air-quality thresholds), `legal-tone.md` (enforced automatically by `scripts/wording-check.mjs`), `design.md`, and `structure.md`.
-- **3 Automated Verification Hooks (`.kiro/hooks/`):**
-  - `engine-quality.json` - triggers `npx vitest run src/lib/__tests__ tests/engine` + constant-citation check on saves to `src/lib/(vtt-engine|autoresearch|awaab-clock|mees-2030|uk-open-data|uk-grants|council-triage|radar-builder|radar-service).ts`.
-  - `verify-physics-and-guard.json` - runs `tsc --noEmit`, `npm test`, and `repo-guard.mjs` on `src/lib/*.ts` saves.
-  - `repo-guards.json` - runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components}` saves.
+- **7 EARS Specs (`.kiro/specs/`):** `mouldergeist`, `mould-engine`, `haunted-map`, `exorcism-pack`, `first-place-hardening`, `uk-gov-public-data`, and `production-reliability-voice` (each with `requirements.md`, `design.md`, and `tasks.md`).
+- **6 Steering Rules (`.kiro/steering/`):** `product.md`, `tech.md`, `science.md` (bound to `src/lib/**` with `VERIFIED` constant citations synced 1:1 with `vtt-engine.ts` and `autoresearch.ts`), `legal-tone.md` (enforced automatically by `scripts/wording-check.mjs`), `design.md`, and `structure.md`.
+- **2 Automated Verification Hooks (`.kiro/hooks/`):**
+  - `engine-quality.json` - runs `tsc --noEmit`, `npm test`, `repo-guard.mjs`, and constant-citation verification against `science.md` on `src/lib/` saves.
+  - `repo-guards.json` - runs `repo-guard.mjs` on stop and `wording-check.mjs` on `src/{app,components,lib}` saves.
 - **3 Custom Kiro Agents (`.kiro/agents/`):** `building-physicist.md`, `ghost-director.md`, and `housing-caseworker.md`, plus `.kiro/settings/mcp.json` pointing to the committed stdio MCP server `kirocrew-mcp/server.py`.
 
 ### Honest Split: Kiro Crew vs Antigravity
@@ -102,7 +101,7 @@ We built MoulderGeist with **Kiro** (`.kiro/` specs, steering, hooks, custom age
 
 ## Grounded 2026 UK Statutory Context
 
-Mouldergeist is built around the law as it actually stands on 2 December 2026. Awaab's Law is named for two-year-old Awaab Ishak, who died in December 2020 after prolonged exposure to mould in his family's social housing home.
+MoulderGeist is built around the law as it actually stands on 2 December 2026. Awaab's Law is named for two-year-old Awaab Ishak, who died in December 2020 after prolonged exposure to mould in his family's social housing home.
 
 - **Awaab's Law - Phase 1 (England social housing, in force 27 October 2025):** social landlords must act on **all emergency hazards** and **all damp and mould hazards** presenting a significant risk of harm. (Hazards in Social Housing (Prescribed Requirements) (England) Regulations 2025.)
 - **Awaab's Law - Phase 2 (England social housing, in force 30 November 2026):** extends the same duties to significant hazards from **excess cold, excess heat, falls, structural collapse, fire and explosions, electrical hazards, and domestic hygiene**.
@@ -159,7 +158,7 @@ All application code in this repository was written on 1–2 December 2026, insi
 
 - **Standard open-source frameworks and libraries** - Next.js 15, React 19, MapLibre GL, Three.js, Tailwind CSS, fast-check, Vitest, Playwright, ioredis (full list in `package.json`).
 - **Published science the physics engine implements** - ISO 13788 surface-condensation equations and the Hukka & Viitanen (1999) VTT critical humidity curve, implemented fresh in TypeScript during the hackathon in `src/lib/vtt-engine.ts`. No third-party VTT port is used and no pre-existing application code was reused.
-- **Live public data** accessed through the APIs listed in [Data Sources](#data-sources--every-engine-with-its-source) above.
+- **Live public data** accessed through the APIs listed in [Data Sources](#data-sources---every-engine-with-its-source) above.
 - **The first commit (1 December 2026)** is a starter kit of docs, `.kiro` steering/specs and crew briefs created for this project inside the Submission Period, followed by a standard Next.js + Tailwind + Vitest + fast-check + Playwright + Docker/Kubernetes scaffold - also created inside the period.
 
 No other pre-existing application code, template project, or earlier project was incorporated.
@@ -170,15 +169,16 @@ No other pre-existing application code, template project, or earlier project was
 
 ```bash
 npm install
+npx playwright install chromium
 cp .env.example .env.local
-# Fill in EPC_API_KEY (Bearer <redacted>), GROQ_API_KEY, GROQ_MODEL=qwen/qwen3.8-27b, ELEVENLABS_API_KEY
+# Fill in EPC_API_KEY (raw token only; app prepends "Bearer "), GROQ_API_KEY, GROQ_MODEL=qwen/qwen3.8-27b, ELEVENLABS_API_KEY
 # Optional: NEXT_PUBLIC_GOOGLE_MAPS_API_KEY for Google Photorealistic 3D Tiles
 
 npx tsc --noEmit
 npm run guard
-npm test       # Vitest + fast-check unit & property suite across 6 test files
-npm run build
-npm run e2e    # Chromium Playwright live E2E + SSR + geometry suite
+npm test       # 104 Vitest + 13 fast-check PBT invariants across 8 test files
+npm run build  # Required before running Playwright against the production server
+npm run e2e    # 5 Chromium Playwright live E2E + SSR + geometry tests
 ```
 
 ## Production Scaling (Docker & Kubernetes)

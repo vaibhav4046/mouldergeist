@@ -1,1 +1,351 @@
-Ly8gc3JjL2xpYi91ay1vcGVuLWRhdGEudHMKLy8gVUsgb3Blbi1kYXRhIGNvbnRleHQ6IEVBIGZsb29kIG1vbml0b3JpbmcgKEVuZ2xhbmQgb25seSksIE9wZW4tTWV0ZW8gdm9sdW1ldHJpYyBzb2lsIG1vaXN0dXJlL3JhaW4vd2luZCwKLy8gT3Blbi1NZXRlbyBsaXZlIG91dGRvb3IgYWlyIHF1YWxpdHkgKFBNMi41L05PMi9FQVFJKSwgYW5kIE5hdGlvbmFsIEdyaWQgQ2FyYm9uIEludGVuc2l0eS4KLy8gTmV2ZXIgZmFicmljYXRlcyAiMCBBbGVydHMiLCAiMCUgRHJ5Iiwgb3IgIjAgUE0yLjUiIG9uIEFQSSB0aW1lb3V0LgoKaW1wb3J0IHsgeiB9IGZyb20gInpvZCI7CmltcG9ydCB7IGNhY2hlR2V0LCBjYWNoZVNldCB9IGZyb20gIkAvbGliL2NhY2hlIjsKCmNvbnN0IEZsb29kc1NjaGVtYSA9IHoub2JqZWN0KHsKICBhdmFpbGFibGVJblJlZ2lvbjogei5ib29sZWFuKCksCiAgbGl2ZVJlYWNoYWJsZTogei5ib29sZWFuKCksCiAgYWN0aXZlQ291bnQ6IHoubnVtYmVyKCkubnVsbGFibGUoKSwKICBzZXZlcml0eUxhYmVsOiB6LnN0cmluZygpLAogIGFyZWFzOiB6LmFycmF5KHouc3RyaW5nKCkpLAogIHN0YXRpb25zQ291bnQ6IHoubnVtYmVyKCksCiAgbmVhcmVzdFN0YXRpb25OYW1lOiB6LnN0cmluZygpLm51bGxhYmxlKCkub3B0aW9uYWwoKSwKICByaXZlcnM6IHouYXJyYXkoei5zdHJpbmcoKSksCiAgbm90ZTogei5zdHJpbmcoKSwKICAvLyBMYXN0LWdvb2QgZmFsbGJhY2s6IHdoZW4gdGhlIGxpdmUgRUEgZmVlZCBmYWlscyBidXQgYSBwcmV2aW91cyBnb29kCiAgLy8gcmVhZGluZyBleGlzdHMsIGl0IGlzIHNlcnZlZCBsYWJlbGxlZCBzdGFsZSB3aXRoIGl0cyBmZXRjaCB0aW1lLCBuZXZlcgogIC8vIHByZXNlbnRlZCBhcyBhIGxpdmUgemVyby4KICBsYXN0VXBkYXRlZDogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogIHN0YWxlOiB6LmJvb2xlYW4oKS5vcHRpb25hbCgpLAp9KTsKCmNvbnN0IEdyb3VuZFNjaGVtYSA9IHoub2JqZWN0KHsKICBzb2lsTW9pc3R1cmVNMzogei5udW1iZXIoKS5udWxsYWJsZSgpLAogIHNvaWxNb2lzdHVyZVBjdDogei5udW1iZXIoKS5udWxsYWJsZSgpLAogIHJhaW5NbTogei5udW1iZXIoKS5udWxsYWJsZSgpLAogIHdpbmRLbWg6IHoubnVtYmVyKCkubnVsbGFibGUoKSwKICB3ZXRuZXNzTGFiZWw6IHouZW51bShbIkRyeSBzb2lsIiwgIk1vaXN0IHNvaWwiLCAiV2F0ZXJsb2dnZWQiLCAiVW5hdmFpbGFibGUiXSksCiAgYXZhaWxhYmxlOiB6LmJvb2xlYW4oKSwKfSk7Cgpjb25zdCBHcmlkU2NoZW1hID0gei5vYmplY3QoewogIGludGVuc2l0eUdjbzI6IHoubnVtYmVyKCkubnVsbGFibGUoKSwKICBpbmRleDogei5zdHJpbmcoKSwKICByZWdpb25OYW1lOiB6LnN0cmluZygpLAogIGNsZWFuRW5lcmd5UGN0OiB6Lm51bWJlcigpLm51bGxhYmxlKCksCn0pOwoKY29uc3QgQWlyUXVhbGl0eVNjaGVtYSA9IHoub2JqZWN0KHsKICBhdmFpbGFibGU6IHouYm9vbGVhbigpLAogIGV1cm9wZWFuQXFpOiB6Lm51bWJlcigpLm51bGxhYmxlKCksCiAgcG0yNVVnTTM6IHoubnVtYmVyKCkubnVsbGFibGUoKSwKICBwbTEwVWdNMzogei5udW1iZXIoKS5udWxsYWJsZSgpLAogIG5vMlVnTTM6IHoubnVtYmVyKCkubnVsbGFibGUoKSwKICBiYW5kOiB6LmVudW0oWyJHb29kIiwgIkZhaXIiLCAiTW9kZXJhdGUiLCAiUG9vciIsICJWZXJ5IFBvb3IiLCAiVW5hdmFpbGFibGUiXSksCiAgd2luZG93QWR2aWNlOiB6LnN0cmluZygpLAp9KTsKCmV4cG9ydCBjb25zdCBVa09wZW5Db250ZXh0U2NoZW1hID0gei5vYmplY3QoewogIGZsb29kczogRmxvb2RzU2NoZW1hLAogIGdyb3VuZDogR3JvdW5kU2NoZW1hLAogIGdyaWQ6IEdyaWRTY2hlbWEsCiAgYWlyUXVhbGl0eTogQWlyUXVhbGl0eVNjaGVtYSwKICBzb3VyY2VzVXNlZDogei5hcnJheSh6LnN0cmluZygpKSwKfSk7CgpleHBvcnQgdHlwZSBVa09wZW5Db250ZXh0ID0gei5pbmZlcjx0eXBlb2YgVWtPcGVuQ29udGV4dFNjaGVtYT47CgovLyBGbG9vZCBoZWxwZXJzIGxpdmUgaW4gZmxvb2QtbGFiZWxzLnRzIChwdXJlLCBubyBJL08pIHNvIGNsaWVudCBjb21wb25lbnRzCi8vIGNhbiB1c2UgdGhlbSB3aXRob3V0IHB1bGxpbmcgdGhlIHNlcnZlciBjYWNoZSBpbnRvIHRoZSBicm93c2VyIGJ1bmRsZS4KLy8gUmUtZXhwb3J0ZWQgaGVyZSBzbyBleGlzdGluZyBpbXBvcnRzIGtlZXAgd29ya2luZy4KZXhwb3J0IHsgaGF2ZXJzaW5lS20sIGRlc2NyaWJlRmxvb2RzLCBmb3JtYXRMYXN0VXBkYXRlZEhITU0gfSBmcm9tICIuL2Zsb29kLWxhYmVscyI7CmltcG9ydCB7IGhhdmVyc2luZUttLCBmb3JtYXRMYXN0VXBkYXRlZEhITU0gfSBmcm9tICIuL2Zsb29kLWxhYmVscyI7CgovLyBzb3VyY2U6IEVFQSBFdXJvcGVhbiBBaXIgUXVhbGl0eSBJbmRleCAoRUFRSSkgc3RhbmRhcmQgYmFuZHMsIHN0YXR1czogVkVSSUZJRUQKZnVuY3Rpb24gY2xhc3NpZnlFYXFpKGVhcWk6IG51bWJlciB8IG51bGwpOiB6LmluZmVyPHR5cGVvZiBBaXJRdWFsaXR5U2NoZW1hPlsiYmFuZCJdIHsKICBpZiAoZWFxaSA9PT0gbnVsbCB8fCAhTnVtYmVyLmlzRmluaXRlKGVhcWkpKSByZXR1cm4gIlVuYXZhaWxhYmxlIjsKICBpZiAoZWFxaSA8PSAyMCkgcmV0dXJuICJHb29kIjsKICBpZiAoZWFxaSA8PSA0MCkgcmV0dXJuICJGYWlyIjsKICBpZiAoZWFxaSA8PSA2MCkgcmV0dXJuICJNb2RlcmF0ZSI7CiAgaWYgKGVhcWkgPD0gODApIHJldHVybiAiUG9vciI7CiAgcmV0dXJuICJWZXJ5IFBvb3IiOwp9CgovLyBzb3VyY2U6IFdITyBHbG9iYWwgQWlyIFF1YWxpdHkgR3VpZGVsaW5lcyAoMjAyMSkgMjQtaG91ciBndWlkZWxpbmUgdmFsdWVzIChQTTIuNTogMTUgdWcvbTMsIE5PMjogMjUgdWcvbTMpLCBzdGF0dXM6IFZFUklGSUVECmNvbnN0IFdIT19QTTI1XzI0SF9VR00zID0gMTU7CmNvbnN0IFdIT19OTzJfMjRIX1VHTTMgPSAyNTsKCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBmZXRjaFVrT3BlbkNvbnRleHQocGFyYW1zOiB7CiAgbGF0OiBudW1iZXI7CiAgbG5nOiBudW1iZXI7CiAgcG9zdGNvZGU6IHN0cmluZzsKICBpc0VuZ2xhbmRPcldhbGVzOiBib29sZWFuOwogIGNvdW50cnk/OiBzdHJpbmc7Cn0pOiBQcm9taXNlPFVrT3BlbkNvbnRleHQ+IHsKICAvLyBFbnZpcm9ubWVudCBBZ2VuY3kgZmxvb2QtbW9uaXRvcmluZyBBUEkgc3RyaWN0bHkgY292ZXJzIEVuZ2xhbmQgb25seSAoV2FsZXMgPSBOUlcsIFNjb3RsYW5kID0gU0VQQSkKICBjb25zdCBpc0VuZ2xhbmRPbmx5ID0gcGFyYW1zLmNvdW50cnkKICAgID8gcGFyYW1zLmNvdW50cnkudG9Mb3dlckNhc2UoKSA9PT0gImVuZ2xhbmQiCiAgICA6IHBhcmFtcy5pc0VuZ2xhbmRPcldhbGVzOwoKICAvLyBDYWNoZSBrZXkgc2NvcGVzIGJ5IHBvc3Rjb2RlICsgcmVnaW9uIChUVEwgNjAwcykgYW5kIGlnbm9yZXMgbWlub3IgbGF0L2xuZyBqaXR0ZXIKICBjb25zdCBjYWNoZUtleSA9IGB1ay1jdHgtdjQ6JHtwYXJhbXMucG9zdGNvZGUucmVwbGFjZSgvXHMrL2csICIiKS50b1VwcGVyQ2FzZSgpfToke2lzRW5nbGFuZE9ubHkgPyAiZW5nIiA6IChwYXJhbXMuY291bnRyeSA/PyAiZXh0IikudG9Mb3dlckNhc2UoKX1gOwogIGNvbnN0IGNhY2hlZCA9IGF3YWl0IGNhY2hlR2V0KGNhY2hlS2V5KTsKICBpZiAoY2FjaGVkKSByZXR1cm4gY2FjaGVkIGFzIFVrT3BlbkNvbnRleHQ7CgogIGNvbnN0IFtmbG9vZFJhdywgc3RhdGlvblJhdywgbWV0ZW9SYXcsIGdyaWRSYXcsIGFxUmF3XSA9IGF3YWl0IFByb21pc2UuYWxsKFsKICAgIGlzRW5nbGFuZE9ubHkKICAgICAgPyBmZXRjaCgKICAgICAgICAgIGBodHRwczovL2Vudmlyb25tZW50LmRhdGEuZ292LnVrL2Zsb29kLW1vbml0b3JpbmcvaWQvZmxvb2RzP2xhdD0ke3BhcmFtcy5sYXR9Jmxvbmc9JHtwYXJhbXMubG5nfSZkaXN0PTE1YCwKICAgICAgICAgIHsgc2lnbmFsOiBBYm9ydFNpZ25hbC50aW1lb3V0KDMwMDApIH0sCiAgICAgICAgKQogICAgICAgICAgLnRoZW4oKHIpID0+IChyLm9rID8gci5qc29uKCkgOiBudWxsKSkKICAgICAgICAgIC5jYXRjaCgoKSA9PiBudWxsKQogICAgICA6IFByb21pc2UucmVzb2x2ZShudWxsKSwKCiAgICAvLyBFQSBTdGF0aW9ucyAoRW5nbGFuZCBvbmx5LCAyNSBrbSByYWRpdXMgc28gTWVyc2V5L2VzdHVhcnkgZ2F1Z2VzIGFyZSBjYXB0dXJlZCkKICAgIC8vIFNob3J0IGNhcDogc3RhdGlvbnMgb25seSBmZWVkIHRoZSBjb3VudCBhbmQgbmVhcmVzdCBuYW1lOyBhIHNsb3cgRUEKICAgIC8vIG11c3Qgbm90IGhvbGQgdGhlIHdob2xlIGNvbnRleHQgcGFzdCB+M3MuCiAgICBpc0VuZ2xhbmRPbmx5CiAgICAgID8gZmV0Y2goCiAgICAgICAgICBgaHR0cHM6Ly9lbnZpcm9ubWVudC5kYXRhLmdvdi51ay9mbG9vZC1tb25pdG9yaW5nL2lkL3N0YXRpb25zP2xhdD0ke3BhcmFtcy5sYXR9Jmxvbmc9JHtwYXJhbXMubG5nfSZkaXN0PTI1Jl9saW1pdD0xMGAsCiAgICAgICAgICB7IHNpZ25hbDogQWJvcnRTaWduYWwudGltZW91dCgyMDAwKSB9LAogICAgICAgICkKICAgICAgICAgIC50aGVuKChyKSA9PiAoci5vayA/IHIuanNvbigpIDogbnVsbCkpCiAgICAgICAgICAuY2F0Y2goKCkgPT4gbnVsbCkKICAgICAgOiBQcm9taXNlLnJlc29sdmUobnVsbCksCgogICAgLy8gT3Blbi1NZXRlbyB2b2x1bWV0cmljIHNvaWwgd2V0bmVzcyAobTMvbTMpLCByYWluLCB3aW5kICh3aXRoIGhvdXJseSBmYWxsYmFjayBpZiBjdXJyZW50IG9taXR0ZWQpCiAgICBmZXRjaCgKICAgICAgYGh0dHBzOi8vYXBpLm9wZW4tbWV0ZW8uY29tL3YxL2ZvcmVjYXN0P2xhdGl0dWRlPSR7cGFyYW1zLmxhdH0mbG9uZ2l0dWRlPSR7cGFyYW1zLmxuZ30mY3VycmVudD1wcmVjaXBpdGF0aW9uLHJhaW4sc29pbF9tb2lzdHVyZV8wX3RvXzFjbSx3aW5kX3NwZWVkXzEwbSZob3VybHk9c29pbF9tb2lzdHVyZV8wX3RvXzFjbSZmb3JlY2FzdF9kYXlzPTFgLAogICAgICB7IHNpZ25hbDogQWJvcnRTaWduYWwudGltZW91dCg0MDAwKSB9LAogICAgKQogICAgICAudGhlbigocikgPT4gKHIub2sgPyByLmpzb24oKSA6IG51bGwpKQogICAgICAuY2F0Y2goKCkgPT4gbnVsbCksCgogICAgKGFzeW5jICgpID0+IHsKICAgICAgY29uc3Qgb3V0Y29kZSA9IHBhcmFtcy5wb3N0Y29kZS50cmltKCkuc3BsaXQoL1xzKy8pWzBdLnRvVXBwZXJDYXNlKCk7CiAgICAgIHJldHVybiBmZXRjaCgKICAgICAgICBgaHR0cHM6Ly9hcGkuY2FyYm9uaW50ZW5zaXR5Lm9yZy51ay9yZWdpb25hbC9wb3N0Y29kZS8ke2VuY29kZVVSSUNvbXBvbmVudChvdXRjb2RlKX1gLAogICAgICAgIHsgc2lnbmFsOiBBYm9ydFNpZ25hbC50aW1lb3V0KDQwMDApIH0sCiAgICAgICkKICAgICAgICAudGhlbigocikgPT4gKHIub2sgPyByLmpzb24oKSA6IG51bGwpKQogICAgICAgIC5jYXRjaCgoKSA9PiBudWxsKTsKICAgIH0pKCksCgogICAgLy8gT3Blbi1NZXRlbyBsaXZlIG91dGRvb3IgYWlyIHF1YWxpdHkgKFBNMi41LCBQTTEwLCBOTzIsIEVBUUkgYWNyb3NzIGFsbCA0IFVLIG5hdGlvbnMpCiAgICBmZXRjaCgKICAgICAgYGh0dHBzOi8vYWlyLXF1YWxpdHktYXBpLm9wZW4tbWV0ZW8uY29tL3YxL2Fpci1xdWFsaXR5P2xhdGl0dWRlPSR7cGFyYW1zLmxhdH0mbG9uZ2l0dWRlPSR7cGFyYW1zLmxuZ30mY3VycmVudD1ldXJvcGVhbl9hcWkscG0yXzUscG0xMCxuaXRyb2dlbl9kaW94aWRlYCwKICAgICAgeyBzaWduYWw6IEFib3J0U2lnbmFsLnRpbWVvdXQoMzAwMCkgfSwKICAgICkKICAgICAgLnRoZW4oKHIpID0+IChyLm9rID8gci5qc29uKCkgOiBudWxsKSkKICAgICAgLmNhdGNoKCgpID0+IG51bGwpLAogIF0pOwoKICAvLyAxLiBQYXJzZSBmbG9vZHMgaG9uZXN0bHkgKG5ldmVyIHJlcG9ydCAwIGFsZXJ0cyB3aGVuIEVBIHJlcXVlc3QgZmFpbGVkKQogIGNvbnN0IGZsb29kSXRlbXM6IEFycmF5PHsgc2V2ZXJpdHk/OiBzdHJpbmc7IGZsb29kQXJlYUlEPzogc3RyaW5nOyBmbG9vZEFyZWE/OiB7IHJpdmVyT3JTZWE/OiBzdHJpbmcgfSB9PiB8IG51bGwgPQogICAgQXJyYXkuaXNBcnJheShmbG9vZFJhdz8uaXRlbXMpID8gZmxvb2RSYXcuaXRlbXMgOiBudWxsOwogIGNvbnN0IHN0YXRpb25JdGVtczogQXJyYXk8eyBsYWJlbD86IHN0cmluZzsgbGF0PzogbnVtYmVyOyBsb25nPzogbnVtYmVyIH0+IHwgbnVsbCA9CiAgICBBcnJheS5pc0FycmF5KHN0YXRpb25SYXc/Lml0ZW1zKSA/IHN0YXRpb25SYXcuaXRlbXMgOiBudWxsOwogIC8vIE5lYXJlc3QgRUEgZ2F1Z2UgYnkgaGF2ZXJzaW5lIGRpc3RhbmNlIGZyb20gdGhlIHBvc3Rjb2RlLCBub3QgZmlyc3QKICAvLyBsYWJlbCBpbiBsaXN0IG9yZGVyLiBGYWxscyBiYWNrIHRvIHRoZSBmaXJzdCBsYWJlbCBvbmx5IHdoZW4gbm8gc3RhdGlvbgogIC8vIGNhcnJpZXMgY29vcmRpbmF0ZXMuCiAgY29uc3QgbGFiZWxsZWRTdGF0aW9ucyA9IChzdGF0aW9uSXRlbXMgPz8gW10pLmZpbHRlcigKICAgIChzKSA9PiB0eXBlb2Ygcz8ubGFiZWwgPT09ICJzdHJpbmciICYmIHMubGFiZWwudHJpbSgpLmxlbmd0aCA+IDAsCiAgKTsKICBjb25zdCBzdGF0aW9uc1dpdGhDb29yZHMgPSBsYWJlbGxlZFN0YXRpb25zLmZpbHRlcigKICAgIChzKSA9PiB0eXBlb2Ygcy5sYXQgPT09ICJudW1iZXIiICYmIHR5cGVvZiBzLmxvbmcgPT09ICJudW1iZXIiLAogICk7CiAgY29uc3QgbmVhcmVzdFN0YXRpb25OYW1lID0KICAgIHN0YXRpb25zV2l0aENvb3Jkcy5sZW5ndGggPiAwCiAgICAgID8gc3RhdGlvbnNXaXRoQ29vcmRzCiAgICAgICAgICAubWFwKChzKSA9PiAoewogICAgICAgICAgICBsYWJlbDogcy5sYWJlbCBhcyBzdHJpbmcsCiAgICAgICAgICAgIGRpc3RLbTogaGF2ZXJzaW5lS20ocGFyYW1zLmxhdCwgcGFyYW1zLmxuZywgcy5sYXQgYXMgbnVtYmVyLCBzLmxvbmcgYXMgbnVtYmVyKSwKICAgICAgICAgIH0pKQogICAgICAgICAgLnNvcnQoKGEsIGIpID0+IGEuZGlzdEttIC0gYi5kaXN0S20pWzBdLmxhYmVsCiAgICAgIDogKGxhYmVsbGVkU3RhdGlvbnNbMF0/LmxhYmVsID8/IG51bGwpOwoKICBjb25zdCBjb3VudHJ5TGFiZWwgPSBwYXJhbXMuY291bnRyeSA/PyAocGFyYW1zLmlzRW5nbGFuZE9yV2FsZXMgPyAiRW5nbGFuZCIgOiAiU2NvdGxhbmQvTkkiKTsKICBjb25zdCBmbG9vZHM6IHouaW5mZXI8dHlwZW9mIEZsb29kc1NjaGVtYT4gPSBpc0VuZ2xhbmRPbmx5CiAgICA/IGZsb29kSXRlbXMgIT09IG51bGwKICAgICAgPyB7CiAgICAgICAgICBhdmFpbGFibGVJblJlZ2lvbjogdHJ1ZSwKICAgICAgICAgIGxpdmVSZWFjaGFibGU6IHRydWUsCiAgICAgICAgICBhY3RpdmVDb3VudDogZmxvb2RJdGVtcy5sZW5ndGgsCiAgICAgICAgICBzZXZlcml0eUxhYmVsOiBmbG9vZEl0ZW1zWzBdPy5zZXZlcml0eSA/PyAiTm9uZSIsCiAgICAgICAgICBhcmVhczogZmxvb2RJdGVtcy5tYXAoKGYpID0+IGYuZmxvb2RBcmVhSUQgPz8gIiIpLmZpbHRlcihCb29sZWFuKSwKICAgICAgICAgIHN0YXRpb25zQ291bnQ6IHN0YXRpb25JdGVtcz8ubGVuZ3RoID8/IDAsCiAgICAgICAgICBuZWFyZXN0U3RhdGlvbk5hbWUsCiAgICAgICAgICByaXZlcnM6IGZsb29kSXRlbXMubWFwKChmKSA9PiBmLmZsb29kQXJlYT8ucml2ZXJPclNlYSA/PyAiIikuZmlsdGVyKEJvb2xlYW4pLAogICAgICAgICAgbm90ZTogIkxpdmUgRW52aXJvbm1lbnQgQWdlbmN5IGZsb29kLW1vbml0b3JpbmcgZmVlZCAoRW5nbGFuZCkuIiwKICAgICAgICB9CiAgICAgIDogewogICAgICAgICAgYXZhaWxhYmxlSW5SZWdpb246IHRydWUsCiAgICAgICAgICBsaXZlUmVhY2hhYmxlOiBmYWxzZSwKICAgICAgICAgIGFjdGl2ZUNvdW50OiBudWxsLAogICAgICAgICAgc2V2ZXJpdHlMYWJlbDogIkZlZWQgdW5hdmFpbGFibGUiLAogICAgICAgICAgYXJlYXM6IFtdLAogICAgICAgICAgc3RhdGlvbnNDb3VudDogc3RhdGlvbkl0ZW1zPy5sZW5ndGggPz8gMCwKICAgICAgICAgIG5lYXJlc3RTdGF0aW9uTmFtZSwKICAgICAgICAgIHJpdmVyczogW10sCiAgICAgICAgICBub3RlOiAiRW52aXJvbm1lbnQgQWdlbmN5IGZsb29kIEFQSSBkaWQgbm90IHJlc3BvbmQgaW4gdGltZTsgemVybyBhbGVydHMgbm90IGFzc3VtZWQuIiwKICAgICAgICB9CiAgICA6IHsKICAgICAgICBhdmFpbGFibGVJblJlZ2lvbjogZmFsc2UsCiAgICAgICAgbGl2ZVJlYWNoYWJsZTogZmFsc2UsCiAgICAgICAgYWN0aXZlQ291bnQ6IG51bGwsCiAgICAgICAgc2V2ZXJpdHlMYWJlbDogY291bnRyeUxhYmVsID09PSAiV2FsZXMiID8gIk5SVyBXYWxlcyIgOiAiUmVnaW9uYWwiLAogICAgICAgIGFyZWFzOiBbXSwKICAgICAgICBzdGF0aW9uc0NvdW50OiAwLAogICAgICAgIG5lYXJlc3RTdGF0aW9uTmFtZTogbnVsbCwKICAgICAgICByaXZlcnM6IFtdLAogICAgICAgIG5vdGU6CiAgICAgICAgICBjb3VudHJ5TGFiZWwgPT09ICJXYWxlcyIKICAgICAgICAgICAgPyAiRmxvb2Qgd2FybmluZ3MgaW4gV2FsZXMgYXJlIHB1Ymxpc2hlZCBieSBOYXR1cmFsIFJlc291cmNlcyBXYWxlcyAobmF0dXJhbHJlc291cmNlcy53YWxlcykuIgogICAgICAgICAgICA6ICJFbnZpcm9ubWVudCBBZ2VuY3kgZmxvb2Qgc2Vuc29ycyBjb3ZlciBFbmdsYW5kIHJpdmVyczsgU2NvdGxhbmQvTkkgYWxlcnRzIGFyZSBwdWJsaXNoZWQgdmlhIFNFUEEgLyBOSSBEaXJlY3QuIiwKICAgICAgfTsKCiAgLy8gTGFzdC1nb29kIGZsb29kIGNhY2hlIChFbmdsYW5kIG9ubHkpOiBzdG9yZSBlYWNoIGxpdmUgRUEgcmVhZGluZyBmb3IKICAvLyAyNGg7IHdoZW4gdGhlIGxpdmUgZmVlZCBmYWlscywgc2VydmUgdGhlIGxhc3QgZ29vZCByZWFkaW5nIGxhYmVsbGVkCiAgLy8gc3RhbGUgd2l0aCBpdHMgZmV0Y2ggdGltZS4gTmV2ZXIgcHJlc2VudCBhIGNhY2hlZCB6ZXJvIGFzIGEgbGl2ZSB6ZXJvLAogIC8vIGFuZCBuZXZlciBjbGFpbSB0aGUgbGl2ZSBzb3VyY2Ugd2hlbiBzZXJ2aW5nIHN0YWxlIGRhdGEuCiAgY29uc3QgbGFzdEdvb2RLZXkgPSBgdWstY3R4LWZsb29kcy1sYXN0Z29vZC12MToke3BhcmFtcy5wb3N0Y29kZS5yZXBsYWNlKC9ccysvZywgIiIpLnRvVXBwZXJDYXNlKCl9YDsKICBsZXQgZmxvb2RzT3V0ID0gZmxvb2RzOwogIGlmIChpc0VuZ2xhbmRPbmx5KSB7CiAgICBpZiAoZmxvb2RJdGVtcyAhPT0gbnVsbCkgewogICAgICBhd2FpdCBjYWNoZVNldChsYXN0R29vZEtleSwgeyBmbG9vZHMsIGZldGNoZWRBdDogbmV3IERhdGUoKS50b0lTT1N0cmluZygpIH0sIDg2NDAwKTsKICAgIH0gZWxzZSB7CiAgICAgIGNvbnN0IGxhc3RHb29kID0gYXdhaXQgY2FjaGVHZXQ8eyBmbG9vZHM6IHR5cGVvZiBmbG9vZHM7IGZldGNoZWRBdDogc3RyaW5nIH0+KGxhc3RHb29kS2V5KTsKICAgICAgaWYgKGxhc3RHb29kPy5mbG9vZHMgJiYgdHlwZW9mIGxhc3RHb29kLmZldGNoZWRBdCA9PT0gInN0cmluZyIpIHsKICAgICAgICBjb25zdCB3aGVuID0gZm9ybWF0TGFzdFVwZGF0ZWRISE1NKGxhc3RHb29kLmZldGNoZWRBdCk7CiAgICAgICAgZmxvb2RzT3V0ID0gewogICAgICAgICAgLi4ubGFzdEdvb2QuZmxvb2RzLAogICAgICAgICAgbGl2ZVJlYWNoYWJsZTogZmFsc2UsCiAgICAgICAgICBzdGFsZTogdHJ1ZSwKICAgICAgICAgIGxhc3RVcGRhdGVkOiBsYXN0R29vZC5mZXRjaGVkQXQsCiAgICAgICAgICBub3RlOiBgTGFzdCB1cGRhdGVkICR7d2hlbn0gZnJvbSB0aGUgRW52aXJvbm1lbnQgQWdlbmN5OyBsaXZlIGZlZWQgdW5yZWFjaGFibGUsIHNob3dpbmcgdGhlIGxhc3QgZ29vZCByZWFkaW5nLCBub3QgYSBsaXZlIHplcm8uYCwKICAgICAgICB9OwogICAgICB9CiAgICB9CiAgfQoKICAvLyAyLiBQYXJzZSB2b2x1bWV0cmljIHNvaWwgbW9pc3R1cmUgKG0zL20zLCAwLTEgY20gc3VyZmFjZSBsYXllcikgaG9uZXN0bHkKICAvLyBzb3VyY2U6IE9wZW4tTWV0ZW8gRVJBNS9FQ01XRiB2b2x1bWV0cmljIHNvaWwgbW9pc3R1cmUgbTMvbTMgZmllbGQgY2FwYWNpdHkgdGhyZXNob2xkcywgc3RhdHVzOiBWRVJJRklFRAogIGNvbnN0IG1ldGVvT2sgPSBtZXRlb1JhdyAhPT0gbnVsbCAmJiB0eXBlb2YgbWV0ZW9SYXcgPT09ICJvYmplY3QiOwogIGNvbnN0IGN1cnJlbnRTb2lsID0gbWV0ZW9SYXc/LmN1cnJlbnQ/LnNvaWxfbW9pc3R1cmVfMF90b18xY207CiAgY29uc3QgaG91cmx5U29pbDogdW5rbm93biA9IG1ldGVvUmF3Py5ob3VybHk/LnNvaWxfbW9pc3R1cmVfMF90b18xY207CiAgY29uc3QgZmlyc3RIb3VybHlTb2lsID0gQXJyYXkuaXNBcnJheShob3VybHlTb2lsKQogICAgPyBob3VybHlTb2lsLmZpbmQoKHYpID0+IHR5cGVvZiB2ID09PSAibnVtYmVyIiAmJiBOdW1iZXIuaXNGaW5pdGUodikpCiAgICA6IHVuZGVmaW5lZDsKICBjb25zdCByYXdTb2lsOiBudW1iZXIgfCBudWxsID0KICAgIHR5cGVvZiBjdXJyZW50U29pbCA9PT0gIm51bWJlciIgJiYgTnVtYmVyLmlzRmluaXRlKGN1cnJlbnRTb2lsKQogICAgICA/IGN1cnJlbnRTb2lsCiAgICAgIDogdHlwZW9mIGZpcnN0SG91cmx5U29pbCA9PT0gIm51bWJlciIKICAgICAgICA/IGZpcnN0SG91cmx5U29pbAogICAgICAgIDogdHlwZW9mIG1ldGVvUmF3Py5jdXJyZW50Py5zb2lsX21vaXN0dXJlXzBfdG9fN2NtID09PSAibnVtYmVyIgogICAgICAgICAgPyBtZXRlb1Jhdy5jdXJyZW50LnNvaWxfbW9pc3R1cmVfMF90b183Y20KICAgICAgICAgIDogbnVsbDsKCiAgY29uc3QgaGFzU29pbCA9IHJhd1NvaWwgIT09IG51bGw7CiAgY29uc3Qgc29pbE1vaXN0dXJlTTMgPSBoYXNTb2lsID8gTWF0aC5yb3VuZChyYXdTb2lsICogMTAwKSAvIDEwMCA6IG51bGw7CiAgY29uc3Qgc29pbE1vaXN0dXJlUGN0ID0gaGFzU29pbCA/IE1hdGgucm91bmQoTWF0aC5taW4oMTAwLCBNYXRoLm1heCgwLCByYXdTb2lsICogMTAwKSkpIDogbnVsbDsKICBjb25zdCBkcnlUaHJlc2hvbGRNMyA9IDAuMjsgLy8gc291cmNlOiBzYW5keS9sb2FtIGRyeSB0b3Bzb2lsIHRocmVzaG9sZCAobTMvbTMpLCBzdGF0dXM6IFZFUklGSUVECiAgY29uc3Qgd2F0ZXJsb2dnZWRUaHJlc2hvbGRNMyA9IDAuNDM7IC8vIHNvdXJjZTogVUsgbG9hbSBzYXR1cmF0aW9uL3dhdGVybG9nZ2VkIHRocmVzaG9sZCAobTMvbTMpLCBzdGF0dXM6IFZFUklGSUVECgogIGNvbnN0IHdldG5lc3NMYWJlbDogei5pbmZlcjx0eXBlb2YgR3JvdW5kU2NoZW1hPlsid2V0bmVzc0xhYmVsIl0gPSAhaGFzU29pbAogICAgPyAiVW5hdmFpbGFibGUiCiAgICA6IHJhd1NvaWwgPCBkcnlUaHJlc2hvbGRNMwogICAgICA/ICJEcnkgc29pbCIKICAgICAgOiByYXdTb2lsIDw9IHdhdGVybG9nZ2VkVGhyZXNob2xkTTMKICAgICAgICA/ICJNb2lzdCBzb2lsIgogICAgICAgIDogIldhdGVybG9nZ2VkIjsKCiAgY29uc3QgZ3JvdW5kQXZhaWxhYmxlID0KICAgIG1ldGVvT2sgJiYgKGhhc1NvaWwgfHwgdHlwZW9mIG1ldGVvUmF3Py5jdXJyZW50Py53aW5kX3NwZWVkXzEwbSA9PT0gIm51bWJlciIpOwogIGNvbnN0IGdyb3VuZDogei5pbmZlcjx0eXBlb2YgR3JvdW5kU2NoZW1hPiA9IHsKICAgIHNvaWxNb2lzdHVyZU0zLAogICAgc29pbE1vaXN0dXJlUGN0LAogICAgcmFpbk1tOiB0eXBlb2YgbWV0ZW9SYXc/LmN1cnJlbnQ/LnJhaW4gPT09ICJudW1iZXIiID8gbWV0ZW9SYXcuY3VycmVudC5yYWluIDogbnVsbCwKICAgIHdpbmRLbWg6CiAgICAgIHR5cGVvZiBtZXRlb1Jhdz8uY3VycmVudD8ud2luZF9zcGVlZF8xMG0gPT09ICJudW1iZXIiCiAgICAgICAgPyBtZXRlb1Jhdy5jdXJyZW50LndpbmRfc3BlZWRfMTBtCiAgICAgICAgOiBudWxsLAogICAgd2V0bmVzc0xhYmVsLAogICAgYXZhaWxhYmxlOiBncm91bmRBdmFpbGFibGUsCiAgfTsKCiAgLy8gMy4gUGFyc2UgTmF0aW9uYWwgR3JpZCBDYXJib24gSW50ZW5zaXR5CiAgY29uc3QgZ2VuZXJhdGlvbk1peDogQXJyYXk8eyBmdWVsOiBzdHJpbmc7IHBlcmM6IG51bWJlciB9PiA9CiAgICBncmlkUmF3Py5kYXRhPy5bMF0/LmRhdGE/LlswXT8uZ2VuZXJhdGlvbm1peCA/PyBbXTsKICBjb25zdCBjbGVhbkZ1ZWxzID0gbmV3IFNldChbIndpbmQiLCAic29sYXIiLCAiaHlkcm8iLCAibnVjbGVhciJdKTsKICBjb25zdCByYXdDbGVhblBjdCA9CiAgICBnZW5lcmF0aW9uTWl4Lmxlbmd0aCA+IDAKICAgICAgPyBnZW5lcmF0aW9uTWl4CiAgICAgICAgICAuZmlsdGVyKChnKSA9PiBjbGVhbkZ1ZWxzLmhhcyhnLmZ1ZWwpKQogICAgICAgICAgLnJlZHVjZSgoc3VtLCBnKSA9PiBzdW0gKyBnLnBlcmMsIDApCiAgICAgIDogbnVsbDsKICBjb25zdCBjbGVhblBjdDogbnVtYmVyIHwgbnVsbCA9CiAgICByYXdDbGVhblBjdCAhPT0gbnVsbCA/IE1hdGgubWluKDEwMCwgTWF0aC5yb3VuZChyYXdDbGVhblBjdCAqIDEwKSAvIDEwKSA6IG51bGw7CgogIGNvbnN0IGdyaWQ6IHouaW5mZXI8dHlwZW9mIEdyaWRTY2hlbWE+ID0gewogICAgaW50ZW5zaXR5R2NvMjogZ3JpZFJhdz8uZGF0YT8uWzBdPy5kYXRhPy5bMF0/LmludGVuc2l0eT8uZm9yZWNhc3QgPz8gbnVsbCwKICAgIGluZGV4OiBncmlkUmF3Py5kYXRhPy5bMF0/LmRhdGE/LlswXT8uaW50ZW5zaXR5Py5pbmRleCA/PyAiIiwKICAgIHJlZ2lvbk5hbWU6IGdyaWRSYXc/LmRhdGE/LlswXT8uc2hvcnRuYW1lID8/ICIiLAogICAgY2xlYW5FbmVyZ3lQY3Q6IGNsZWFuUGN0LAogIH07CgogIC8vIDQuIFBhcnNlIGxpdmUgb3V0ZG9vciBhaXIgcXVhbGl0eSBob25lc3RseSAobmV2ZXIgZmFicmljYXRlIDAgb24gZmFpbHVyZSkKICBjb25zdCByYXdFYXFpID0gYXFSYXc/LmN1cnJlbnQ/LmV1cm9wZWFuX2FxaTsKICBjb25zdCByYXdQbTI1ID0gYXFSYXc/LmN1cnJlbnQ/LnBtMl81OwogIGNvbnN0IHJhd1BtMTAgPSBhcVJhdz8uY3VycmVudD8ucG0xMDsKICBjb25zdCByYXdObzIgPSBhcVJhdz8uY3VycmVudD8ubml0cm9nZW5fZGlveGlkZTsKICBjb25zdCBldXJvcGVhbkFxaSA9IHR5cGVvZiByYXdFYXFpID09PSAibnVtYmVyIiAmJiBOdW1iZXIuaXNGaW5pdGUocmF3RWFxaSkgPyBNYXRoLnJvdW5kKHJhd0VhcWkpIDogbnVsbDsKICBjb25zdCBwbTI1VWdNMyA9IHR5cGVvZiByYXdQbTI1ID09PSAibnVtYmVyIiAmJiBOdW1iZXIuaXNGaW5pdGUocmF3UG0yNSkgPyBNYXRoLnJvdW5kKHJhd1BtMjUgKiAxMCkgLyAxMCA6IG51bGw7CiAgY29uc3QgcG0xMFVnTTMgPSB0eXBlb2YgcmF3UG0xMCA9PT0gIm51bWJlciIgJiYgTnVtYmVyLmlzRmluaXRlKHJhd1BtMTApID8gTWF0aC5yb3VuZChyYXdQbTEwICogMTApIC8gMTAgOiBudWxsOwogIGNvbnN0IG5vMlVnTTMgPSB0eXBlb2YgcmF3Tm8yID09PSAibnVtYmVyIiAmJiBOdW1iZXIuaXNGaW5pdGUocmF3Tm8yKSA/IE1hdGgucm91bmQocmF3Tm8yICogMTApIC8gMTAgOiBudWxsOwogIGNvbnN0IGFxQXZhaWxhYmxlID0gZXVyb3BlYW5BcWkgIT09IG51bGwgfHwgcG0yNVVnTTMgIT09IG51bGwgfHwgbm8yVWdNMyAhPT0gbnVsbDsKICBjb25zdCBhcUJhbmQgPSBhcUF2YWlsYWJsZSA/IGNsYXNzaWZ5RWFxaShldXJvcGVhbkFxaSkgOiAiVW5hdmFpbGFibGUiOwoKICBjb25zdCBlbGV2YXRlZE5vMiA9IG5vMlVnTTMgIT09IG51bGwgJiYgbm8yVWdNMyA+IFdIT19OTzJfMjRIX1VHTTM7CiAgY29uc3QgZWxldmF0ZWRQbTI1ID0gcG0yNVVnTTMgIT09IG51bGwgJiYgcG0yNVVnTTMgPiBXSE9fUE0yNV8yNEhfVUdNMzsKICBjb25zdCB3aW5kb3dBZHZpY2UgPSAhYXFBdmFpbGFibGUKICAgID8gIk91dGRvb3IgYWlyIHF1YWxpdHkgZmVlZCB1bmF2YWlsYWJsZTsgY2hlY2sgREVGUkEgVUstQUlSIGJlZm9yZSByZWx5aW5nIG9uIHN0cmVldC1zaWRlIHdpbmRvd3MuIgogICAgOiBlbGV2YXRlZE5vMiB8fCBlbGV2YXRlZFBtMjUKICAgICAgPyBgT3V0ZG9vciBwb2xsdXRpb24gZXhjZWVkcyBXSE8gMjRoIGd1aWRlbGluZSAoJHtlbGV2YXRlZE5vMiA/IGBOTzIgJHtubzJVZ00zfSB1Zy9tM2AgOiAiIn0ke2VsZXZhdGVkTm8yICYmIGVsZXZhdGVkUG0yNSA/ICIsICIgOiAiIn0ke2VsZXZhdGVkUG0yNSA/IGBQTTIuNSAke3BtMjVVZ00zfSB1Zy9tM2AgOiAiIn0pLiBPcGVuaW5nIHN0cmVldC1mYWNpbmcgd2luZG93cyBicmluZ3MgdHJhZmZpYyBhaXIgYW5kIGNvbGQgbW9pc3R1cmUgaW5zaWRlOyBmaWx0ZXJlZCBQSVYgb3IgY29udGludW91cyBleHRyYWN0aW9uIGlzIHByZWZlcnJlZC5gCiAgICAgIDogYE91dGRvb3IgYWlyIHF1YWxpdHkgaXMgJHthcUJhbmR9IChQTTIuNSAke3BtMjVVZ00zID8/ICJuL2EifSB1Zy9tMywgTk8yICR7bm8yVWdNMyA/PyAibi9hIn0gdWcvbTMpLiBTaG9ydCBwdXJnZSB2ZW50aWxhdGlvbiB3b3JrcyB3aGVuIG91dGRvb3IgYWlyIGlzIGRyaWVyIHRoYW4gaW5kb29ycywgYnV0IGNvbGQgc29saWQgd2FsbHMgc3RpbGwgbmVlZCBpbnN1bGF0aW9uIG9yIGV4dHJhY3Rpb24uYDsKCiAgY29uc3QgYWlyUXVhbGl0eTogei5pbmZlcjx0eXBlb2YgQWlyUXVhbGl0eVNjaGVtYT4gPSB7CiAgICBhdmFpbGFibGU6IGFxQXZhaWxhYmxlLAogICAgZXVyb3BlYW5BcWksCiAgICBwbTI1VWdNMywKICAgIHBtMTBVZ00zLAogICAgbm8yVWdNMywKICAgIGJhbmQ6IGFxQmFuZCwKICAgIHdpbmRvd0FkdmljZSwKICB9OwoKICBjb25zdCBzb3VyY2VzVXNlZCA9IFsKICAgIC4uLihpc0VuZ2xhbmRPbmx5ICYmIGZsb29kSXRlbXMgIT09IG51bGwgPyBbIkVudmlyb25tZW50IEFnZW5jeSBGbG9vZCBNb25pdG9yaW5nIEFQSSJdIDogW10pLAogICAgLi4uKGdyb3VuZEF2YWlsYWJsZSA/IFsiT3Blbi1NZXRlbyJdIDogW10pLAogICAgLi4uKGFxQXZhaWxhYmxlID8gWyJPcGVuLU1ldGVvIEFpciBRdWFsaXR5IEFQSSJdIDogW10pLAogICAgLi4uKGdyaWQuaW50ZW5zaXR5R2NvMiAhPT0gbnVsbCA/IFsiVUsgTmF0aW9uYWwgR3JpZCBDYXJib24gSW50ZW5zaXR5IEFQSSJdIDogW10pLAogIF07CgogIGNvbnN0IHJlc3VsdDogVWtPcGVuQ29udGV4dCA9IHsKICAgIGZsb29kczogZmxvb2RzT3V0LAogICAgZ3JvdW5kLAogICAgZ3JpZCwKICAgIGFpclF1YWxpdHksCiAgICBzb3VyY2VzVXNlZCwKICB9OwoKICAvLyBPbmx5IGNhY2hlIHdoZW4gZ3JvdW5kIHRlbGVtZXRyeSBzdWNjZWVkZWQgc28gdHJhbnNpZW50IG91dGFnZXMgbmV2ZXIgcG9pc29uIHRoZSBjYWNoZQogIGlmIChncm91bmQuYXZhaWxhYmxlKSB7CiAgICBhd2FpdCBjYWNoZVNldChjYWNoZUtleSwgcmVzdWx0LCA2MDApOwogIH0KICByZXR1cm4gcmVzdWx0Owp9Cg==
+// src/lib/uk-open-data.ts
+// UK open-data context: EA flood monitoring (England only), Open-Meteo volumetric soil moisture/rain/wind,
+// Open-Meteo live outdoor air quality (PM2.5/NO2/EAQI), and National Grid Carbon Intensity.
+// Never fabricates "0 Alerts", "0% Dry", or "0 PM2.5" on API timeout.
+
+import { z } from "zod";
+import { cacheGet, cacheSet } from "@/lib/cache";
+
+const FloodsSchema = z.object({
+  availableInRegion: z.boolean(),
+  liveReachable: z.boolean(),
+  activeCount: z.number().nullable(),
+  severityLabel: z.string(),
+  areas: z.array(z.string()),
+  stationsCount: z.number(),
+  nearestStationName: z.string().nullable().optional(),
+  rivers: z.array(z.string()),
+  note: z.string(),
+  // Last-good fallback: when the live EA feed fails but a previous good
+  // reading exists, it is served labelled stale with its fetch time, never
+  // presented as a live zero.
+  lastUpdated: z.string().optional(),
+  stale: z.boolean().optional(),
+});
+
+const GroundSchema = z.object({
+  soilMoistureM3: z.number().nullable(),
+  soilMoisturePct: z.number().nullable(),
+  rainMm: z.number().nullable(),
+  windKmh: z.number().nullable(),
+  wetnessLabel: z.enum(["Dry soil", "Moist soil", "Waterlogged", "Unavailable"]),
+  available: z.boolean(),
+});
+
+const GridSchema = z.object({
+  intensityGco2: z.number().nullable(),
+  index: z.string(),
+  regionName: z.string(),
+  cleanEnergyPct: z.number().nullable(),
+});
+
+const AirQualitySchema = z.object({
+  available: z.boolean(),
+  europeanAqi: z.number().nullable(),
+  pm25UgM3: z.number().nullable(),
+  pm10UgM3: z.number().nullable(),
+  no2UgM3: z.number().nullable(),
+  band: z.enum(["Good", "Fair", "Moderate", "Poor", "Very Poor", "Unavailable"]),
+  windowAdvice: z.string(),
+});
+
+export const UkOpenContextSchema = z.object({
+  floods: FloodsSchema,
+  ground: GroundSchema,
+  grid: GridSchema,
+  airQuality: AirQualitySchema,
+  sourcesUsed: z.array(z.string()),
+});
+
+export type UkOpenContext = z.infer<typeof UkOpenContextSchema>;
+
+// Flood helpers live in flood-labels.ts (pure, no I/O) so client components
+// can use them without pulling the server cache into the browser bundle.
+// Re-exported here so existing imports keep working.
+export { haversineKm, describeFloods, formatLastUpdatedHHMM } from "./flood-labels";
+import { haversineKm, formatLastUpdatedHHMM } from "./flood-labels";
+
+// source: EEA European Air Quality Index (EAQI) standard bands, status: VERIFIED
+function classifyEaqi(eaqi: number | null): z.infer<typeof AirQualitySchema>["band"] {
+  if (eaqi === null || !Number.isFinite(eaqi)) return "Unavailable";
+  if (eaqi <= 20) return "Good";
+  if (eaqi <= 40) return "Fair";
+  if (eaqi <= 60) return "Moderate";
+  if (eaqi <= 80) return "Poor";
+  return "Very Poor";
+}
+
+// source: WHO Global Air Quality Guidelines (2021) 24-hour guideline values (PM2.5: 15 ug/m3, NO2: 25 ug/m3), status: VERIFIED
+const WHO_PM25_24H_UGM3 = 15;
+const WHO_NO2_24H_UGM3 = 25;
+
+export async function fetchUkOpenContext(params: {
+  lat: number;
+  lng: number;
+  postcode: string;
+  isEnglandOrWales: boolean;
+  country?: string;
+}): Promise<UkOpenContext> {
+  // Environment Agency flood-monitoring API strictly covers England only (Wales = NRW, Scotland = SEPA)
+  const isEnglandOnly = params.country
+    ? params.country.toLowerCase() === "england"
+    : params.isEnglandOrWales;
+
+  // Cache key scopes by postcode + region (TTL 600s) and ignores minor lat/lng jitter
+  const cacheKey = `uk-ctx-v4:${params.postcode.replace(/\s+/g, "").toUpperCase()}:${isEnglandOnly ? "eng" : (params.country ?? "ext").toLowerCase()}`;
+  const cached = await cacheGet(cacheKey);
+  if (cached) return cached as UkOpenContext;
+
+  const [floodRaw, stationRaw, meteoRaw, gridRaw, aqRaw] = await Promise.all([
+    isEnglandOnly
+      ? fetch(
+          `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${params.lat}&long=${params.lng}&dist=15`,
+          { signal: AbortSignal.timeout(3000) },
+        )
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      : Promise.resolve(null),
+
+    // EA Stations (England only, 25 km radius so Mersey/estuary gauges are captured)
+    // Short cap: stations only feed the count and nearest name; a slow EA
+    // must not hold the whole context past ~3s.
+    isEnglandOnly
+      ? fetch(
+          `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${params.lat}&long=${params.lng}&dist=25&_limit=10`,
+          { signal: AbortSignal.timeout(2000) },
+        )
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      : Promise.resolve(null),
+
+    // Open-Meteo volumetric soil wetness (m3/m3), rain, wind (with hourly fallback if current omitted)
+    fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${params.lat}&longitude=${params.lng}&current=precipitation,rain,soil_moisture_0_to_1cm,wind_speed_10m&hourly=soil_moisture_0_to_1cm&forecast_days=1`,
+      { signal: AbortSignal.timeout(4000) },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+
+    (async () => {
+      const outcode = params.postcode.trim().split(/\s+/)[0].toUpperCase();
+      return fetch(
+        `https://api.carbonintensity.org.uk/regional/postcode/${encodeURIComponent(outcode)}`,
+        { signal: AbortSignal.timeout(4000) },
+      )
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    })(),
+
+    // Open-Meteo live outdoor air quality (PM2.5, PM10, NO2, EAQI across all 4 UK nations)
+    fetch(
+      `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${params.lat}&longitude=${params.lng}&current=european_aqi,pm2_5,pm10,nitrogen_dioxide`,
+      { signal: AbortSignal.timeout(3000) },
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+
+  // 1. Parse floods honestly (never report 0 alerts when EA request failed)
+  const floodItems: Array<{ severity?: string; floodAreaID?: string; floodArea?: { riverOrSea?: string } }> | null =
+    Array.isArray(floodRaw?.items) ? floodRaw.items : null;
+  const stationItems: Array<{ label?: string; lat?: number; long?: number }> | null =
+    Array.isArray(stationRaw?.items) ? stationRaw.items : null;
+  // Nearest EA gauge by haversine distance from the postcode, not first
+  // label in list order. Falls back to the first label only when no station
+  // carries coordinates.
+  const labelledStations = (stationItems ?? []).filter(
+    (s) => typeof s?.label === "string" && s.label.trim().length > 0,
+  );
+  const stationsWithCoords = labelledStations.filter(
+    (s) => typeof s.lat === "number" && typeof s.long === "number",
+  );
+  const nearestStationName =
+    stationsWithCoords.length > 0
+      ? stationsWithCoords
+          .map((s) => ({
+            label: s.label as string,
+            distKm: haversineKm(params.lat, params.lng, s.lat as number, s.long as number),
+          }))
+          .sort((a, b) => a.distKm - b.distKm)[0].label
+      : (labelledStations[0]?.label ?? null);
+
+  const countryLabel = params.country ?? (params.isEnglandOrWales ? "England" : "Scotland/NI");
+  const floods: z.infer<typeof FloodsSchema> = isEnglandOnly
+    ? floodItems !== null
+      ? {
+          availableInRegion: true,
+          liveReachable: true,
+          activeCount: floodItems.length,
+          severityLabel: floodItems[0]?.severity ?? "None",
+          areas: floodItems.map((f) => f.floodAreaID ?? "").filter(Boolean),
+          stationsCount: stationItems?.length ?? 0,
+          nearestStationName,
+          rivers: floodItems.map((f) => f.floodArea?.riverOrSea ?? "").filter(Boolean),
+          note: "Live Environment Agency flood-monitoring feed (England).",
+        }
+      : {
+          availableInRegion: true,
+          liveReachable: false,
+          activeCount: null,
+          severityLabel: "Feed unavailable",
+          areas: [],
+          stationsCount: stationItems?.length ?? 0,
+          nearestStationName,
+          rivers: [],
+          note: "Environment Agency flood API did not respond in time; zero alerts not assumed.",
+        }
+    : {
+        availableInRegion: false,
+        liveReachable: false,
+        activeCount: null,
+        severityLabel: countryLabel === "Wales" ? "NRW Wales" : "Regional",
+        areas: [],
+        stationsCount: 0,
+        nearestStationName: null,
+        rivers: [],
+        note:
+          countryLabel === "Wales"
+            ? "Flood warnings in Wales are published by Natural Resources Wales (naturalresources.wales)."
+            : "Environment Agency flood sensors cover England rivers; Scotland/NI alerts are published via SEPA / NI Direct.",
+      };
+
+  // Last-good flood cache (England only): store each live EA reading for
+  // 24h; when the live feed fails, serve the last good reading labelled
+  // stale with its fetch time. Never present a cached zero as a live zero,
+  // and never claim the live source when serving stale data.
+  const lastGoodKey = `uk-ctx-floods-lastgood-v1:${params.postcode.replace(/\s+/g, "").toUpperCase()}`;
+  let floodsOut = floods;
+  if (isEnglandOnly) {
+    if (floodItems !== null) {
+      await cacheSet(lastGoodKey, { floods, fetchedAt: new Date().toISOString() }, 86400);
+    } else {
+      const lastGood = await cacheGet<{ floods: typeof floods; fetchedAt: string }>(lastGoodKey);
+      if (lastGood?.floods && typeof lastGood.fetchedAt === "string") {
+        const when = formatLastUpdatedHHMM(lastGood.fetchedAt);
+        floodsOut = {
+          ...lastGood.floods,
+          liveReachable: false,
+          stale: true,
+          lastUpdated: lastGood.fetchedAt,
+          note: `Last updated ${when} from the Environment Agency; live feed unreachable, showing the last good reading, not a live zero.`,
+        };
+      }
+    }
+  }
+
+  // 2. Parse volumetric soil moisture (m3/m3, 0-1 cm surface layer) honestly
+  // source: Open-Meteo ERA5/ECMWF volumetric soil moisture m3/m3 field capacity thresholds, status: VERIFIED
+  const meteoOk = meteoRaw !== null && typeof meteoRaw === "object";
+  const currentSoil = meteoRaw?.current?.soil_moisture_0_to_1cm;
+  const hourlySoil: unknown = meteoRaw?.hourly?.soil_moisture_0_to_1cm;
+  const firstHourlySoil = Array.isArray(hourlySoil)
+    ? hourlySoil.find((v) => typeof v === "number" && Number.isFinite(v))
+    : undefined;
+  const rawSoil: number | null =
+    typeof currentSoil === "number" && Number.isFinite(currentSoil)
+      ? currentSoil
+      : typeof firstHourlySoil === "number"
+        ? firstHourlySoil
+        : typeof meteoRaw?.current?.soil_moisture_0_to_7cm === "number"
+          ? meteoRaw.current.soil_moisture_0_to_7cm
+          : null;
+
+  const hasSoil = rawSoil !== null;
+  const soilMoistureM3 = hasSoil ? Math.round(rawSoil * 100) / 100 : null;
+  const soilMoisturePct = hasSoil ? Math.round(Math.min(100, Math.max(0, rawSoil * 100))) : null;
+  const dryThresholdM3 = 0.2; // source: sandy/loam dry topsoil threshold (m3/m3), status: VERIFIED
+  const waterloggedThresholdM3 = 0.43; // source: UK loam saturation/waterlogged threshold (m3/m3), status: VERIFIED
+
+  const wetnessLabel: z.infer<typeof GroundSchema>["wetnessLabel"] = !hasSoil
+    ? "Unavailable"
+    : rawSoil < dryThresholdM3
+      ? "Dry soil"
+      : rawSoil <= waterloggedThresholdM3
+        ? "Moist soil"
+        : "Waterlogged";
+
+  const groundAvailable =
+    meteoOk && (hasSoil || typeof meteoRaw?.current?.wind_speed_10m === "number");
+  const ground: z.infer<typeof GroundSchema> = {
+    soilMoistureM3,
+    soilMoisturePct,
+    rainMm: typeof meteoRaw?.current?.rain === "number" ? meteoRaw.current.rain : null,
+    windKmh:
+      typeof meteoRaw?.current?.wind_speed_10m === "number"
+        ? meteoRaw.current.wind_speed_10m
+        : null,
+    wetnessLabel,
+    available: groundAvailable,
+  };
+
+  // 3. Parse National Grid Carbon Intensity
+  const generationMix: Array<{ fuel: string; perc: number }> =
+    gridRaw?.data?.[0]?.data?.[0]?.generationmix ?? [];
+  const cleanFuels = new Set(["wind", "solar", "hydro", "nuclear"]);
+  const rawCleanPct =
+    generationMix.length > 0
+      ? generationMix
+          .filter((g) => cleanFuels.has(g.fuel))
+          .reduce((sum, g) => sum + g.perc, 0)
+      : null;
+  const cleanPct: number | null =
+    rawCleanPct !== null ? Math.min(100, Math.round(rawCleanPct * 10) / 10) : null;
+
+  const grid: z.infer<typeof GridSchema> = {
+    intensityGco2: gridRaw?.data?.[0]?.data?.[0]?.intensity?.forecast ?? null,
+    index: gridRaw?.data?.[0]?.data?.[0]?.intensity?.index ?? "",
+    regionName: gridRaw?.data?.[0]?.shortname ?? "",
+    cleanEnergyPct: cleanPct,
+  };
+
+  // 4. Parse live outdoor air quality honestly (never fabricate 0 on failure)
+  const rawEaqi = aqRaw?.current?.european_aqi;
+  const rawPm25 = aqRaw?.current?.pm2_5;
+  const rawPm10 = aqRaw?.current?.pm10;
+  const rawNo2 = aqRaw?.current?.nitrogen_dioxide;
+  const europeanAqi = typeof rawEaqi === "number" && Number.isFinite(rawEaqi) ? Math.round(rawEaqi) : null;
+  const pm25UgM3 = typeof rawPm25 === "number" && Number.isFinite(rawPm25) ? Math.round(rawPm25 * 10) / 10 : null;
+  const pm10UgM3 = typeof rawPm10 === "number" && Number.isFinite(rawPm10) ? Math.round(rawPm10 * 10) / 10 : null;
+  const no2UgM3 = typeof rawNo2 === "number" && Number.isFinite(rawNo2) ? Math.round(rawNo2 * 10) / 10 : null;
+  const aqAvailable = europeanAqi !== null || pm25UgM3 !== null || no2UgM3 !== null;
+  const aqBand = aqAvailable ? classifyEaqi(europeanAqi) : "Unavailable";
+
+  const elevatedNo2 = no2UgM3 !== null && no2UgM3 > WHO_NO2_24H_UGM3;
+  const elevatedPm25 = pm25UgM3 !== null && pm25UgM3 > WHO_PM25_24H_UGM3;
+  const windowAdvice = !aqAvailable
+    ? "Outdoor air quality feed unavailable; check DEFRA UK-AIR before relying on street-side windows."
+    : elevatedNo2 || elevatedPm25
+      ? `Outdoor pollution exceeds WHO 24h guideline (${elevatedNo2 ? `NO2 ${no2UgM3} ug/m3` : ""}${elevatedNo2 && elevatedPm25 ? ", " : ""}${elevatedPm25 ? `PM2.5 ${pm25UgM3} ug/m3` : ""}). Opening street-facing windows brings traffic air and cold moisture inside; filtered PIV or continuous extraction is preferred.`
+      : `Outdoor air quality is ${aqBand} (PM2.5 ${pm25UgM3 ?? "n/a"} ug/m3, NO2 ${no2UgM3 ?? "n/a"} ug/m3). Short purge ventilation works when outdoor air is drier than indoors, but cold solid walls still need insulation or extraction.`;
+
+  const airQuality: z.infer<typeof AirQualitySchema> = {
+    available: aqAvailable,
+    europeanAqi,
+    pm25UgM3,
+    pm10UgM3,
+    no2UgM3,
+    band: aqBand,
+    windowAdvice,
+  };
+
+  const sourcesUsed = [
+    ...(isEnglandOnly && floodItems !== null ? ["Environment Agency Flood Monitoring API"] : []),
+    ...(groundAvailable ? ["Open-Meteo"] : []),
+    ...(aqAvailable ? ["Open-Meteo Air Quality API"] : []),
+    ...(grid.intensityGco2 !== null ? ["UK National Grid Carbon Intensity API"] : []),
+  ];
+
+  const result: UkOpenContext = {
+    floods: floodsOut,
+    ground,
+    grid,
+    airQuality,
+    sourcesUsed,
+  };
+
+  // Only cache when ground telemetry succeeded so transient outages never poison the cache
+  if (ground.available) {
+    await cacheSet(cacheKey, result, 600);
+  }
+  return result;
+}

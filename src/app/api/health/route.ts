@@ -7,12 +7,15 @@ const startedAt = Date.now();
 
 export async function GET() {
   const requestId = createRequestId();
+  const cache = getCacheStatus();
+  const status = cache.backend === "redis" && !cache.connected ? "degraded" : "ok";
+
   return NextResponse.json(
     {
-      status: "ok",
+      status,
       service: "mouldergeist",
       uptimeSec: Math.round((Date.now() - startedAt) / 1000),
-      cache: getCacheStatus(),
+      cache,
       features: {
         threeD: true,
         voiceAssistant: Boolean(process.env.GROQ_API_KEY),

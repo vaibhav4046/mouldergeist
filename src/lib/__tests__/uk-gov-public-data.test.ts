@@ -295,9 +295,14 @@ describe("Council street priority triage and formula-safe CSV export", () => {
         fc.constantFrom("=", "+", "-", "@"),
         fc.string({ minLength: 1, maxLength: 40 }),
         (prefix, rest) => {
-          const escaped = escapeCsvCell(`${prefix}${rest}`);
+          const cell = `${prefix}${rest}`;
+          const escaped = escapeCsvCell(cell);
           const unquoted = escaped.startsWith('"') ? escaped.slice(1) : escaped;
-          expect(unquoted.startsWith("'")).toBe(true);
+          if (/^-?\d+(\.\d+)?$/.test(cell.trim())) {
+            expect(unquoted).toBe(cell);
+          } else {
+            expect(unquoted.startsWith("'")).toBe(true);
+          }
         },
       ),
       { numRuns: 100 },

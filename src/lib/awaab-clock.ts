@@ -55,10 +55,12 @@ export function computeAwaabDeadlines(
     const empty = "";
     const note =
       country === "Scotland"
-        ? "Awaab's Law does not apply in Scotland: it is England social-housing law. Scottish homes are covered by the Scottish repairing standard instead, so no Awaab deadlines are shown here."
+        ? "Awaab's Law does not apply in Scotland: it is England social-housing law. Scottish homes are covered by the Scottish Repairing Standard instead, so no Awaab deadlines are shown here."
         : country === "Wales"
           ? "Awaab's Law does not apply in Wales: it is England social-housing law. Welsh homes are covered by landlord repairing duties under the Renting Homes (Wales) Act 2016 instead, so no Awaab deadlines are shown here."
-          : "Awaab's Law does not apply here: it is England social-housing law, so no Awaab deadlines are shown for this postcode.";
+          : country === "Northern Ireland"
+            ? "Awaab's Law does not apply in Northern Ireland: it is England social-housing law. Northern Ireland tenancies are covered by the Private Tenancies Act (Northern Ireland) 2022 and local council Environmental Health teams."
+            : "Awaab's Law does not apply here: it is England social-housing law, so no Awaab deadlines are shown for this postcode.";
     return {
       reportedAtIso: reported.toISOString(),
       emergency24hIso: empty,

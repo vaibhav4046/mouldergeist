@@ -73,8 +73,8 @@ no access to the system clock:
 
 - **U-value** (W/m²K) for each fabric element using the EPC-reported construction type.
 - **ISO 13788 corner surface temperature** `Tsi` (°C) using the formula
-  `Tsi = T_indoor - f_Rsi × (T_indoor - T_outdoor)`,
-  where `f_Rsi` is the temperature factor for the construction type.
+  `Tsi = T_indoor - R_si * U * (T_indoor - T_outdoor)` (equivalently `T_outdoor + f_Rsi * (T_indoor - T_outdoor)`),
+  where `f_Rsi = 1 - R_si * U` and `R_si = 0.25 m²K/W`.
 - **Magnus-Tetens surface relative humidity** `RHsi` (%) at `Tsi`.
 - **VTT mould index** (0–6) mapping `RHsi` and `Tsi` to the VTT growth table.
 - **Haunt Score** (0–100) normalised from the VTT index and exposure duration.
@@ -158,11 +158,11 @@ WHEN the ElevenLabs API is unavailable or returns an error
 THE SYSTEM SHALL fall back to the browser Web Speech API (`window.speechSynthesis`)
 with the same script.
 
-WHEN the VTT Haunt Score is 0–39
-THE SYSTEM SHALL set the mascot Dewey to the `calm` state.
+WHEN the VTT Damp Risk Score is 0-34
+THE SYSTEM SHALL set the Archivist state to `calm` (Low Risk).
 
-WHEN the VTT Haunt Score is 40–74
-THE SYSTEM SHALL set the mascot Dewey to the `warn` state.
+WHEN the VTT Damp Risk Score is 35-69
+THE SYSTEM SHALL set the Archivist state to `warn` (Watch).
 
-WHEN the VTT Haunt Score is 75–100
-THE SYSTEM SHALL set the mascot Dewey to the `breach` state.
+WHEN the VTT Damp Risk Score is 70-100
+THE SYSTEM SHALL set the Archivist state to `breach` (High Damp Risk).

@@ -169,19 +169,23 @@ export function ThermalWallCrossSection({
           />
         ))}
 
-        {/* Surface condensation droplets on cold corner */}
-        {condensing && !reduce && (
+        {/* Surface condensation droplets on cold corner (static when prefers-reduced-motion is active) */}
+        {condensing && (
           <g fill="#94C79E">
-            {[48, 66, 84].map((cy, idx) => (
-              <motion.circle
-                key={cy}
-                cx={124}
-                cy={cy}
-                r="2.2"
-                animate={{ y: [0, 10, 0], opacity: [0.9, 0.25, 0.9] }}
-                transition={{ duration: 1.8, repeat: Infinity, delay: idx * 0.45 }}
-              />
-            ))}
+            {[48, 66, 84].map((cy, idx) =>
+              reduce ? (
+                <circle key={cy} cx={124} cy={cy} r="2.2" opacity={0.8} />
+              ) : (
+                <motion.circle
+                  key={cy}
+                  cx={124}
+                  cy={cy}
+                  r="2.2"
+                  animate={{ y: [0, 10, 0], opacity: [0.9, 0.25, 0.9] }}
+                  transition={{ duration: 1.8, repeat: Infinity, delay: idx * 0.45 }}
+                />
+              ),
+            )}
           </g>
         )}
 
@@ -213,6 +217,9 @@ export function ThermalWallCrossSection({
 interface ExorcismWaveBannerProps {
   baselineHaunt: number;
   finalHaunt: number;
+  baselineEpc?: number;
+  finalEpc?: number;
+  compliant2030?: boolean;
   totalSpendGBP: number;
   keptCount: number;
 }
@@ -220,6 +227,9 @@ interface ExorcismWaveBannerProps {
 export function ExorcismWaveBanner({
   baselineHaunt,
   finalHaunt,
+  baselineEpc,
+  finalEpc,
+  compliant2030,
   totalSpendGBP,
   keptCount,
 }: ExorcismWaveBannerProps) {
@@ -238,6 +248,12 @@ export function ExorcismWaveBanner({
             Damp Risk {baselineHaunt} → <span className="text-[#94C79E]">{finalHaunt}</span>{" "}
             <span className="text-xs text-[#C9BEA8]">(-{reductionPct}%)</span>
           </div>
+          {typeof baselineEpc === "number" && typeof finalEpc === "number" && (
+            <div className="font-mono-num mt-0.5 text-[11px] text-[#BFB0E8]">
+              EPC {baselineEpc} → <strong className="text-[#F2E9D8]">{finalEpc}</strong>
+              {compliant2030 ? " · 2030 Band C Ready" : ""}
+            </div>
+          )}
         </div>
         <div className="text-right font-mono-num text-[11px]">
           <div className="font-bold text-[#94C79E]">{keptCount} Upgrades</div>

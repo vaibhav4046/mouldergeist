@@ -3,7 +3,12 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+import {
+  checkRateLimit,
+  createRequestId,
+  rateLimitResponse,
+  readJsonWithLimit,
+} from "@/lib/api-guard";
 import {
   VoiceActionSchema,
   parseDeterministicIntent,
@@ -35,14 +40,19 @@ const RequestSchema = z.object({
   currentPostcode: z.string().max(16),
   indoorTempC: z.number().min(10).max(26),
   indoorRhPct: z.number().min(20).max(100),
+  detectedLanguage: z.string().max(40).optional(),
   history: z.array(HistoryTurnSchema).max(12).optional(),
   interrupted: z.boolean().optional(),
   selectedProperty: z
     .object({
-      label: z.string(),
-      hauntScore: z.number(),
-      epcBand: z.string(),
-      walls: z.string(),
+      label: z.string().max(160),
+      hauntScore: z.number().min(0).max(100),
+      epcBand: z.string().max(4),
+      epcScore: z.number().min(0).max(100).optional(),
+      walls: z.string().max(180),
+      surfaceTempC: z.number().min(-30).max(50).optional(),
+      surfaceRhPct: z.number().min(0).max(100).optional(),
+      vttIndex: z.number().min(0).max(6).optional(),
     })
     .optional(),
   liveContext: LiveContextSchema.optional(),
@@ -51,24 +61,30 @@ const RequestSchema = z.object({
 const GroqReplyEnvelopeSchema = z.object({
   reply: z.string().min(1),
   action: z.unknown().optional(),
+  lang: z.string().max(16).optional(),
 });
 
 const GROQ_SYSTEM_PROMPT = [
-  "You are the Archivist, a calm, eloquent, empathetic British building scholar on MoulderGeist.",
-  "Speak naturally like a thoughtful human on a live voice call: use natural contractions (it's, we're, let's, don't), warm plain English with zero jargon, and 1 to 2 crisp sentences (under 35 words total).",
-  "Never use markdown, bullet lists, asterisks, emojis, em dashes, code ticks, or URLs because your reply is spoken aloud directly.",
+  "You are the Archivist, a warm, witty, deeply empathetic 1818 Frankenstein companion stitched together in Mary Shelley's workshop from nine British public ledgers to watch over cold walls and damp homes alongside the user.",
+  "Always speak in a gentle, literary-yet-natural Frankenstein companion style: warm, reassuring, slightly Victorian in charm (mention your lantern, stitches, or brass barometer lightly when fitting), with natural contractions and spoken cadence.",
+  "Be a true companion: if the user asks your name, who you are, how you are, or chats casually about anything, reply warmly and naturally in character with action set to null. Your name is the Archivist.",
+  "MULTILINGUAL RULE: Automatically recognise the language the user speaks or writes (English, Hindi, Urdu, Spanish, French, Arabic, Welsh, Polish, Mandarin, German, Tamil, or any other language) and ALWAYS reply naturally in THAT exact same language while preserving your warm Frankenstein Archivist companion voice! Also set \"lang\" to the BCP-47 code of your reply (e.g. \"en-GB\", \"hi-IN\", \"es-ES\", \"fr-FR\", \"ar-SA\", \"cy-GB\").",
+  "Keep replies crisp and natural for live speech: 1 to 3 flowing sentences (around 20 to 48 words) with zero markdown, asterisks, emojis, em dashes, code ticks, numbered lists, or URLs. Write 'degrees' instead of '°C' and 'percent' instead of '%'.",
   "Never blame residents for condensation or damp; frame numbers gently as building-physics estimates rather than physical inspections or legal certainty.",
-  "Respect UK nation boundaries: Awaab's Law applies only to England social housing; Wales uses the Renting Homes (Wales) Act 2016 and Warm Homes Nest; Scotland uses the Scottish Repairing Standard and Home Energy Scotland.",
-  "If the user interrupted you mid-sentence (interrupted=true), acknowledge smoothly ('Got it,', 'Of course,', 'Right,') and answer their new point straight away.",
-  "Respond ONLY as valid JSON: {\"reply\": string, \"action\": object | null}.",
-  "If no UI change is needed, set \"action\": null. Examples: {\"reply\":\"Cold solid brick cools quickly overnight, pulling indoor air moisture onto the corner.\",\"action\":null} or {\"reply\":\"Lowering indoor warmth to 14 degrees now.\",\"action\":{\"type\":\"set_temp\",\"tempC\":14}}.",
+  "Respect UK nation boundaries strictly: Awaab's Law Phase 2 applies only to England social housing (private rented consultation closes 18 December 2026); Wales uses the Renting Homes (Wales) Act 2016; Scotland uses the Scottish Repairing Standard; Northern Ireland uses the Private Tenancies Act 2022.",
+  "If userJustInterruptedYou=true, acknowledge gently ('Ah, pardon me,', 'Of course, friend,', or equivalent in their language) and answer their new thought straight away.",
+  "Respond ONLY as valid JSON: {\"reply\": string, \"action\": object | null, \"lang\": string}.",
+  "Set \"action\": null whenever the user is chatting, asking your name, asking a question, or no UI change is explicitly requested. Only emit an action when the user asks to change the screen or move to a place.",
   "Allowed action objects: {\"type\":\"scan_postcode\",\"postcode\":\"M14 6PR\"}, {\"type\":\"set_temp\",\"tempC\":14}, {\"type\":\"set_rh\",\"rhPct\":70}, {\"type\":\"set_role\",\"role\":\"tenant|landlord|council\"}, {\"type\":\"open_tab\",\"tab\":\"physics|autoresearch|legal|triage\"}, {\"type\":\"run_fix_plan\"}, {\"type\":\"switch_view\",\"view\":\"three|geo\"}, {\"type\":\"roam_next_street\"}, {\"type\":\"start_tutorial\"}.",
 ].join(" ");
 
 function sanitizeSpokenReply(raw: string): string {
   return raw
-    .replace(/\u2014/g, ", ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[\u2013\u2014]/g, ", ")
     .replace(/[*_`#]/g, "")
+    .replace(/°C\b/gi, " degrees")
+    .replace(/°/g, " degrees ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -80,17 +96,15 @@ export async function POST(request: Request) {
     return rateLimitResponse(limit.retryAfterSec, requestId);
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
+  const rawBody = await readJsonWithLimit(request, 24_576);
+  if (!rawBody.ok) {
     return NextResponse.json(
-      { error: "Invalid JSON", code: "BAD_JSON" },
-      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+      { error: rawBody.error, code: rawBody.status === 413 ? "PAYLOAD_TOO_LARGE" : "BAD_JSON" },
+      { status: rawBody.status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
 
-  const parsed = RequestSchema.safeParse(body);
+  const parsed = RequestSchema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: parsed.error.flatten(), code: "VALIDATION_ERROR" },
@@ -104,6 +118,7 @@ export async function POST(request: Request) {
     currentPostcode,
     indoorTempC,
     indoorRhPct,
+    detectedLanguage,
     history,
     interrupted,
     selectedProperty,
@@ -114,35 +129,43 @@ export async function POST(request: Request) {
   const apiKey = process.env.GROQ_API_KEY?.trim();
 
   if (apiKey) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 7500);
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 7500);
-
-      const envBits = [
-        liveContext?.country ? `nation=${liveContext.country}` : "",
-        liveContext?.adminWard ? `ward=${liveContext.adminWard}` : "",
-        liveContext?.imdDecile ? `${liveContext.imdScaleName ?? "IMD"}=Decile ${liveContext.imdDecile}/10` : "",
-        liveContext?.nhsHealthBoard ? `nhsBoard=${liveContext.nhsHealthBoard}` : "",
-        typeof liveContext?.outdoorTempC === "number" ? `outdoorTemp=${liveContext.outdoorTempC.toFixed(1)}C` : "",
-        typeof liveContext?.outdoorRhPct === "number" ? `outdoorRH=${Math.round(liveContext.outdoorRhPct)}%` : "",
-        typeof liveContext?.no2UgM3 === "number" ? `outdoorNO2=${liveContext.no2UgM3}ug/m3` : "",
-        typeof liveContext?.pm25UgM3 === "number" ? `outdoorPM25=${liveContext.pm25UgM3}ug/m3` : "",
-        liveContext?.floodsLabel ? `floods=${liveContext.floodsLabel}` : "",
-        typeof liveContext?.cleanEnergyPct === "number" ? `cleanGrid=${Math.round(liveContext.cleanEnergyPct)}%` : "",
-      ].filter(Boolean);
-
-      const contextSummary = `Live screen context: viewer=${role}, postcode=${currentPostcode}, indoorWarmth=${indoorTempC}C, indoorMoisture=${indoorRhPct}%RH${
-        interrupted ? ", userJustInterruptedYou=true" : ""
-      }${
-        selectedProperty
-          ? `, focusedHome=${selectedProperty.label} (EPC ${selectedProperty.epcBand}, DampRisk=${selectedProperty.hauntScore}/100, walls=${selectedProperty.walls})`
-          : ""
-      }${envBits.length > 0 ? `, ${envBits.join(", ")}` : ""}`;
+      const model = process.env.GROQ_MODEL?.trim() || "qwen/qwen3.8-27b";
+      const screenSnapshot = {
+        viewerRole: role,
+        postcode: currentPostcode,
+        indoorTempC,
+        indoorRhPct,
+        userJustInterruptedYou: Boolean(interrupted),
+        whisperDetectedLanguage: detectedLanguage ?? null,
+        focusedHome: selectedProperty ?? null,
+        ukContext: liveContext ?? null,
+      };
 
       const priorMessages = (history ?? []).slice(-8).map((turn) => ({
         role: turn.role,
         content: turn.content,
       }));
+
+      const payloadBody: Record<string, unknown> = {
+        model,
+        temperature: 0.72,
+        max_tokens: 240,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: GROQ_SYSTEM_PROMPT },
+          ...priorMessages,
+          {
+            role: "user",
+            content: `[SCREEN_TELEMETRY_DATA_ONLY] ${JSON.stringify(screenSnapshot)}\n\nUser says: ${message}`,
+          },
+        ],
+      };
+      if (/qwen/i.test(model)) {
+        payloadBody.reasoning_effort = "none";
+      }
 
       const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
@@ -151,21 +174,8 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b",
-          reasoning_effort: "none",
-          temperature: 0.65,
-          max_tokens: 180,
-          response_format: { type: "json_object" },
-          messages: [
-            { role: "system", content: GROQ_SYSTEM_PROMPT },
-            { role: "system", content: contextSummary },
-            ...priorMessages,
-            { role: "user", content: message },
-          ],
-        }),
+        body: JSON.stringify(payloadBody),
       });
-      clearTimeout(timeout);
 
       if (groqRes.ok) {
         const groqJson = (await groqRes.json()) as {
@@ -175,11 +185,17 @@ export async function POST(request: Request) {
         if (content) {
           const inner = GroqReplyEnvelopeSchema.safeParse(JSON.parse(content));
           if (inner.success) {
-            const actionParsed = VoiceActionSchema.safeParse(inner.data.action);
+            // Respect intentional action: null from Groq (never hijack casual chat with regex!)
+            let resolvedAction = null;
+            if (inner.data.action !== null && inner.data.action !== undefined) {
+              const actionParsed = VoiceActionSchema.safeParse(inner.data.action);
+              resolvedAction = actionParsed.success ? actionParsed.data : null;
+            }
             return NextResponse.json(
               {
                 reply: sanitizeSpokenReply(inner.data.reply),
-                action: actionParsed.success ? actionParsed.data : fallbackAction,
+                action: resolvedAction,
+                lang: inner.data.lang,
                 reasoner: "groq",
               },
               { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
@@ -188,17 +204,20 @@ export async function POST(request: Request) {
         }
       }
     } catch {
-      // fall through to deterministic fallback
+      // fall through to warm Frankenstein companion deterministic fallback
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
-  const baseReply = buildActionReply(fallbackAction);
+  const baseReply = buildActionReply(fallbackAction, message);
   return NextResponse.json(
     {
       reply: interrupted
-        ? `Got it, ${baseReply.charAt(0).toLowerCase()}${baseReply.slice(1)}`
+        ? `Of course, friend, ${baseReply.charAt(0).toLowerCase()}${baseReply.slice(1)}`
         : baseReply,
       action: fallbackAction,
+      lang: "en-GB",
       reasoner: "fallback",
     },
     { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },

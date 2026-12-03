@@ -66,7 +66,12 @@ export class DuplexTurnTracker {
     const dt = Math.max(0, Math.min(250, input.dtMs));
     const rms = Math.max(0, Math.min(1, input.rms));
     const threshold = this.getThreshold();
-    const isSpeech = rms >= threshold;
+    // Require slightly stronger speech energy while assistant is playing audio so
+    // laptop speaker bleed does not trigger accidental self-barge-in.
+    const effectiveThreshold = input.agentSpeaking
+      ? Math.max(threshold * 1.45, 0.085)
+      : threshold;
+    const isSpeech = rms >= effectiveThreshold;
 
     let shouldBargeIn = false;
     let shouldCommitTurn = false;
@@ -253,19 +258,43 @@ export async function createMicMonitor(
 }
 
 const HALT_PHRASE_RE =
-  /^(?:stop|stop talking|stop speaking|pause|wait|hold on|one second|quiet|be quiet|cancel|never mind|nevermind)[\s.!?]*$/i;
+  /^(?:stop|stop talking|stop speaking|pause|wait|hold on|one second|quiet|be quiet|cancel|never mind|nevermind|ruko|bas|para|detente|arrête|arrete|stopp)[\s.!?]*$/i;
 
 /**
- * Recognizes brief natural halt cues so users can silence the Archivist mid-sentence
- * without triggering a redundant LLM round-trip.
+ * Recognizes standalone natural halt cues (multilingual) so users can silence
+ * the Archivist mid-sentence without triggering a redundant LLM round-trip.
+ * Deliberately excludes conversational openers like "wait" or "hold on" so
+ * phrases such as "Wait, what about Cardiff?" are never discarded.
  */
 export function isHaltCommand(candidate: string): boolean {
   return HALT_PHRASE_RE.test(candidate.trim());
 }
 
+const TRAILING_PAUSE_WORD_RE =
+  /(?:,|\.\.\.|\b(?:and|but|so|or|because|if|that|which|when|where|while|um|uh|er|erm|hmm|well|like|wait|actually|maybe|also|about|for|to|in|of|with|aur|lekin|kyunki|toh|pero|porque|et|mais|donc|und|aber|weil))\s*$/i;
+
+/**
+ * Adaptive conversational pause tolerance: gives the speaker gentle breathing
+ * room (~1550 ms) when their utterance ends mid-thought (trailing conjunction,
+ * filler, comma, or short 1-2 word opener) while committing complete questions
+ * and statements cleanly (~920 ms).
+ */
+export function computeAdaptivePauseMs(transcript: string): number {
+  const clean = transcript.trim();
+  if (!clean) return 920;
+  if (/[?!.।؟]$/.test(clean)) return 760;
+  const wordCount = clean.split(/\s+/).filter(Boolean).length;
+  if (TRAILING_PAUSE_WORD_RE.test(clean) || wordCount <= 2) {
+    return 1550;
+  }
+  return 920;
+}
+
 /**
  * Prevents laptop speaker leakage from re-triggering the voice loop by comparing
  * incoming words against the assistant's active or just-finished spoken sentence.
+ * Unicode-aware (\p{L}\p{N}) so Hindi, Arabic, Urdu, Welsh, Chinese, and accented
+ * European scripts are never stripped to empty strings.
  */
 export function isLikelySelfEcho(
   candidate: string,
@@ -277,9 +306,9 @@ export function isLikelySelfEcho(
   const norm = (s: string) =>
     s
       .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ")
       .split(/\s+/)
-      .filter((w) => w.length >= 3);
+      .filter((w) => w.length >= 2);
 
   const candWords = norm(candidate);
   const spokenSet = new Set(norm(activeSpoken));

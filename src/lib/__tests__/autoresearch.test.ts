@@ -113,8 +113,8 @@ describe("runAutoresearchRatchet (disableNetwork=true)", () => {
 });
 
 describe("RETROFIT_CATALOG shape", () => {
-  it("has 8 entries", () => {
-    expect(RETROFIT_CATALOG).toHaveLength(8);
+  it("has 9 entries including humidistat extractor fans", () => {
+    expect(RETROFIT_CATALOG).toHaveLength(9);
   });
 
   it("every entry has id, costGBP and deltaEpcScore", () => {

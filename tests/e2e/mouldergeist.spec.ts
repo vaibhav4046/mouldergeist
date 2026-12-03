@@ -140,9 +140,17 @@ test.describe("MoulderGeist Live E2E & Visual Proof", () => {
       expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(scaleBox.x + 2);
     }
 
-    // Check Rights & Letter tab renders cleanly with Awaab's Law deadlines, UK Grants & printable actions
+    // Check Rights & Letter tab renders tenure-accurate statutory rights, editable letter, UK Grants & printable actions
     await page.getByTestId("tab-legal").click();
-    await expect(drawer.getByText("Awaab's Law Repair Deadlines (England)")).toBeVisible();
+    await expect(drawer.getByTestId("inspection-letter-editor")).toBeVisible();
+    await drawer.getByTestId("tenure-social").click();
+    await expect(
+      drawer.getByText("Awaab's Law Phase 2 Deadlines (England Social Housing)"),
+    ).toBeVisible();
+    await drawer.getByTestId("tenure-private").click();
+    await expect(
+      drawer.getByText("England Private Rented Sector (PRS) Remedies"),
+    ).toBeVisible();
     await expect(drawer.getByTestId("uk-grants-card")).toBeVisible();
     await expect(page.getByTestId("hud-air-quality")).toBeVisible();
     await expect(page.getByTestId("hud-imd-badge")).toBeVisible();

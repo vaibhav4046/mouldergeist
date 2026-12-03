@@ -35,22 +35,45 @@ export function stopAllSpeech(): void {
   }
 }
 
-function pickNaturalUkVoice(): SpeechSynthesisVoice | null {
+function detectReplyLang(script: string, hintLang?: string): string {
+  if (hintLang && /^[a-z]{2}(-[A-Z]{2})?$/i.test(hintLang)) return hintLang;
+  if (/[\u0900-\u097F]/.test(script)) return "hi-IN";
+  if (/[\u0600-\u06FF]/.test(script)) return "ar-SA";
+  if (/[\u4E00-\u9FFF]/.test(script)) return "zh-CN";
+  if (/[\u0400-\u04FF]/.test(script)) return "ru-RU";
+  if (/[\u0980-\u09FF]/.test(script)) return "bn-IN";
+  if (/[\u0B80-\u0BFF]/.test(script)) return "ta-IN";
+  return "en-GB";
+}
+
+function pickNaturalVoiceForLang(lang: string): SpeechSynthesisVoice | null {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
   const voices = window.speechSynthesis.getVoices();
   if (!voices || voices.length === 0) return null;
+  const prefix = lang.split("-")[0].toLowerCase();
+  const exactRe = new RegExp(`^${lang.replace("-", "[-_]")}`, "i");
+  const prefixRe = new RegExp(`^${prefix}\\b`, "i");
   return (
-    voices.find((v) => /en-GB/i.test(v.lang) && /(google|natural|neural|libby|ryan|sonia|serena)/i.test(v.name)) ??
+    voices.find((v) => exactRe.test(v.lang) && /(google|natural|neural|libby|ryan|sonia|serena)/i.test(v.name)) ??
+    voices.find((v) => exactRe.test(v.lang)) ??
+    voices.find((v) => prefixRe.test(v.lang) && /(google|natural|neural)/i.test(v.name)) ??
+    voices.find((v) => prefixRe.test(v.lang)) ??
     voices.find((v) => /en-GB/i.test(v.lang)) ??
-    voices.find((v) => /^en/i.test(v.lang)) ??
     null
   );
+}
+
+function clipOnWordBoundary(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  const cut = text.slice(0, maxLen);
+  const lastSpace = cut.lastIndexOf(" ");
+  return lastSpace > maxLen * 0.6 ? cut.slice(0, lastSpace).trim() : cut.trim();
 }
 
 export async function speakWithLipSync(
   script: string,
   callbacks: SpeechCallbacks,
-  options?: { role?: "tenant" | "landlord" | "council"; signal?: AbortSignal },
+  options?: { role?: "tenant" | "landlord" | "council"; lang?: string; signal?: AbortSignal },
 ): Promise<SpeechController> {
   // Never layer two overlapping voices; bump monotonic turn generation
   stopAllSpeech();
@@ -121,7 +144,7 @@ export async function speakWithLipSync(
       signal: internalAbort.signal,
       body: JSON.stringify({
         role: options?.role ?? "tenant",
-        customScript: script.slice(0, 415),
+        customScript: clipOnWordBoundary(script, 415),
       }),
     });
 
@@ -168,21 +191,26 @@ export async function speakWithLipSync(
           rafId = window.requestAnimationFrame(pump);
         };
 
-        callbacks.onStart();
         audio.onended = cleanup;
         await audio.play();
         if (isStale()) {
           cleanup();
           return { stop: cleanup };
         }
+        callbacks.onStart();
         if (audioCtx.state === "suspended") await audioCtx.resume();
         rafId = window.requestAnimationFrame(pump);
         return { stop: cleanup };
       }
 
       // Audio playback without AnalyserNode fallback
-      callbacks.onStart();
       audio.onended = cleanup;
+      await audio.play();
+      if (isStale()) {
+        cleanup();
+        return { stop: cleanup };
+      }
+      callbacks.onStart();
       let t = 0;
       syntheticTimer = window.setInterval(() => {
         t += 0.25;
@@ -190,28 +218,37 @@ export async function speakWithLipSync(
         smoothedLevel = smoothedLevel * 0.6 + raw * 0.4;
         callbacks.onLevel(smoothedLevel);
       }, 65);
-      await audio.play();
-      if (isStale()) {
-        cleanup();
-      }
       return { stop: cleanup };
     }
   } catch {
+    if (audio || audioCtx || objectUrl) {
+      try {
+        audio?.pause();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        if (audioCtx) void audioCtx.close().catch(() => {});
+      } catch {
+        // ignore reset
+      }
+      audio = null;
+      objectUrl = null;
+      audioCtx = null;
+    }
     if (isStale()) {
       cleanup();
       return { stop: cleanup };
     }
   }
 
-  // Fallback: natural British Web Speech API + smoothed syllable lip-sync envelope
+  // Fallback: natural multilingual Web Speech API + smoothed syllable lip-sync envelope
   if (!isStale() && typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(script);
-    utter.lang = "en-GB";
-    utter.rate = 1.04;
-    utter.pitch = 1.04;
-    const ukVoice = pickNaturalUkVoice();
-    if (ukVoice) utter.voice = ukVoice;
+    const resolvedLang = detectReplyLang(script, options?.lang);
+    utter.lang = resolvedLang;
+    utter.rate = 1.02;
+    utter.pitch = 1.0;
+    const matchedVoice = pickNaturalVoiceForLang(resolvedLang);
+    if (matchedVoice) utter.voice = matchedVoice;
     callbacks.onStart();
     let t = 0;
     syntheticTimer = window.setInterval(() => {

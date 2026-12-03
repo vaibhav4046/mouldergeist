@@ -4,7 +4,7 @@
 **Live App:** https://mouldergeist.vercel.app  
 **Repository:** https://github.com/vaibhav4046/mouldergeist (MIT License)
 
-> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.
+> **This is a model, not an inspection.** MoulderGeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.
 
 ---
 
@@ -12,7 +12,7 @@
 Every winter, tenants across Britain who report black mould hear the same dismissive line: *"It's your lifestyle - open a window."* Meanwhile, cold snaps and energy affordability push indoor temperatures below 18 °C, driving cold-corner condensation on uninsulated solid-brick Victorian walls. With **Awaab's Law** (Phase 1 damp and mould duties in force for England social housing since 27 October 2025; Phase 2 in force 30 November 2026) and the **1 October 2030 EPC-C MEES** deadline ahead, families, homeowners, landlords, and councils need transparent building physics, not blame.
 
 ## What It Does
-- **1818 Mary Shelley Book-Atlas Landing (`/`) with Progressive No-JS Support:** Opens on a clothbound gothic hero over a bespoke copperplate street engraving, leading into cream vellum editorial spreads with an interactive room-warmth experiment, three audience views (Families & Tenants, Homeowners & Landlords, Councils & Researchers), and spoken Archivist audio, with full native `GET /radar?postcode=...` submission even without JS.
+- **1818 Mary Shelley Book-Atlas Landing (`/`) with Progressive No-JS Support:** Opens on a clothbound gothic hero over a bespoke copperplate street engraving, leading into cream vellum editorial spreads with an ISO 13788 interactive room-warmth experiment, three audience views (Families & Tenants, Homeowners & Landlords, Councils & UK Government), and spoken Archivist audio, with full native `GET /radar?postcode=...` submission even without JS.
 - **SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (`/radar`):** Stitches real aerial photography (**Esri World Imagery Clarity** cross-fading to **Esri World Imagery** at `z18–z19`), **OpenFreeMap** street labels & toggleable **3D Roofs**, **AWS Terrarium 3D DEM** terrain, and an embedded **Three.js `CustomLayerInterface`** rendering real-time physics-driven rooftop condensation mist plumes, a 3D brass surveyor halo, and weather motes. Hydrates real EPCs and KPIs directly on the server (including a `<noscript>` street risk ledger) and supports central-city postcodes like `L1 1JD` via transparent 1.2 km residential terrace expansion.
 - **Full-Duplex Archivist Voice Guide (`Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS`):** Ask plain questions or commands (*"Check Manchester M14 6PR"*, *"Drop temp to 15 degrees"*, *"Run Fix-It Plan"*) and interrupt naturally mid-sentence with voice-activity barge-in.
 - **Instant Client-Side Thermal Simulator:** Dragging indoor warmth from `19 °C` to `14 °C` recalculates ISO 13788 interior corner surface temperatures, the simplified VTT-inspired mould risk index (`0–6`), the 3D corner thermal-bridge cutaway (`ThermalWallCrossSection`), and rooftop mist plumes live in the browser.

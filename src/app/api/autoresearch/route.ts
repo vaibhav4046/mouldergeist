@@ -1,12 +1,13 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+import {
+  checkRateLimit,
+  createRequestId,
+  rateLimitResponse,
+  readJsonWithLimit,
+} from "@/lib/api-guard";
 import { runAutoresearchRatchet } from "@/lib/autoresearch";
 import type { HourlyWeatherPoint } from "@/lib/types";
-
-// ---------------------------------------------------------------------------
-// Request schema
-// ---------------------------------------------------------------------------
 
 const HourlyWeatherPointSchema = z.object({
   time: z.string(),
@@ -29,15 +30,16 @@ const BodySchema = z.object({
   outdoorRhPct: z.number().min(10).max(100),
   hourlyForecast: z.array(HourlyWeatherPointSchema).max(72).optional(),
   budgetCapGBP: z.number().min(0).max(100000).optional(),
-  // EPC fabric evidence beyond the walls string (roofs, floors, windows),
-  // used to skip measures the EPC already lists as present.
   fabricNotes: z.string().max(500).optional(),
   existingMeasureIds: z.array(z.string().max(64)).max(16).optional(),
+  outdoorAirQuality: z
+    .object({
+      no2UgM3: z.number().nullable().optional(),
+      pm25UgM3: z.number().nullable().optional(),
+      band: z.string().max(32).optional(),
+    })
+    .optional(),
 });
-
-// ---------------------------------------------------------------------------
-// POST /api/autoresearch
-// ---------------------------------------------------------------------------
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const requestId = createRequestId();
@@ -46,18 +48,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return rateLimitResponse(limit.retryAfterSec, requestId);
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+  const rawBody = await readJsonWithLimit(req, 65_536);
+  if (!rawBody.ok) {
+    return NextResponse.json(
+      { error: rawBody.error, code: rawBody.status === 413 ? "PAYLOAD_TOO_LARGE" : "BAD_JSON" },
+      { status: rawBody.status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 
-  const parsed = BodySchema.safeParse(body);
+  const parsed = BodySchema.safeParse(rawBody.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid request parameters.", issues: parsed.error.issues },
-      { status: 400 },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
 
@@ -76,6 +79,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     budgetCapGBP,
     fabricNotes,
     existingMeasureIds,
+    outdoorAirQuality,
   } = parsed.data;
 
   try {
@@ -93,13 +97,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       budgetCapGBP,
       fabricNotes,
       existingMeasureIds,
+      outdoorAirQuality,
     });
 
     return NextResponse.json(result, {
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": "no-store", "X-Request-Id": requestId },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Autoresearch ratchet failed.";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { error: "Fix-It physics evaluation failed right now.", code: "INTERNAL_ERROR" },
+      { status: 500, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
 }

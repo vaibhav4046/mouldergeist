@@ -147,6 +147,10 @@ export async function fetchUkOpenContext(params: {
     stationItems?.find((s) => typeof s?.label === "string" && s.label.trim().length > 0)?.label ?? null;
 
   const countryLabel = params.country ?? (params.isEnglandOrWales ? "England" : "Scotland/NI");
+  const lowerCountry = countryLabel.trim().toLowerCase();
+  const isWales = lowerCountry === "wales";
+  const isScotland = lowerCountry === "scotland";
+  const isNi = lowerCountry === "northern ireland";
   const floods: z.infer<typeof FloodsSchema> = isEnglandOnly
     ? floodItems !== null
       ? {
@@ -175,15 +179,24 @@ export async function fetchUkOpenContext(params: {
         availableInRegion: false,
         liveReachable: false,
         activeCount: null,
-        severityLabel: countryLabel === "Wales" ? "NRW Wales" : "Regional",
+        severityLabel: isWales
+          ? "NRW Wales"
+          : isScotland
+            ? "SEPA Scotland"
+            : isNi
+              ? "NI Direct"
+              : "Regional",
         areas: [],
         stationsCount: 0,
         nearestStationName: null,
         rivers: [],
-        note:
-          countryLabel === "Wales"
-            ? "Flood warnings in Wales are published by Natural Resources Wales (naturalresources.wales)."
-            : "Environment Agency flood sensors cover England rivers; Scotland/NI alerts are published via SEPA / NI Direct.",
+        note: isWales
+          ? "Flood warnings in Wales are published by Natural Resources Wales (naturalresources.wales)."
+          : isScotland
+            ? "Flood warnings in Scotland are published by SEPA (floodline.sepa.org.uk)."
+            : isNi
+              ? "Flood warnings in Northern Ireland are published via NI Direct (nidirect.gov.uk/flooding)."
+              : "Environment Agency flood sensors cover England rivers; Scotland/NI alerts are published via SEPA / NI Direct.",
       };
 
   // 2. Parse volumetric soil moisture (m3/m3, 0-1 cm surface layer) honestly
@@ -246,8 +259,8 @@ export async function fetchUkOpenContext(params: {
 
   const grid: z.infer<typeof GridSchema> = {
     intensityGco2: gridRaw?.data?.[0]?.data?.[0]?.intensity?.forecast ?? null,
-    index: gridRaw?.data?.[0]?.data?.[0]?.intensity?.index ?? "",
-    regionName: gridRaw?.data?.[0]?.shortname ?? "",
+    index: gridRaw?.data?.[0]?.data?.[0]?.intensity?.index ?? (isNi ? "GB grid only" : ""),
+    regionName: gridRaw?.data?.[0]?.shortname ?? (isNi ? "Northern Ireland (SONI/SEM)" : ""),
     cleanEnergyPct: cleanPct,
   };
 

@@ -25,25 +25,22 @@ Open-Meteo    ──┘                            Awaab Clock  ──┼──�
 
 | Path | Responsibility | Network | DOM | Clock |
 |---|---|---|---|---|
-| `src/lib/vtt-engine.ts` | U-value · Tsi · RHsi · VTT index · Haunt Score | ✗ | ✗ | ✗ |
-| `src/lib/awaab-clock.ts` | Working-day deadline calculator (Phase 2) | ✗ | ✗ | ✗ |
+| `src/lib/vtt-engine.ts` | U-value, ISO 13788 Tsi, Magnus RHsi, Hukka-Viitanen cubic RH_crit, VTT 0-6, Risk 0-100 | ✗ | ✗ | ✗ |
+| `src/lib/awaab-clock.ts` | Working-day deadline calculator (Phase 2) + 4-nation notes | ✗ | ✗ | ✗ |
 | `src/lib/mees-2030.ts` | MEES 2030 cost cap and penalty note | ✗ | ✗ | ✗ |
-| `src/data/geo.ts` | Postcodes.io client | ✓ | ✗ | ✗ |
-| `src/data/epc.ts` | MHCLG EPC search + certificate client | ✓ | ✗ | ✗ |
-| `src/data/weather.ts` | Open-Meteo 72h client | ✓ | ✗ | ✗ |
-| `src/app/api/radar/route.ts` | Unified postcode payload orchestrator | ✓ | ✗ | ✗ |
-| `src/app/api/autoresearch/route.ts` | Groq ratchet loop (5 iterations) | ✓ | ✗ | ✗ |
-| `src/app/api/briefing/audio/route.ts` | ElevenLabs TTS proxy | ✓ | ✗ | ✗ |
-| `src/app/api/epc/certificate/[certificateNumber]/route.ts` | Single certificate deep fetch | ✓ | ✗ | ✗ |
-| `src/app/api/health/route.ts` | Liveness probe | ✗ | ✗ | ✗ |
-| `src/components/Map.tsx` | MapLibre GL JS dark tile map | ✗ | ✓ | ✗ |
-| `src/components/Dewey.tsx` | Ghost mascot (calm / warn / breach) | ✗ | ✓ | ✗ |
-| `src/components/CauseBar.tsx` | Ranked cause contribution bar | ✗ | ✓ | ✗ |
-| `src/components/Sliders.tsx` | Indoor temp / RH real-time sliders | ✗ | ✓ | ✗ |
-| `src/components/Seance.tsx` | Voice briefing trigger + fallback | ✗ | ✓ | ✗ |
-| `src/components/Banner.tsx` | Regional Boundary Honesty Banner | ✗ | ✓ | ✗ |
-| `src/components/SourceLine.tsx` | Provider + licence attribution line | ✗ | ✓ | ✗ |
-| `src/workers/engine.worker.ts` | Off-main-thread VTT recalculation | ✗ | ✗ | ✗ |
+| `src/lib/council-triage.ts` | Street priority ranking + formula-safe RFC-4180 CSV export | ✗ | ✗ | ✗ |
+| `src/lib/uk-grants.ts` | Nation-gated UK retrofit grant signposting | ✗ | ✗ | ✗ |
+| `src/lib/notice-letter.ts` | Nation & tenure-aware calm editable inspection request letter | ✗ | ✗ | ✗ |
+| `src/lib/connectors/postcode-client.ts` | Postcodes.io + ONS IMD/WIMD/SIMD/NIMDM + NHS ICB client | ✓ | ✗ | ✗ |
+| `src/lib/connectors/epc-client.ts` | MHCLG EPC search + certificate client + assumed fabric audit | ✓ | ✗ | ✗ |
+| `src/lib/connectors/weather-client.ts` | Open-Meteo 72h weather client | ✓ | ✗ | ✗ |
+| `src/lib/uk-open-data.ts` | EA floods + Open-Meteo soil + NO2/PM2.5 AQ + National Grid carbon | ✓ | ✗ | ✗ |
+| `src/app/api/*` | 9 rate-limited, Zod-validated server routes with `X-Request-Id` | ✓ | ✗ | ✗ |
+| `src/components/RadarMap.tsx` | MapLibre GL JS Esri satellite + Three.js volumetric condensation mist | ✗ | ✓ | ✗ |
+| `src/components/ExorcismDrawer.tsx` | Triage, Physics, Fix Plan, Rights & Editable Print Letter drawer | ✗ | ✓ | ✗ |
+| `src/components/VoiceConciergeDock.tsx` | Multilingual full-duplex Frankenstein Archivist companion | ✓ | ✓ | ✗ |
+| `src/components/HygrothermalHud.tsx` | Live outdoor telemetry + indoor warmth/moisture simulator | ✗ | ✓ | ✗ |
+| `src/components/RegionalBoundaryBanner.tsx` | Scotland / Northern Ireland honest zero-EPC boundary banner | ✗ | ✓ | ✗ |
 
 ---
 
@@ -93,7 +90,7 @@ EPC fabric strings
   U-value per element  (construction lookup table)
         │
         ▼
-  Tsi = T_indoor - f_Rsi × (T_indoor - T_outdoor)   [ISO 13788]
+  Tsi = T_indoor - R_si * U * (T_indoor - T_outdoor)  [ISO 13788, R_si=0.25]
         │
         ▼
   RHsi = Magnus-Tetens at Tsi

@@ -35,6 +35,28 @@ export function dewPointC(tempC: number, rhPct: number): number {
   return (B * (lnRh + (A * tempC) / (B + tempC))) / (A - lnRh - (A * tempC) / (B + tempC));
 }
 
+export const RISK_THRESHOLDS = {
+  highMinScore: 70, // source: MoulderGeist canonical high damp-risk threshold (70-100), status: VERIFIED
+  watchMinScore: 35, // source: MoulderGeist canonical watch threshold (35-69), status: VERIFIED
+  highMinVtt: 4.2, // source: equivalent VTT index for 70/100 (0.7 * 6), status: VERIFIED
+  watchMinVtt: 2.1, // source: equivalent VTT index for 35/100 (0.35 * 6), status: VERIFIED
+} as const;
+
+export type RiskBand = "high" | "watch" | "low";
+
+export function classifyRiskBand(hauntScore: number): RiskBand {
+  if (hauntScore >= RISK_THRESHOLDS.highMinScore) return "high";
+  if (hauntScore >= RISK_THRESHOLDS.watchMinScore) return "watch";
+  return "low";
+}
+
+export function riskBandLabel(hauntScore: number): string {
+  const band = classifyRiskBand(hauntScore);
+  if (band === "high") return "High Damp Risk";
+  if (band === "watch") return "Watch";
+  return "Low Risk";
+}
+
 /**
  * Estimates external wall thermal transmittance U (W/m²K) from GOV.UK EPC wall strings.
  * // source: BRE SAP 10.2 Table S6 (RdSAP default wall U-values), status: VERIFIED
@@ -42,36 +64,48 @@ export function dewPointC(tempC: number, rhPct: number): number {
 export function estimateWallUValue(wallDescription: string, overrideU?: number): number {
   if (overrideU !== undefined) return overrideU;
   const d = wallDescription.toLowerCase();
-  if ((d.includes("solid brick") || d.includes("system built")) && d.includes("no insulation")) {
-    return 2.1; // source: BRE SAP 10.2 Table S6 (pre-1966 solid brick), status: VERIFIED
+  const isUninsulated = /\bno insulation\b|\buninsulated\b/.test(d);
+  const isSolidMasonry =
+    /solid brick|solid stone|solid wall|sandstone|granite|whinstone|limestone|\bcob\b/.test(d);
+
+  if (isUninsulated && (isSolidMasonry || d.includes("system built"))) {
+    return 2.1; // source: BRE SAP 10.2 Table S6 (pre-1966 solid brick / solid stone), status: VERIFIED
   }
   if (d.includes("system built")) {
     return 1.8; // source: BRE SAP 10.2 Table S6 (system built uninsulated), status: VERIFIED
   }
-  if (d.includes("cavity") && d.includes("no insulation")) {
+  if (d.includes("cavity") && isUninsulated) {
     return 1.5; // source: BRE SAP 10.2 Table S6 (unfilled cavity wall), status: VERIFIED
   }
-  if (d.includes("filled cavity") || d.includes("insulated")) {
+  if (!isUninsulated && (d.includes("filled cavity") || /\binsulated\b/.test(d))) {
     return 0.45; // source: BRE SAP 10.2 Table S6 (filled cavity / insulated retrofit), status: VERIFIED
   }
   if (d.includes("timber frame") || d.includes("modern")) {
     return 0.28; // source: UK Building Regs Part L modern timber/insulated wall, status: VERIFIED
+  }
+  if (isSolidMasonry) {
+    return 2.1; // source: BRE SAP 10.2 Table S6 (solid masonry without stated insulation), status: VERIFIED
   }
   return 1.4; // source: conservative pre-1980 unverified UK wall default, status: VERIFIED
 }
 
 /**
  * Critical surface relative humidity threshold (%) for mould germination risk.
- * Uses a conservative linear approximation of the Hukka & Viitanen (1999) VTT curve:
- * 80% RH at >= 20°C rising to 100% RH at 0°C.
- * // source: Hukka & Viitanen (1999) VTT critical RH curve (linearised), status: VERIFIED
+ * Uses the Hukka & Viitanen (1999) VTT cubic critical RH polynomial for T < 20°C
+ * clamped to [80%, 100%], returning 80% for T >= 20°C.
+ * // source: Hukka & Viitanen (1999) VTT Eq. 1 critical RH polynomial, status: VERIFIED
  */
 export function rhCritCurvePct(surfaceTempC: number): number {
   const warmThresholdC = 20; // source: Hukka & Viitanen (1999) Eq. 1, status: VERIFIED
   const minRhCritPct = 80; // source: Hukka & Viitanen (1999) & BS EN ISO 13788, status: VERIFIED
   if (surfaceTempC >= warmThresholdC) return minRhCritPct;
-  const val = minRhCritPct + (warmThresholdC - surfaceTempC) * 1.0;
-  return Math.min(100, Math.max(minRhCritPct, val));
+  const t = Math.max(0, surfaceTempC);
+  const c3 = -0.00267; // source: Hukka & Viitanen (1999) Eq. 1 cubic coeff, status: VERIFIED
+  const c2 = 0.16; // source: Hukka & Viitanen (1999) Eq. 1 quadratic coeff, status: VERIFIED
+  const c1 = -3.13; // source: Hukka & Viitanen (1999) Eq. 1 linear coeff, status: VERIFIED
+  const c0 = 100; // source: Hukka & Viitanen (1999) Eq. 1 intercept at 0C, status: VERIFIED
+  const poly = c3 * t * t * t + c2 * t * t + c1 * t + c0;
+  return Math.min(100, Math.max(minRhCritPct, poly));
 }
 
 /**

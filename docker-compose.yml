@@ -17,7 +17,8 @@ services:
     ports:
       - "3000:3000"
     env_file:
-      - .env.local
+      - path: .env.local
+        required: false
     environment:
       - REDIS_URL=redis://redis:6379
     depends_on:

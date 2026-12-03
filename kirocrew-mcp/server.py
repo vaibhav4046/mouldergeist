@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -12,9 +13,11 @@ import time
 from pathlib import Path
 from typing import Any
 
-KIROCREW_CMD = os.environ.get(
-    "KIROCREW_CMD",
-    r"C:\Program Files\KiroCrew\resources\backend-dist\kirocrew-backend\Scripts\kirocrew.cmd",
+_DEFAULT_WIN_CMD = r"C:\Program Files\KiroCrew\resources\backend-dist\kirocrew-backend\Scripts\kirocrew.cmd"
+KIROCREW_CMD = (
+    os.environ.get("KIROCREW_CMD")
+    or shutil.which("kirocrew")
+    or (_DEFAULT_WIN_CMD if os.path.isfile(_DEFAULT_WIN_CMD) else "kirocrew")
 )
 GATEWAY_PORT = int(os.environ.get("KIROCREW_PORT", "5476"))
 SERVER_INFO = {"name": "kirocrew", "version": "0.1.0"}

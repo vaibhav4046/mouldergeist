@@ -26,6 +26,7 @@ import {
   speakWithLipSync,
   stopAllSpeech,
 } from "@/lib/speech-sync";
+import { assessVttRisk } from "@/lib/vtt-engine";
 
 const QUICK_POSTCODES = [
   { code: "L15 3JA", city: "Liverpool" },
@@ -98,11 +99,16 @@ export function LandingPage() {
     );
   }
 
-  const previewSurfaceRh = Math.min(
-    99,
-    Math.round(72 + Math.max(0, 20 - miniTemp) * 3.8),
-  );
-  const previewHighRisk = previewSurfaceRh >= 80;
+  // Drive landing warmth dial with real ISO 13788 wall physics (7°C outside, 62% indoor RH, uninsulated solid brick)
+  const previewVtt = assessVttRisk({
+    wallDescription: "Solid brick, as built, no insulation (assumed)",
+    indoor: { indoorTempC: miniTemp, indoorRhPct: 62 },
+    outdoorTempC: 7,
+    outdoorRhPct: 84,
+    hourlyForecast: [],
+  });
+  const previewSurfaceRh = Math.round(previewVtt.surfaceRhPct);
+  const previewHighRisk = previewSurfaceRh >= Math.round(previewVtt.rhCritPct);
 
   return (
     <div className="relative min-h-screen bg-[#120D1A] text-[#F2E9D8] selection:bg-[#D9641A]/35">
@@ -171,7 +177,7 @@ export function LandingPage() {
             <div className="flex items-center gap-3 text-xs tracking-[0.2em] text-[#E87A2E] uppercase">
               <span className="h-px w-8 bg-[#E87A2E]/70" aria-hidden="true" />
               <span className="font-editorial font-semibold">
-                England &amp; Wales Real Satellite Street Atlas
+                Nine Public UK Ledgers Stitched Into One 1818-Style Atlas
               </span>
             </div>
 
@@ -210,7 +216,7 @@ export function LandingPage() {
                 value={postcode}
                 onChange={(e) => setPostcode(e.target.value.toUpperCase())}
                 placeholder="Enter a UK postcode (e.g. L15 3JA)"
-                className="font-mono-num w-full rounded-lg bg-[#120D1A] px-4 py-3 text-sm font-semibold tracking-wider text-[#F2E9D8] placeholder:text-[#C9BEA8]/50 focus:outline-none"
+                className="font-mono-num w-full rounded-lg bg-[#120D1A] px-4 py-3 text-sm font-semibold tracking-wider text-[#F2E9D8] placeholder:text-[#C9BEA8]/75 focus:outline-none"
               />
               <button
                 type="submit"
@@ -252,7 +258,7 @@ export function LandingPage() {
                 priority
               />
 
-              <div className="space-y-2">
+              <div className="space-y-2 pr-10 sm:pr-0">
                 <p className="font-editorial text-xs font-semibold tracking-[0.18em] text-[#E87A2E] uppercase">
                   Spoken Field Guide
                 </p>
@@ -313,7 +319,7 @@ export function LandingPage() {
         >
           <div className="mb-10 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
             <div>
-              <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#C85A17] uppercase">
+              <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#A3430C] uppercase">
                 Plate I · Anatomy of a Cold Wall
               </p>
               <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#191321] sm:text-4xl">
@@ -371,7 +377,7 @@ export function LandingPage() {
                   <DropHalfBottom
                     size={22}
                     weight="duotone"
-                    className="mt-0.5 shrink-0 text-[#C85A17]"
+                    className="mt-0.5 shrink-0 text-[#A3430C]"
                   />
                   <div>
                     <h3 className="font-display text-base font-bold text-[#191321]">
@@ -407,7 +413,7 @@ export function LandingPage() {
               <div className="vellum-plate rounded-xl p-5">
                 <div className="flex items-center justify-between text-xs font-bold text-[#191321]">
                   <span>Test Indoor Warmth Live</span>
-                  <span className="font-mono-num text-base text-[#C85A17]">
+                  <span className="font-mono-num text-base text-[#A3430C]">
                     {miniTemp}°C
                   </span>
                 </div>
@@ -424,6 +430,10 @@ export function LandingPage() {
                   <span>12°C (Heating off)</span>
                   <span>22°C (Warm room)</span>
                 </div>
+                <p className="mt-1 font-mono-num text-[10.5px] text-[#52475A]">
+                  ISO 13788 solid brick (U=2.1) · 7°C outside · 62% indoor RH · Corner{" "}
+                  {previewVtt.surfaceTempC.toFixed(1)}°C
+                </p>
 
                 <div
                   className={`mt-4 flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-xs ${
@@ -486,7 +496,7 @@ export function LandingPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="border-t border-[#191321]/20 pt-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#191321]">
-                    <HouseLine size={16} weight="duotone" className="text-[#C85A17]" />
+                    <HouseLine size={16} weight="duotone" className="text-[#A3430C]" />
                     30M+ Public Energy Certificates
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#52475A]">
@@ -520,7 +530,7 @@ export function LandingPage() {
 
                 <div className="border-t border-[#191321]/20 pt-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#191321]">
-                    <Compass size={16} weight="duotone" className="text-[#C85A17]" />
+                    <Compass size={16} weight="duotone" className="text-[#A3430C]" />
                     Real Satellite 3D Terrain &amp; Voice
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#52475A]">
@@ -537,7 +547,7 @@ export function LandingPage() {
         {/* Spread III: Universal Index, Built for Families, Owners, Landlords & Councils */}
         <section id="the-atlas" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="mb-8 max-w-2xl">
-            <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#C85A17] uppercase">
+            <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#A3430C] uppercase">
               Index · Choose Your View
             </p>
             <h2 className="font-display mt-1.5 text-3xl font-bold tracking-tight text-[#191321]">
@@ -562,7 +572,7 @@ export function LandingPage() {
                 Law repair deadlines, and export a calm, printable evidence
                 letter.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C85A17] transition group-hover:translate-x-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3430C] transition group-hover:translate-x-1">
                 Inspect a home
                 <ArrowRight size={14} weight="bold" />
               </span>
@@ -574,7 +584,7 @@ export function LandingPage() {
               className="group grid gap-4 py-6 transition hover:bg-[#EAE0CC]/70 sm:grid-cols-[240px_1fr_auto] sm:items-center sm:px-4"
             >
               <div className="flex items-center gap-3">
-                <Buildings size={22} weight="duotone" className="text-[#C85A17]" />
+                <Buildings size={22} weight="duotone" className="text-[#A3430C]" />
                 <span className="font-display text-lg font-bold text-[#191321]">
                   Homeowners &amp; Landlords
                 </span>
@@ -583,7 +593,7 @@ export function LandingPage() {
                 Test insulation, loft wool, and ventilation upgrades inside a
                 £10,000 budget and track 2030 EPC-C readiness before spending.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C85A17] transition group-hover:translate-x-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3430C] transition group-hover:translate-x-1">
                 Compare upgrades
                 <ArrowRight size={14} weight="bold" />
               </span>
@@ -605,7 +615,7 @@ export function LandingPage() {
                 IMD decile, and NHS board, then export a council-ready priority
                 CSV with one click.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C85A17] transition group-hover:translate-x-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A3430C] transition group-hover:translate-x-1">
                 Open street atlas
                 <ArrowRight size={14} weight="bold" />
               </span>
@@ -622,9 +632,19 @@ export function LandingPage() {
           </strong>{" "}
           MoulderGeist estimates condensation and mould risk from public England
           and Wales EPC data, Environment Agency river gauges, National Grid
-          carbon data, and Open-Meteo forecasts. Always verify physical damp on
-          site with a qualified surveyor. For help, contact Shelter, Citizens
-          Advice, or your local council&apos;s environmental health team.
+          carbon data, and{" "}
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-[#F2E9D8]"
+          >
+            Weather data by Open-Meteo.com
+          </a>
+          . Contains public sector information licensed under the Open
+          Government Licence v3.0. Always verify physical damp on site with a
+          qualified surveyor. For help, contact Shelter, Citizens Advice, or
+          your local council&apos;s environmental health team.
         </p>
       </footer>
     </div>

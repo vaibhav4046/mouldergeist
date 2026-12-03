@@ -3,16 +3,22 @@ inclusion: fileMatch
 fileMatchPattern: "src/{app,components}/**"
 ---
 
-# Design
+# Design System (1818 Cloth-and-Vellum Gothic Book Atlas)
 
-Full detail: `docs/06-design-system.md`. This file is the short version agents keep in view.
+## Aesthetic Direction
 
-- Palette: night `#0D0A14`, crypt `#1A1326`, purple `#7B4DFF`, lilac `#C9B8FF`, pumpkin `#FF7A1A`, moss `#7FA65A`, bone `#F4EFE6`. Use tokens, never raw hex in components.
-- One orange call to action per screen.
-- Dewey has exactly five states tied to mould index bands. Each has a text equivalent exposed to assistive tech.
-- Animate only to explain a change. Sliders update Dewey directly with no easing delay.
-- Honour `prefers-reduced-motion`: no loops, no parallax, cross-fades only.
-- Pumpkins, bats and cobwebs: marker, loading state and empty state only.
-- Report page is light, A4, print-first.
-- Dewey is an original character. Do not imitate any studio's characters or logos.
-- Minimum touch target 44 px. Focus ring 2 px purple with 2 px offset.
+- **Landing page (`/`):** Clothbound dark-ink cover hero (`#120D1A`) transitioning into warm Georgian vellum study plates (`#F2E9D8` / `#FAF4E8`) with copperplate illustrations (`public/art/*.jpg`), high-contrast ink (`#191321`), and accessible ember accents (`#A3430C` on vellum, `#E87A2E` / `#FFB37A` on dark ink).
+- **Atlas workspace (`/radar`):** Real-time Esri Clarity / World Imagery satellite + MapLibre GL JS + unified Three.js condensation mist custom layer, framed by translucent gothic ink glass panels (`kiro-glass`, `#120D1A`), crisp `#F2E9D8` parchment text, and non-overlapping HUD anchors.
+- **Typography:** Fraunces (`--font-display`), Cormorant Garamond (`--font-editorial`), Newsreader (`--font-book`), Satoshi (`font-sans`), and IBM Plex Mono (`--font-mono` with `tabular-nums`).
+
+## Canonical Risk Encoding (Shared Across Every Surface)
+
+- **Low Risk (`0-34`):** Sage `#5EA876` / `#94C79E`
+- **Watch (`35-69`):** Lantern Ember `#E87A2E` / `#FFB37A`
+- **High Damp Risk (`70-100`):** Crimson `#E85D75` / `#F08CA2`
+
+## Accessibility & Print Rules
+
+- WCAG AA contrast (`>= 4.5:1`) on both dark ink and warm vellum surfaces.
+- Full keyboard navigation: visible `:focus-visible` outlines, WAI-ARIA `tablist`/`tab`/`tabpanel`, `Escape` dismiss on dialogs, `aria-live="polite"` on voice transcripts and status notes, and `prefers-reduced-motion` honoured everywhere (zero `essential: true` MapLibre overrides).
+- `@media print` renders `.print-panel` and `.print-letter` in crisp dark ink (`#111827`) on white A4 paper (`#ffffff`) with `.no-print` chrome hidden.

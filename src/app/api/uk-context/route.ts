@@ -2,7 +2,8 @@ export const runtime = "nodejs";
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createRequestId } from "@/lib/api-guard";
+import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+import { normalizeUkPostcode } from "@/lib/connectors/postcode-client";
 import { fetchUkOpenContext } from "@/lib/uk-open-data";
 
 const QuerySchema = z.object({
@@ -13,27 +14,29 @@ const QuerySchema = z.object({
   country: z.string().max(40).optional(),
 });
 
-// UK postcode shape (area + district + sector + unit). This checks the
-// format only - a well-formed but non-existent postcode such as XX1 1XX is
-// caught by the postcodes.io existence check below.
+// Full UK postcode or UK outcode (e.g. L15 3JA, L153JA, or L15)
 const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+const UK_OUTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?$/i;
 
-// Rough UK bounding box. Coordinates outside it (e.g. 0, 0 in the Atlantic)
-// cannot belong to a UK postcode and are rejected rather than answered
-// with null-filled ground/flood data.
 const UK_LAT_MIN = 49;
 const UK_LAT_MAX = 61;
 const UK_LNG_MIN = -9;
 const UK_LNG_MAX = 2;
 
 export async function GET(req: NextRequest) {
+  const requestId = createRequestId();
+  const limit = checkRateLimit(req, "uk-context", 60, 60_000);
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfterSec, requestId);
+  }
+
   const { searchParams } = req.nextUrl;
   const rawLat = searchParams.get("lat");
   const rawLng = searchParams.get("lng");
   if (!rawLat?.trim() || !rawLng?.trim()) {
     return NextResponse.json(
       { error: "Query parameters lat and lng are required alongside postcode." },
-      { status: 400 },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
   const parsed = QuerySchema.safeParse({
@@ -44,54 +47,69 @@ export async function GET(req: NextRequest) {
     country: searchParams.get("country") ?? undefined,
   });
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json(
+      { error: parsed.error.flatten() },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
+    );
   }
   const { lat, lng, postcode, england, country } = parsed.data;
 
-  const compactPostcode = postcode.trim().toUpperCase().replace(/\s+/g, '');
-  if (!UK_POSTCODE_RE.test(postcode.trim())) {
+  const trimmed = postcode.trim();
+  const isFull = UK_POSTCODE_RE.test(trimmed);
+  const isOutcode = !isFull && UK_OUTCODE_RE.test(trimmed);
+  if (!isFull && !isOutcode) {
     return NextResponse.json(
-      { error: `Postcode "${postcode.trim()}" is not a valid UK postcode format.` },
-      { status: 400 },
+      { error: `Postcode "${trimmed}" is not a valid UK postcode format.` },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
   if (lat < UK_LAT_MIN || lat > UK_LAT_MAX || lng < UK_LNG_MIN || lng > UK_LNG_MAX) {
     return NextResponse.json(
       { error: `Coordinates (${lat}, ${lng}) are outside the United Kingdom.` },
-      { status: 400 },
+      { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
   }
 
-  // Existence check: a well-formed but invented postcode (XX1 1XX) must
-  // 400, not return 200 with null-filled ground/flood data. Fail open if
-  // the lookup itself errors - a postcodes.io outage must not block real
-  // postcodes.
+  const normalizedPostcode = normalizeUkPostcode(trimmed);
+  const compactPostcode = normalizedPostcode.replace(/\s+/g, "");
+
+  // Always prefer authoritative postcodes.io country when reachable so callers cannot spoof nation boundaries.
   let resolvedCountry = country;
   try {
-    const lookup = await fetch(
-      `https://api.postcodes.io/postcodes/${encodeURIComponent(compactPostcode)}`,
-      { signal: AbortSignal.timeout(4000) },
-    );
+    const endpoint = isFull
+      ? `https://api.postcodes.io/postcodes/${encodeURIComponent(compactPostcode)}`
+      : `https://api.postcodes.io/outcodes/${encodeURIComponent(compactPostcode)}`;
+    const lookup = await fetch(endpoint, { signal: AbortSignal.timeout(4000) });
     if (lookup.status === 404) {
       return NextResponse.json(
-        { error: `Postcode "${postcode.trim()}" was not found.` },
-        { status: 400 },
+        { error: `Postcode "${trimmed}" was not found.` },
+        { status: 400, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
       );
     }
-    if (lookup.ok && !resolvedCountry) {
-      const json = (await lookup.json()) as { result?: { country?: string } };
-      if (json?.result?.country) resolvedCountry = json.result.country;
+    if (lookup.ok) {
+      const json = (await lookup.json()) as {
+        result?: { country?: string | string[] };
+      };
+      const c = json?.result?.country;
+      if (typeof c === "string" && c.trim()) {
+        resolvedCountry = c.trim();
+      } else if (Array.isArray(c) && typeof c[0] === "string" && c[0].trim()) {
+        resolvedCountry = c[0].trim();
+      }
     }
   } catch {
-    // Lookup unavailable - proceed with the supplied coordinates.
+    // Lookup unavailable - proceed with supplied coordinates.
   }
 
-  const requestId = createRequestId();
+  const isEw = resolvedCountry
+    ? resolvedCountry.toLowerCase() === "england" || resolvedCountry.toLowerCase() === "wales"
+    : england === "true";
+
   const context = await fetchUkOpenContext({
     lat,
     lng,
-    postcode,
-    isEnglandOrWales: england === "true",
+    postcode: normalizedPostcode,
+    isEnglandOrWales: isEw,
     country: resolvedCountry,
   });
   return NextResponse.json(

@@ -60,6 +60,9 @@ export function MoulderGeistCockpit({
   );
   const [forcedTab, setForcedTab] = useState<DrawerTab | undefined>(undefined);
   const [runPlanSignal, setRunPlanSignal] = useState(0);
+  const [roamSignal, setRoamSignal] = useState(0);
+  const [tiltToggleSignal, setTiltToggleSignal] = useState(0);
+  const [nationDrawerOpen, setNationDrawerOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [ukContext, setUkContext] = useState<UkOpenContext | null>(initialUkContext);
 
@@ -72,20 +75,16 @@ export function MoulderGeistCockpit({
   const [districtToast, setDistrictToast] = useState<DistrictToastPayload | null>(null);
 
   const discoveredPostcodesRef = useRef<Set<string>>(new Set());
+  const lastUkContextPostcodeRef = useRef<string | null>(
+    initialUkContext && initialRadar?.postcode.normalized ? initialRadar.postcode.normalized : null,
+  );
   const streamingRef = useRef(false);
   const toastTimerRef = useRef<number | undefined>(undefined);
   const assumptionsRef = useRef(assumptions);
   assumptionsRef.current = assumptions;
 
-  useEffect(() => {
-    if (skipTourDefault) return;
-    try {
-      const done = window.localStorage.getItem("mouldergeist_tour_done");
-      if (!done) setTourOpen(true);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [skipTourDefault]);
+  // Keep skipTourDefault prop honored without blocking first-visit satellite reveal
+  void skipTourDefault;
 
   const closeTour = () => {
     setTourOpen(false);
@@ -114,6 +113,7 @@ export function MoulderGeistCockpit({
       discoveredPostcodesRef.current = nextSet;
       setDiscoveredPostcodesCount(nextSet.size);
       setRadar(data);
+      setNationDrawerOpen(false);
       const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1024;
       setSelectedCert(
         isDesktop ? (data.properties[0]?.property.certificateNumber ?? null) : null,
@@ -201,16 +201,14 @@ export function MoulderGeistCockpit({
   }, [scanPostcode, initialPostcode, initialRadar]);
 
   useEffect(() => {
-    if (!radar?.postcode) return;
-    if (
-      initialUkContext &&
-      radar.postcode.normalized === initialRadar?.postcode.normalized &&
-      ukContext === initialUkContext
-    ) {
+    const pc = radar?.postcode;
+    if (!pc) return;
+    if (lastUkContextPostcodeRef.current === pc.normalized) {
       return;
     }
+    lastUkContextPostcodeRef.current = pc.normalized;
     const ac = new AbortController();
-    const { latitude, longitude, normalized, isEnglandOrWales, country } = radar.postcode;
+    const { latitude, longitude, normalized, isEnglandOrWales, country } = pc;
     fetch(
       `/api/uk-context?lat=${latitude.toFixed(5)}&lng=${longitude.toFixed(5)}&postcode=${encodeURIComponent(normalized)}&england=${isEnglandOrWales ? "true" : "false"}&country=${encodeURIComponent(country)}`,
       { signal: ac.signal },
@@ -223,7 +221,7 @@ export function MoulderGeistCockpit({
         // Non-blocking surrounding context
       });
     return () => ac.abort();
-  }, [radar?.postcode, initialRadar?.postcode.normalized, initialUkContext, ukContext]);
+  }, [radar?.postcode]);
 
   const liveProperties: RadarProperty[] = useMemo(() => {
     if (!radar) return [];
@@ -313,7 +311,13 @@ export function MoulderGeistCockpit({
                 ...prev,
                 properties: prev.properties.map((p) =>
                   p.property.certificateNumber === certNo
-                    ? { ...p, property: json.data! }
+                    ? {
+                        ...p,
+                        property: {
+                          ...json.data!,
+                          council: json.data!.council || p.property.council,
+                        },
+                      }
                     : p,
                 ),
               }
@@ -370,12 +374,10 @@ export function MoulderGeistCockpit({
         setRunPlanSignal((n) => n + 1);
         break;
       case "switch_view":
-        // Real satellite atlas is always active; pan smoothly on request
+        setTiltToggleSignal((n) => n + 1);
         break;
       case "roam_next_street": {
-        const baseLat = radar?.postcode.latitude ?? 53.395;
-        const baseLng = radar?.postcode.longitude ?? -2.928;
-        void handleRoamStream(baseLat + 0.0014, baseLng + 0.001);
+        setRoamSignal((n) => n + 1);
         break;
       }
       case "start_tutorial":
@@ -412,7 +414,7 @@ export function MoulderGeistCockpit({
   };
 
   return (
-    <div className="flex min-h-screen w-screen flex-col bg-[#120D1A] text-[#F2E9D8] sm:h-screen sm:overflow-hidden">
+    <div className="flex min-h-screen w-full flex-col bg-[#120D1A] text-[#F2E9D8] sm:h-screen sm:overflow-hidden">
       <TelemetryHeader
         currentPostcode={fallbackPostcode.normalized}
         adminDistrict={fallbackPostcode.adminDistrict}
@@ -434,6 +436,9 @@ export function MoulderGeistCockpit({
       />
 
       <main id="main-content" className="relative flex flex-1 flex-col sm:flex-row sm:overflow-hidden">
+        <h1 className="sr-only">
+          MoulderGeist Street Damp Atlas: {fallbackPostcode.normalized} ({fallbackPostcode.adminDistrict})
+        </h1>
         <div className="relative flex flex-1 flex-col sm:block">
           <RadarMap
             postcode={fallbackPostcode}
@@ -443,18 +448,21 @@ export function MoulderGeistCockpit({
             discoveredPostcodesCount={discoveredPostcodesCount}
             radiusExpansionNote={radar?.radiusExpansionNote}
             streaming={streaming}
+            roamSignal={roamSignal}
+            tiltToggleSignal={tiltToggleSignal}
             onSelectProperty={handleSelectProperty}
             onRoamStream={handleRoamStream}
           />
 
           <SpookyDistrictToast toast={districtToast} />
 
-          {/* Floating Re-Open Home Details chip when drawer collapsed (clear of MapLibre zoom controls) */}
-          {!selectedProperty && liveProperties.length > 0 && (
+          {/* Re-Open Home Details chip (visible above HUD on mobile, clear of Voice Dock on desktop) */}
+          {!selectedProperty && !nationDrawerOpen && liveProperties.length > 0 && (
             <button
               type="button"
               onClick={() => setSelectedCert(liveProperties[0].property.certificateNumber)}
-              className="kiro-glass no-print absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-lg border-[#F2E9D8]/28 px-3.5 py-1.5 text-xs font-bold text-[#F2E9D8] hover:border-[#D9641A] sm:top-auto sm:right-3 sm:bottom-14"
+              data-testid="inspect-selected-home-btn"
+              className="kiro-glass no-print mx-3 mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg border-[#F2E9D8]/28 px-3.5 py-2 text-xs font-bold text-[#F2E9D8] hover:border-[#D9641A] sm:absolute sm:top-auto sm:right-3 sm:bottom-20 sm:z-20 sm:mx-0 sm:mt-0 sm:py-1.5"
             >
               <PanelRightOpen className="h-3.5 w-3.5 text-[#E87A2E]" />
               Inspect Selected Home
@@ -473,7 +481,7 @@ export function MoulderGeistCockpit({
             />
           </div>
 
-          {/* Floating Archivist Voice Dock anchored cleanly inside the map column */}
+          {/* Floating Archivist Voice Dock anchored cleanly at bottom-right inside map column */}
           <VoiceConciergeDock
             role={role}
             currentPostcode={fallbackPostcode.normalized}
@@ -488,33 +496,42 @@ export function MoulderGeistCockpit({
             onAction={handleVoiceAction}
           />
 
-          {/* Regional Boundary Honesty Banner (Scotland / Northern Ireland) */}
-          {radar && !radar.postcode.isEnglandOrWales && (
-            <div className="absolute inset-x-4 top-16 z-20 flex justify-center">
-              <RegionalBoundaryBanner postcode={radar.postcode} weather={radar.weather} />
-            </div>
-          )}
+          {/* Stacked Top Map Notices (never overlap each other) */}
+          <div className="pointer-events-none absolute inset-x-4 top-16 z-20 flex flex-col items-center gap-2">
+            {radar && !radar.postcode.isEnglandOrWales && (
+              <div className="pointer-events-auto w-full">
+                <RegionalBoundaryBanner
+                  postcode={radar.postcode}
+                  weather={radar.weather}
+                  onOpenNationRights={() => {
+                    setForcedTab("legal");
+                    setNationDrawerOpen(true);
+                  }}
+                />
+              </div>
+            )}
 
-          {error && (
-            <div
-              role="alert"
-              className="kiro-glass absolute top-16 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-[#B83B56]/65 px-4 py-2 text-xs text-[#F08CA2] shadow-xl"
-            >
-              {error}
-            </div>
-          )}
+            {error && (
+              <div
+                role="alert"
+                className="kiro-glass pointer-events-auto rounded-xl border border-[#B83B56]/65 px-4 py-2 text-xs text-[#F08CA2] shadow-xl"
+              >
+                {error}
+              </div>
+            )}
 
-          {radar?.message && !loading && (
-            <div
-              role="status"
-              className="kiro-glass absolute top-16 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
-            >
-              {radar.message}
-            </div>
-          )}
+            {radar?.message && !loading && (
+              <div
+                role="status"
+                className="kiro-glass pointer-events-auto max-w-lg rounded-xl border border-[#E87A2E]/55 px-4 py-2 text-xs text-[#F2E9D8] shadow-xl"
+              >
+                {radar.message}
+              </div>
+            )}
+          </div>
         </div>
 
-        {selectedProperty && (
+        {(selectedProperty || nationDrawerOpen) && (
           <div className="fixed inset-0 z-40 lg:static lg:inset-auto lg:h-full">
             <ExorcismDrawer
               selected={selectedProperty}
@@ -527,7 +544,10 @@ export function MoulderGeistCockpit({
               forcedTab={forcedTab}
               runPlanSignal={runPlanSignal}
               onSelectProperty={handleSelectProperty}
-              onClose={() => setSelectedCert(null)}
+              onClose={() => {
+                setSelectedCert(null);
+                setNationDrawerOpen(false);
+              }}
             />
           </div>
         )}

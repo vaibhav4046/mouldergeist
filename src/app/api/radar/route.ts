@@ -1,1 +1,47 @@
-aW1wb3J0IHsgTmV4dFJlcXVlc3QsIE5leHRSZXNwb25zZSB9IGZyb20gIm5leHQvc2VydmVyIjsKaW1wb3J0IHsgeiB9IGZyb20gInpvZCI7CmltcG9ydCB7IGJ1aWxkUmFkYXJEYXRhIH0gZnJvbSAiQC9saWIvcmFkYXItc2VydmljZSI7Cgpjb25zdCBRdWVyeVNjaGVtYSA9IHoub2JqZWN0KHsKICBwb3N0Y29kZTogei5zdHJpbmcoKS50cmltKCkubWluKDIpLm1heCgxNiksCiAgaW5kb29yVGVtcEM6IHouY29lcmNlLm51bWJlcigpLm1pbigxMCkubWF4KDI2KS5kZWZhdWx0KDE5KSwKICBpbmRvb3JSaFBjdDogei5jb2VyY2UubnVtYmVyKCkubWluKDMwKS5tYXgoOTApLmRlZmF1bHQoNjIpLAp9KTsKCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBHRVQocmVxOiBOZXh0UmVxdWVzdCkgewogIGNvbnN0IHNwID0gcmVxLm5leHRVcmwuc2VhcmNoUGFyYW1zOwogIC8vIEEgbWlzc2luZyBwb3N0Y29kZSBpcyBhIGNsaWVudCBlcnJvciwgbm90IGEgc2lsZW50IGRlZmF1bHQ6IHJldHVybmluZwogIC8vIHRoZSBMMTUgM0pBIGZhbGxiYWNrIGZvciBhIGJhcmUgL2FwaS9yYWRhciBjYWxsIGhpZCBicm9rZW4gY2FsbGVycy4KICBjb25zdCByYXdQb3N0Y29kZSA9IHNwLmdldCgicG9zdGNvZGUiKTsKICBpZiAoIXJhd1Bvc3Rjb2RlIHx8ICFyYXdQb3N0Y29kZS50cmltKCkpIHsKICAgIHJldHVybiBOZXh0UmVzcG9uc2UuanNvbigKICAgICAgeyBlcnJvcjogIlF1ZXJ5IHBhcmFtZXRlciBwb3N0Y29kZSBpcyByZXF1aXJlZCwgZm9yIGV4YW1wbGUgP3Bvc3Rjb2RlPUwxNSUyMDNKQSIgfSwKICAgICAgeyBzdGF0dXM6IDQwMCB9LAogICAgKTsKICB9CiAgY29uc3QgcGFyc2VkID0gUXVlcnlTY2hlbWEuc2FmZVBhcnNlKHsKICAgIHBvc3Rjb2RlOiByYXdQb3N0Y29kZSwKICAgIGluZG9vclRlbXBDOiBzcC5nZXQoImluZG9vclRlbXBDIikgPz8gMTksCiAgICBpbmRvb3JSaFBjdDogc3AuZ2V0KCJpbmRvb3JSaFBjdCIpID8/IDYyLAogIH0pOwoKICBpZiAoIXBhcnNlZC5zdWNjZXNzKSB7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24oCiAgICAgIHsgZXJyb3I6ICJJbnZhbGlkIHJhZGFyIHF1ZXJ5IHBhcmFtZXRlcnMuIiB9LAogICAgICB7IHN0YXR1czogNDAwIH0sCiAgICApOwogIH0KCiAgdHJ5IHsKICAgIGNvbnN0IHBheWxvYWQgPSBhd2FpdCBidWlsZFJhZGFyRGF0YShwYXJzZWQuZGF0YSk7CiAgICByZXR1cm4gTmV4dFJlc3BvbnNlLmpzb24ocGF5bG9hZCwgewogICAgICBoZWFkZXJzOiB7CiAgICAgICAgIkNhY2hlLUNvbnRyb2wiOiAicHVibGljLCBzLW1heGFnZT0xMjAsIHN0YWxlLXdoaWxlLXJldmFsaWRhdGU9MzAwIiwKICAgICAgfSwKICAgIH0pOwogIH0gY2F0Y2ggKGVycikgewogICAgY29uc3QgbWVzc2FnZSA9IGVyciBpbnN0YW5jZW9mIEVycm9yID8gZXJyLm1lc3NhZ2UgOiAiRmFpbGVkIHRvIGxvYWQgcmFkYXIgZGF0YS4iOwogICAgY29uc3Qgc3RhdHVzID0gbWVzc2FnZS50b0xvd2VyQ2FzZSgpLmluY2x1ZGVzKCJub3QgZm91bmQiKSA/IDQwNCA6IDUwMDsKICAgIHJldHVybiBOZXh0UmVzcG9uc2UuanNvbih7IGVycm9yOiBtZXNzYWdlIH0sIHsgc3RhdHVzIH0pOwogIH0KfQo=
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { buildRadarData } from "@/lib/radar-service";
+
+const QuerySchema = z.object({
+  postcode: z.string().trim().min(2).max(16),
+  indoorTempC: z.coerce.number().min(10).max(26).default(19),
+  indoorRhPct: z.coerce.number().min(30).max(90).default(62),
+});
+
+export async function GET(req: NextRequest) {
+  const sp = req.nextUrl.searchParams;
+  // A missing postcode is a client error, not a silent default: returning
+  // the L15 3JA fallback for a bare /api/radar call hid broken callers.
+  const rawPostcode = sp.get("postcode");
+  if (!rawPostcode || !rawPostcode.trim()) {
+    return NextResponse.json(
+      { error: "Query parameter postcode is required, for example ?postcode=L15%203JA" },
+      { status: 400 },
+    );
+  }
+  const parsed = QuerySchema.safeParse({
+    postcode: rawPostcode,
+    indoorTempC: sp.get("indoorTempC") ?? 19,
+    indoorRhPct: sp.get("indoorRhPct") ?? 62,
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid radar query parameters." },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const payload = await buildRadarData(parsed.data);
+    return NextResponse.json(payload, {
+      headers: {
+        "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300",
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to load radar data.";
+    const status = message.toLowerCase().includes("not found") ? 404 : 500;
+    return NextResponse.json({ error: message }, { status });
+  }
+}

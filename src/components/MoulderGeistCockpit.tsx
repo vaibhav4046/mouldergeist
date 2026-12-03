@@ -119,7 +119,13 @@ export function MoulderGeistCockpit({
         isDesktop ? (data.properties[0]?.property.certificateNumber ?? null) : null,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load radar telemetry.");
+      const message = err instanceof Error ? err.message : "Failed to load radar telemetry.";
+      // Postcode errors get a next step, not a dead end.
+      setError(
+        /postcode|not found/i.test(message)
+          ? `${message} Check the spelling or try Liverpool L15 3JA.`
+          : message,
+      );
     } finally {
       setLoading(false);
     }

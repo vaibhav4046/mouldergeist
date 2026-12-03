@@ -9,6 +9,7 @@ import {
   rateLimitResponse,
   readJsonWithLimit,
 } from "@/lib/api-guard";
+import { recordGroqCall } from "@/lib/usage";
 import {
   VoiceActionSchema,
   parseDeterministicIntent,
@@ -180,7 +181,18 @@ export async function POST(request: Request) {
       if (groqRes.ok) {
         const groqJson = (await groqRes.json()) as {
           choices?: Array<{ message?: { content?: string } }>;
+          usage?: { prompt_tokens?: number; completion_tokens?: number };
         };
+        const usage = groqJson?.usage;
+        if (usage) {
+          recordGroqCall({
+            route: "/api/voice/assistant",
+            model: process.env.GROQ_MODEL ?? "qwen/qwen3.8-27b",
+            promptTokens: typeof usage.prompt_tokens === "number" ? usage.prompt_tokens : 0,
+            completionTokens:
+              typeof usage.completion_tokens === "number" ? usage.completion_tokens : 0,
+          });
+        }
         const content = groqJson?.choices?.[0]?.message?.content;
         if (content) {
           const inner = GroqReplyEnvelopeSchema.safeParse(JSON.parse(content));

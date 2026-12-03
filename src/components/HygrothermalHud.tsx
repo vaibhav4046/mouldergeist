@@ -13,6 +13,7 @@ import {
   Wind,
 } from "@phosphor-icons/react";
 import type { IndoorAssumptions, PostcodeInfo, WeatherSnapshot } from "@/lib/types";
+import { describeFloods } from "@/lib/flood-labels";
 import type { UkOpenContext } from "@/lib/uk-open-data";
 
 interface HygrothermalHudProps {
@@ -95,21 +96,11 @@ export function HygrothermalHud({
               <div className="flex items-center justify-center gap-1 truncate text-[10.5px] font-bold text-[#FFFFFF]">
                 <Waves size={12} weight="duotone" className="shrink-0 text-[#BFB0E8]" />
                 <span className="truncate">
-                  {ukContext
-                    ? !ukContext.floods.availableInRegion
-                      ? ukContext.floods.severityLabel
-                      : ukContext.floods.liveReachable && ukContext.floods.activeCount !== null
-                        ? `${ukContext.floods.activeCount} Alerts`
-                        : "EA Offline"
-                    : "..."}
+                  {ukContext ? describeFloods(ukContext.floods).tileLabel : "..."}
                 </span>
               </div>
               <div className="truncate text-[10px] text-[#DDD3C0]">
-                {ukContext
-                  ? !ukContext.floods.availableInRegion
-                    ? "Regional"
-                    : ukContext.floods.rivers[0] ?? "EA Rivers"
-                  : "Floods"}
+                {ukContext ? describeFloods(ukContext.floods).tileSubline : "Floods"}
               </div>
             </div>
 

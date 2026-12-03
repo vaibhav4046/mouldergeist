@@ -2,17 +2,9 @@
 // Exits 1 with file:line for each hit. No dependencies.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { BANNED } from "./banned-wording.mjs";
 
 const ROOTS = ["src/app", "src/components", "src/lib"];
-const BANNED = [
-  /\bproves?\b/i,
-  /\bdetects?\b/i,
-  /\bdiagnos(e|es|is)\b/i,
-  /\bguaranteed?\b/i,
-  /100% accurate/i,
-  /\byour fault\b/i,
-  /\btheir fault\b/i,
-];
 const hits = [];
 
 function walk(dir) {

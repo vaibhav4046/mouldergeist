@@ -2,9 +2,15 @@
 
 **Category:** Frankenstein *(Bonus Eligibility: Best Student Project - solo MSc entrant, University of Liverpool)*  
 **Live App:** https://mouldergeist.vercel.app  
-**Repository:** https://github.com/vaibhav4046/mouldergeist (MIT License)
+**Repository:** https://github.com/vaibhav4046/mouldergeist (MIT License)  
+**Demo video:** https://youtu.be/L9XP4xVM6BM (2:31 live walkthrough)
 
-> **This is a model, not an inspection.** MoulderGeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.
+> **This is a model, not an inspection.** Mouldergeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice.
+
+---
+
+## The loop in one line
+Type a postcode. See every home's mould risk on a real satellite map. Get a fabric-guarded fix plan inside the £10,000 cap, with the Awaab's Law clock and a printable evidence pack. Everything else, the nine live data systems, the voice Archivist, the council triage, exists to make that one loop true.
 
 ---
 
@@ -12,14 +18,14 @@
 Every winter, tenants across Britain who report black mould hear the same dismissive line: *"It's your lifestyle - open a window."* Meanwhile, cold snaps and energy affordability push indoor temperatures below 18 °C, driving cold-corner condensation on uninsulated solid-brick Victorian walls. With **Awaab's Law** (Phase 1 damp and mould duties in force for England social housing since 27 October 2025; Phase 2 in force 30 November 2026) and the **1 October 2030 EPC-C MEES** deadline ahead, families, homeowners, landlords, and councils need transparent building physics, not blame.
 
 ## What It Does
-- **1818 Mary Shelley Book-Atlas Landing (`/`) with Progressive No-JS Support:** Opens on a clothbound gothic hero over a bespoke copperplate street engraving, leading into cream vellum editorial spreads with an ISO 13788 interactive room-warmth experiment, three audience views (Families & Tenants, Homeowners & Landlords, Councils & UK Government), and spoken Archivist audio, with full native `GET /radar?postcode=...` submission even without JS.
+- **1818 Mary Shelley Book-Atlas Landing (`/`) with Progressive No-JS Support:** Opens on a clothbound gothic hero over a bespoke copperplate street engraving, leading into cream vellum editorial spreads with an interactive room-warmth experiment, three audience views (Families & Tenants, Homeowners & Landlords, Councils & Researchers), and spoken Archivist audio, with full native `GET /radar?postcode=...` submission even without JS.
 - **SSR-Hydrated Real UK Satellite Hybrid 3D Atlas (`/radar`):** Stitches real aerial photography (**Esri World Imagery Clarity** cross-fading to **Esri World Imagery** at `z18–z19`), **OpenFreeMap** street labels & toggleable **3D Roofs**, **AWS Terrarium 3D DEM** terrain, and an embedded **Three.js `CustomLayerInterface`** rendering real-time physics-driven rooftop condensation mist plumes, a 3D brass surveyor halo, and weather motes. Hydrates real EPCs and KPIs directly on the server (including a `<noscript>` street risk ledger) and supports central-city postcodes like `L1 1JD` via transparent 1.2 km residential terrace expansion.
-- **Multilingual Natural-Duplex Frankenstein Archivist Voice (`Whisper large-v3-turbo 99+ Languages + Web Speech + Adaptive Pause VAD + Groq Qwen + ElevenLabs TTS`):** Speak naturally in any language (English, Hindi, Spanish, Arabic, Welsh, French, German, and 90+ others), ask companion questions (*"What is your name?"*) or live atlas commands (*"Check Manchester M14 6PR"*, *"Drop temp to 15 degrees"*, *"Run Fix-It Plan"*), pause mid-thought without premature cut-offs, and interrupt naturally mid-sentence with Unicode echo-suppressed barge-in. Replies in the user's language in warm 1818 Mary Shelley Archivist prose.
-- **Instant Client-Side Thermal Simulator:** Dragging indoor warmth from `19 °C` to `14 °C` recalculates ISO 13788 interior corner surface temperatures, the Hukka & Viitanen (1999) cubic `RH_crit` simplified VTT-inspired mould risk index (`0–6`), the 3D corner thermal-bridge cutaway (`ThermalWallCrossSection`), and rooftop mist plumes live in the browser.
-- **Fabric-Guarded £10k Fix-It Planner (`Karpathy-Style Autoresearch + Groq qwen/qwen3.8-27b`):** Evaluates real retrofits (including `humidistat-extractor-fans`, damp-drop-per-pound ranking, and outdoor `NO2`/`PM2.5`-aware filtered PIV/MVHR weighting) inside the £10,000 MEES cap while enforcing strict building-physics guards: solid brick and sandstone never receive cavity fill, 270 mm lofts and mid-floor flats skip loft wool, double-glazed homes skip glazing, PIV and MVHR are never combined, glazing never degrades wall U-values, draught-proofing honestly adds `+2%` indoor RH (BS 5250 airtightness), non-fabric EPC gain is capped, residual risk never falsely drops to absolute zero (`<8` floor), and any measure that raises damp risk is discarded.
-- **4-Nation Housing Law, Editable A4 Print Letter & UK Grant Signposting:** Computes exact England Awaab's Law Phase 2 working-day deadlines (skipping 2026/2027 bank holidays; strictly gated by nation and tenure across **Social Housing / Private Rented / Owner-Occupied** so Wales shows **Renting Homes (Wales) Act 2016**, Scotland shows the **Scottish Repairing Standard**, and Northern Ireland shows the **Private Tenancies Act (NI) 2022**), surfaces indicative nation-gated UK retrofit schemes (**Warm Homes: Local Grant**, **Warm Homes: Social Housing Fund**, **Boiler Upgrade Scheme**, **Warm Homes Nest Wales**, **Wales Optimised Retrofit Programme**, **Home Energy Scotland**), and exports an editable dark-on-white A4 printable inspection letter plus Markdown evidence pack.
-- **Council & UK Government Street Priority Triage (`Council` Mode):** Ranks every scanned home on a street (`Immediate / Priority / Monitor` sharing canonical `RISK_THRESHOLDS` with Map, KPI Strip, Drawer, and Audio) with ONS Local Authority GSS code, Ward, LSOA21, 2024 Parliamentary Constituency, official **IMD/WIMD/SIMD Deprivation Decile**, **NHS Integrated Care Board / Health Board**, live outdoor `NO2` / `PM2.5` air quality, and one-click RFC-4180 negative-number-safe, formula-safe **Council CSV Export**.
-- **Radical 4-Nation Data Honesty:** Scotland/NI postcodes (`EH1 1YZ`, `BT1 5GS`) trigger a Regional Boundary Honesty Notice with zero fabricated EPCs while unlocking a live **Nation Rights, Grants & Wall Sandbox** drawer; Wales postcodes (`CF24 4AJ`) report **NRW Wales** rather than querying England-only Environment Agency gauges; NI reports **NI Direct** & GB-only grid boundary; offline flood gauges display **EA Offline** instead of `"0 Alerts"`; soil wetness is displayed honestly in volumetric `m³/m³`; and `(assumed)` EPC fabric fields carry an explicit audit badge.
+- **Full-Duplex Archivist Voice Guide (`Web Speech / Whisper STT + VAD Barge-In + Groq Qwen + ElevenLabs TTS`):** Ask plain questions or commands (*"Check Manchester M14 6PR"*, *"Drop temp to 15 degrees"*, *"Run Fix-It Plan"*) and interrupt naturally mid-sentence with voice-activity barge-in.
+- **Instant Client-Side Thermal Simulator:** Dragging indoor warmth from `19 °C` to `14 °C` recalculates ISO 13788 interior corner surface temperatures, the simplified VTT-inspired mould risk index (`0–6`), the 3D corner thermal-bridge cutaway (`ThermalWallCrossSection`), and rooftop mist plumes live in the browser.
+- **Fabric-Guarded £10k Fix-It Planner (`Karpathy-Style Autoresearch + Groq qwen/qwen3.8-27b`):** Evaluates real retrofits inside the £10,000 MEES cap while enforcing strict building-physics guards: solid brick never receives cavity fill, 270 mm lofts and mid-floor flats skip loft wool, double-glazed homes skip glazing, PIV and MVHR are never combined, glazing never degrades wall U-values, draught-proofing honestly adds `+2%` indoor RH (BS 5250 airtightness), non-fabric EPC gain is capped, residual risk never falsely drops to absolute zero, and any measure that raises damp risk is discarded.
+- **Awaab's Law Phase 2 Working-Day Clock, UK Grant Signposting & Evidence Pack:** Computes exact England working-day deadlines (skipping 2026/2027 bank holidays; gated strictly to England so Wales displays **Renting Homes (Wales) Act 2016** and Scotland displays the **Scottish Repairing Standard**), surfaces indicative nation-gated UK retrofit schemes (**Warm Homes: Local Grant**, **Warm Homes: Social Housing Fund**, **Boiler Upgrade Scheme**, **Warm Homes Nest Wales**, **Home Energy Scotland**), and exports a printable A4 / Markdown evidence pack.
+- **Council & UK Government Street Priority Triage (`Council` Mode):** Ranks every scanned home on a street (`Immediate / Priority / Monitor`) with ONS Local Authority GSS code, Ward, LSOA21, 2024 Parliamentary Constituency, official **IMD/WIMD/SIMD Deprivation Decile**, **NHS Integrated Care Board / Health Board**, live outdoor `NO2` / `PM2.5` air quality (evaluating "just open a window" against WHO 2021 guidelines), and one-click RFC-4180 formula-safe **Council CSV Export**.
+- **Radical Data Honesty:** Scotland/NI postcodes (`EH1 1YZ`) trigger a Regional Boundary Honesty Notice with zero fabricated EPCs; Wales postcodes (`CF24 4AJ`) report **NRW Wales** rather than querying England-only Environment Agency gauges; offline flood gauges display **EA Offline** instead of `"0 Alerts"`; soil wetness is displayed honestly in volumetric `m³/m³`; and `(assumed)` EPC fabric fields carry an explicit audit badge.
 
 ## Frankenstein Architecture
 We stitched 9 disparate live systems into one cohesive street atlas:
@@ -58,6 +64,33 @@ We built MoulderGeist using Kiro's native primitives (`.kiro/specs/`, `.kiro/ste
 - **Antigravity (orchestration, visual craft, final judge hardening & deployment):**
   - Built the 1818 Frankenstein book-atlas landing page (`LandingPage.tsx`, `HeroThreeScene.tsx`, copperplate plates), unified MapLibre satellite + Three.js `CustomLayerInterface` (`RadarMap.tsx`, `three-satellite-layer.ts`), `GoogleSpooky3DMap.tsx`, full-duplex voice UI (`VoiceConciergeDock.tsx`, `speech-sync.ts`), and `GuidedTour.tsx`.
   - Executed `.kiro/specs/first-place-hardening/`: Fix-It physical fabric guards, central-Liverpool `radar-service.ts` 1.2 km fallback, England-only EA / Wales NRW / volumetric `m³/m³` soil strip, `/radar` direct SSR hydration + `<noscript>` ledger, 87% hero-art compression (`4.3 MB → 578.8 KB`), `.kiro/` hook/steering path repairs, Playwright E2E verification, and Vercel production deployment.
+
+## What Kiro surprised us with
+Kiro did not just write the code we asked for. During PR 4, `fast-check` property-based testing (Property #4, fuel-poverty shock) tested dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load and returned a concrete counterexample (`rhAt20 = 49.51%`, `Tout = 0 °C`, `expected 56 >= 57`) that proved our spec wrong: clamping `surfaceRhPct` to `100%` *before* subtracting `RH_crit` masked liquid condensation intensity. We had written the clamp as the safe thing to do; the property test showed it was the bug. Computing excess against unclamped `rawSurfaceRhPct` and clamping only the display output fixed the physics across all 120 property runs. That is the moment Kiro stopped being a code generator for us and became the reviewer that catches the mistake we were confident about.
+
+## Measured friction saved
+Timed 3 Dec 2026 on the local production build (keyless sandbox, deterministic Fix-It fallback; warm numbers are cache hits):
+
+| Workflow | Steps | API time measured |
+|---|---|---|
+| Tenant printable evidence pack from a postcode | 4 clicks | Radar load 1.5 s cold, 0.01 s warm |
+| Council officer triaged CSV for a 24-home street | 3 clicks | Same radar load; CSV builds client-side in milliseconds |
+| Homeowner Fix-It plan inside the £10,000 cap | 3-4 clicks | Autoresearch 0.01 s fallback; with live Groq, a handful of iterations at roughly 1-3 s each |
+
+Measured Fix-It example (solid brick, no insulation, EPC 73/C, 19 C, 62% RH, outdoor 5 C, £10,000 cap): haunt 70 to 8, EPC 73 to 80, spend £6,450, MEES-compliant. Manual baselines are estimates, not measurements: the same evidence pack by hand is an estimated 30+ minutes across four sites (EPC register, postcodes.io/ONS, EA flood service, writing the letter); triaging 24 homes by hand is an estimated 1-2 hours of opening certificates and copying fields; a retrofit plan by hand is an estimated 30+ minutes of supplier research per measure.
+
+## What the Archivist may do (autonomy levels)
+| Capability | Level | What it means |
+|---|---|---|
+| Postcode lookup, weather and EPC fetch | AUTO | Runs on page load and postcode search, no prompt. |
+| Voice navigation (open tabs, change view, set warmth) | AUTO | The Archivist acts on a spoken command immediately. |
+| Drafting a Fix-It plan | NOTIFY | The plan is built and shown with its fabric-guard report; nothing is applied to a home. |
+| Voice-initiated postcode change | NOTIFY | The Archivist says the new postcode aloud and shows it before scanning. |
+| Downloading or exporting a plan or evidence pack | APPROVE | Only when the user taps Download or Export. |
+| Legal claims, statements that a home has damp | BLOCK | Never stated; the product shows modelled estimates and refers to a human caseworker or surveyor. |
+| Applying any retrofit to a home | BLOCK | The product never books work or changes a home; a human decides. |
+
+The same table is shown in the app on the landing page ("What the Archivist may do"), and a test asserts the BLOCK list can never reach the UI (`src/lib/__tests__/autonomy-copy.test.ts`).
 
 ## Real Bugs Caught by Testing & Adversarial Review
 1. **Condensation Clamping Bug (`fast-check` PBT #4):** Dropping indoor temperature from `20 °C` to `14 °C` at constant vapour load surfaced counterexample `rhAt20 = 49.51%, Tout = 0 °C` where clamping `surfaceRhPct` at `100%` *before* subtracting `RH_crit` masked liquid condensation severity. Scoring against unclamped `rawSurfaceRhPct` resolved it across all 120 runs.

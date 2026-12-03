@@ -852,7 +852,7 @@ export function VoiceConciergeDock({
             ) : (
               <PhoneCall size={15} weight="duotone" className="shrink-0" />
             )}
-            <span>{duplexActive ? "End" : "Live Call"}</span>
+            <span className="hidden sm:inline">{duplexActive ? "End" : "Live Call"}</span>
           </button>
 
           {(duplexActive || (!speaking && !thinking) || expanded) && (

@@ -3,6 +3,7 @@
 // formula-injection-safe CSV export for UK local authorities, housing associations, and MHCLG.
 
 import type { PostcodeInfo, RadarProperty, WeatherSnapshot } from "@/lib/types";
+import { describeFloods } from "@/lib/flood-labels";
 import type { UkOpenContext } from "@/lib/uk-open-data";
 import { classifyRiskBand } from "@/lib/vtt-engine";
 
@@ -179,13 +180,7 @@ export function buildCouncilTriageCsv(
     "Model Caveat",
   ];
 
-  const floodLabel = ukContext
-    ? !ukContext.floods.availableInRegion
-      ? ukContext.floods.severityLabel
-      : ukContext.floods.liveReachable
-        ? `${ukContext.floods.activeCount ?? 0} EA Alerts`
-        : "EA Feed Unavailable"
-    : "Unavailable";
+  const floodLabel = ukContext ? describeFloods(ukContext.floods).csvLabel : "Unavailable";
 
   const caveat = "Model screening estimate only; physical inspection required (not legal advice).";
   const anchorNorm = postcode.normalized.replace(/\s+/g, "").toUpperCase();

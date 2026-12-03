@@ -1119,6 +1119,9 @@ export function RadarMap({
                       </div>
                       <div className="font-mono-num text-[10.5px] text-[#DDD3C0]">
                         EPC {item.property.currentBand} · {riskLabel(item.vtt.hauntScore)}
+                        {item.property.audit.dataConfidence !== "measured"
+                          ? " · Low confidence"
+                          : ""}
                       </div>
                     </div>
                     <span
@@ -1132,6 +1135,13 @@ export function RadarMap({
               })}
             </div>
           )}
+          {showList &&
+            properties.some((p) => p.property.audit.dataConfidence !== "measured") && (
+              <p className="mt-1.5 text-[10px] leading-snug text-[#C9BEA8]">
+                Low confidence scores use assumed EPC fabric data; assumed fabric widens the
+                score range.
+              </p>
+            )}
         </aside>
       )}
     </div>

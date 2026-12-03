@@ -41,13 +41,69 @@ export default async function RadarPage({ searchParams }: RadarPageProps) {
   const initialRole = normalizeRole(sp.role);
   const skipTourDefault = sp.skipTour === "1";
 
+  // Resolve the postcode first. An unknown postcode gets an explicit
+  // Archivist-voiced empty state with the raw reason and a way forward,
+  // never the cockpit silently pointed at hardcoded Liverpool fallback
+  // coordinates (53.395, -2.928).
+  let lookupError: string | null = null;
+  let resolvedPostcode: Awaited<ReturnType<typeof lookupPostcode>> | null = null;
+  try {
+    resolvedPostcode = await lookupPostcode(initialPostcode);
+  } catch (err) {
+    lookupError = err instanceof Error ? err.message : "That postcode was not found.";
+  }
+
+  if (!resolvedPostcode) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#120D1A] px-4 py-16 text-center">
+        <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#BFB0E8] uppercase">
+          The Archivist could not find that street
+        </p>
+        <h1 className="font-display mt-3 max-w-xl text-3xl font-bold text-[#F2E9D8]">
+          No such postcode in the registers
+        </h1>
+        <p className="font-book mt-3 max-w-xl text-sm leading-relaxed text-[#DDD3C0]">
+          {lookupError} Check the spelling, or try a street the Archivist knows
+          well.
+        </p>
+        <form action="/radar" method="get" className="mt-6 flex w-full max-w-md gap-2">
+          <label htmlFor="postcode-empty-state" className="sr-only">
+            UK postcode
+          </label>
+          <input
+            id="postcode-empty-state"
+            name="postcode"
+            defaultValue={initialPostcode}
+            autoComplete="postal-code"
+            className="min-w-0 flex-1 rounded-lg border border-[#F2E9D8]/25 bg-[#1D1428] px-3 py-2.5 text-sm text-[#F2E9D8] outline-none placeholder:text-[#8A7D95] focus:border-[#E87A2E]"
+            placeholder="L15 3JA"
+          />
+          <button
+            type="submit"
+            className="shrink-0 rounded-lg bg-[#E87A2E] px-4 py-2.5 text-sm font-bold text-[#120D1A]"
+          >
+            Search
+          </button>
+        </form>
+        <a
+          href="/radar?postcode=L15%203JA"
+          className="mt-4 rounded-lg border border-[#F2E9D8]/25 px-4 py-2 text-sm font-semibold text-[#F2E9D8] hover:border-[#E87A2E]"
+        >
+          Try Liverpool L15 3JA
+        </a>
+        <a href="/" className="mt-6 text-xs text-[#C9BEA8] underline">
+          Back to the atlas
+        </a>
+      </main>
+    );
+  }
+
   // Resolve postcode once, then fetch radar EPC/weather and UK open-data context
   // concurrently so cold fallback postcodes stay under 2s TTFB with full SSR HTML.
   let initialRadar: RadarResponse | null = null;
   let initialUkContext: UkOpenContext | null = null;
 
   try {
-    const resolvedPostcode = await lookupPostcode(initialPostcode);
     const [radarResult, ukResult] = await Promise.all([
       buildRadarData({
         postcode: initialPostcode,

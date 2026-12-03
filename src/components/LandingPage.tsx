@@ -631,6 +631,83 @@ export function LandingPage() {
         </section>
       </main>
 
+      {/* Built with Kiro + Autonomy plates */}
+      <section className="border-t border-[#191321]/10 bg-[#F6EEDC] px-4 py-10 sm:px-6">
+        <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-[#191321]/15 bg-[#FFFDF6] p-5">
+            <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#5B3E9E] uppercase">
+              Built with Kiro
+            </p>
+            <h2 className="font-display mt-1.5 text-xl font-bold text-[#191321]">
+              Spec-first, with Kiro Crew
+            </h2>
+            <p className="font-book mt-2 text-sm leading-relaxed text-[#52475A]">
+              MoulderGeist was built spec-first with Kiro: 7 EARS specs, 6
+              steering files, 3 agent hooks, 3 custom agents, and a committed
+              Kiro Crew MCP bridge. Kiro Crew built the physics engine, the
+              statutory clocks, and the test suite. Antigravity built the
+              book-atlas interface, the 3D satellite rendering, and the
+              deployment. The split is documented openly, never blurred.
+            </p>
+            <p className="mt-3 text-sm">
+              <a
+                href="https://github.com/vaibhav4046/mouldergeist/tree/main/.kiro"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[#C85A17] underline"
+              >
+                Read the Kiro specs
+              </a>{" "}
+              <span className="text-[#52475A]">or</span>{" "}
+              <a
+                href="https://github.com/vaibhav4046/mouldergeist/blob/main/docs/11-kiro-writeup.md"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[#C85A17] underline"
+              >
+                how Kiro was used
+              </a>
+            </p>
+          </div>
+
+          <div
+            data-testid="autonomy-panel"
+            className="rounded-xl border border-[#191321]/15 bg-[#FFFDF6] p-5"
+          >
+            <p className="font-editorial text-xs font-bold tracking-[0.2em] text-[#5B3E9E] uppercase">
+              What the Archivist may do
+            </p>
+            <h2 className="font-display mt-1.5 text-xl font-bold text-[#191321]">
+              Autonomy, stated plainly
+            </h2>
+            <ul className="font-book mt-2 space-y-2 text-sm leading-relaxed text-[#52475A]">
+              <li>
+                <strong className="text-[#191321]">AUTO:</strong> postcode
+                lookup, weather and EPC fetch, and voice navigation such as
+                opening tabs or setting warmth.
+              </li>
+              <li>
+                <strong className="text-[#191321]">NOTIFY:</strong> drafting
+                a Fix-It plan, shown with its fabric-guard report, and
+                voice-initiated postcode changes, announced before scanning.
+                Nothing is applied to a home.
+              </li>
+              <li>
+                <strong className="text-[#191321]">APPROVE:</strong>{" "}
+                downloading or exporting a plan or evidence pack, only when
+                you tap it.
+              </li>
+              <li>
+                <strong className="text-[#191321]">BLOCK:</strong> legal
+                claims, statements that a home has damp, and applying any
+                retrofit to a home. The Archivist shows modelled estimates
+                and refers you to a human caseworker or surveyor.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* Deep Ink Colophon Footer */}
       <footer className="border-t border-[#F2E9D8]/16 bg-[#120D1A] px-4 py-8 text-center text-xs text-[#C9BEA8] sm:px-6">
         <p className="font-book mx-auto max-w-3xl leading-relaxed">

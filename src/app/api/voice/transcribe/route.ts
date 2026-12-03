@@ -3,6 +3,7 @@ export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
 import { checkRateLimit, createRequestId, rateLimitResponse } from "@/lib/api-guard";
+import { recordWhisperCall } from "@/lib/usage";
 
 const MAX_AUDIO_BYTES = 8 * 1024 * 1024; // 8 MB upload ceiling
 
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
     }
 
     const json = (await groqRes.json()) as { text?: string; language?: string };
+    recordWhisperCall("/api/voice/transcribe");
     return NextResponse.json(
       {
         text: (json.text ?? "").trim(),

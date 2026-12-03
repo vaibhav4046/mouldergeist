@@ -62,6 +62,17 @@ export function KpiStrip({ kpis, loading = false }: KpiStripProps) {
         <span>
           Assumed fabric <strong className="text-[#FFFFFF]">{kpis.assumedFabricRatePct}%</strong>
         </span>
+        <span>
+          <a
+            href="https://github.com/vaibhav4046/mouldergeist/blob/main/docs/validation.md"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#DDD3C0] underline decoration-[#DDD3C0]/40 underline-offset-2 hover:text-[#FFFFFF]"
+            title="Physics checked against an independent ISO 13788 closed-form derivation: 176 cases, max deviation 0.00"
+          >
+            Physics check <strong className="text-[#FFFFFF]">ISO 13788 · 176 cases · 0.00</strong>
+          </a>
+        </span>
       </div>
     </footer>
   );

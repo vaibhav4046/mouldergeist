@@ -1,7 +1,7 @@
 # MoulderGeist
 
 **British Satellite Street Atlas of Damp, Cold Walls & Home Warmth**  
-*Built for Kiroween 2026 (Frankenstein Category) · Live at [mouldergeist.vercel.app](https://mouldergeist.vercel.app)*
+*Built for Kiroween 2026 (Frankenstein Category) · Live at [mouldergeist.vercel.app](https://mouldergeist.vercel.app) · Demo video: [2:31 live walkthrough](https://youtu.be/L9XP4xVM6BM)*
 
 > **This is a model, not an inspection.** MoulderGeist estimates mould risk from public weather and building data and the assumptions shown. It cannot see inside a home. It is information, not legal or professional advice. For help, contact Shelter, Citizens Advice or your council's environmental health team.
 
@@ -165,6 +165,47 @@ No other pre-existing application code, template project, or earlier project was
 
 ---
 
+## Use the mould-risk engine in your own project
+
+The physics engine (`src/lib/vtt-engine.ts`) is a standalone pure-TypeScript module with no I/O. See the full learner guide in [`docs/engine-learner-guide.md`](docs/engine-learner-guide.md) and the validation record in [`docs/validation.md`](docs/validation.md).
+
+```typescript
+import { assessVttRisk } from "./src/lib/vtt-engine";
+
+const result = assessVttRisk({
+  wallDescription: "Solid brick, no insulation",
+  indoor: { indoorTempC: 19, indoorRhPct: 62 },
+  outdoorTempC: 5,
+  outdoorRhPct: 80,
+  hourlyForecast: [], // empty means: use the current outdoor conditions
+});
+
+result.surfaceTempC; // 11.65, coldest corner in C
+result.surfaceRhPct; // 99.4, surface humidity in %
+result.rhCritPct; // 88.3, critical humidity in %
+result.vttIndex; // 4.2, simplified VTT index 0-6
+result.hauntScore; // 70, normalised score 0-100
+result.mascotState; // "breach" | "warn" | "calm"
+result.physicalDrivers; // plain-English reasons
+```
+
+Inputs: `wallDescription` (a free-text EPC wall string), `indoor`
+`{ indoorTempC, indoorRhPct }`, `outdoorTempC`, `outdoorRhPct`, and an
+optional `hourlyForecast` array of `{ time, tempC, rhPct, dewPointC,
+precipitationMm }` for the 72-hour persistence part of the index.
+`overrideWallUValue` accepts a measured U-value instead of the SAP default.
+Outputs (`VttAssessment` in `src/lib/types.ts`): `wallUValue`,
+`surfaceTempC`, `indoorDewPointC`, `surfaceRhPct`, `rhCritPct`,
+`vttIndex`, `hauntScore`, `mascotState`, `physicalDrivers`,
+`hourlyTrajectory`.
+
+Validation: a 176-case closed-form sweep matches the engine against an
+independent ISO 13788 derivation with max deviation 0.00
+(`docs/validation.md`), and 13 `fast-check` property-based tests guard the
+invariants. It is a screening estimate, not an inspection, and not a full
+multi-month timber solver. Contributions welcome; see
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## Local Setup & Verification
 
 ```bash
@@ -176,9 +217,9 @@ cp .env.example .env.local
 
 npx tsc --noEmit
 npm run guard
-npm test       # 104 Vitest + 13 fast-check PBT invariants across 8 test files
+npm test       # 126 Vitest + 13 fast-check PBT invariants across 14 test files
 npm run build  # Required before running Playwright against the production server
-npm run e2e    # 5 Chromium Playwright live E2E + SSR + geometry tests
+npm run e2e    # 7 Chromium Playwright live E2E + SSR + geometry tests
 ```
 
 ## Production Scaling (Docker & Kubernetes)
@@ -190,3 +231,25 @@ docker compose up --build
 # Kubernetes (Redis + Deployment + Service + HPA 2-10 replicas)
 kubectl apply -f k8s/redis.yaml -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
 ```
+
+## What the numbers mean (measured, not claimed)
+
+- **Radar load:** 1.5 s cold, 0.01 s warm on a local production build. Autoresearch fallback returns in 0.01 s.
+- **Fix-It, measured example:** a solid-brick home with no insulation (EPC 73/C, 19 C, 62% RH, outdoor 5 C) goes from haunt 70 to 8, EPC 73 to 80, spend £6,450, MEES compliant. Measured 3 Dec 2026 on a local production build with the deterministic fallback reasoner. The demo script's 331 Smithdown Road example (risk 47 to 8, EPC 73 to 91, £8,850) is a different property and is not verified for that address; the example above is the measured one.
+- **Manual baselines, estimated and labelled as such:** building the same evidence pack by hand across four sites is estimated at 30+ minutes; triaging 24 homes by hand is estimated at 1-2 hours; planning one retrofit measure by hand is estimated at 30+ minutes.
+
+## Deploy
+
+- Push to `main` auto-deploys to Vercel (`vercel.json` pins the framework, install and build commands). `vercel --prod` deploys on demand. Node 22 in CI.
+- A fresh deploy is verified by `GET /api/health` returning 200 with the live cache backend, plus a radar probe for `L15 3JA`.
+
+## Cache posture
+
+Production runs the in-memory LRU cache (600 entries, true LRU promotion, single-flight coalescing, 30-second Redis retry cooldown) because `REDIS_URL` is not set on Vercel. Redis activates automatically when `REDIS_URL` is set; `k8s/redis.yaml` is the self-host path for anyone deploying outside Vercel. `GET /api/health` reports the live backend (`memory` or `redis`).
+
+## Roadmap (what stays live, what breaks first)
+
+- **Stays live:** the app, the radar, the engine, the voice dock, and the public-data feeds, as long as Vercel hosting and the upstream APIs are up.
+- **Breaks first if an API changes:** the EPC fetch (MHCLG token format), the Environment Agency flood feed (it already goes honestly offline when unreachable), and the Groq/ElevenLabs voice calls (the dock falls back to text and browser speech).
+- **Monthly check the maintainer runs:** probe `GET /api/health`, one radar postcode, one uk-context postcode, and the voice health endpoint; check the usage ledger for unexpected paid-call volume; confirm the Kiroween freeze is still respected (no repo or link edits during judging).
+- **Hosting cost and who pays it:** Vercel free tier plus the Groq and ElevenLabs pay-as-you-go usage in `GET /api/usage`; the maintainer (Vaibhav Lalwani) pays it while the app is live.

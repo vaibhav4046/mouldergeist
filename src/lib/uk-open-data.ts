@@ -17,6 +17,11 @@ const FloodsSchema = z.object({
   nearestStationName: z.string().nullable().optional(),
   rivers: z.array(z.string()),
   note: z.string(),
+  // Last-good fallback: when the live EA feed fails but a previous good
+  // reading exists, it is served labelled stale with its fetch time, never
+  // presented as a live zero.
+  lastUpdated: z.string().optional(),
+  stale: z.boolean().optional(),
 });
 
 const GroundSchema = z.object({
@@ -54,6 +59,12 @@ export const UkOpenContextSchema = z.object({
 });
 
 export type UkOpenContext = z.infer<typeof UkOpenContextSchema>;
+
+// Flood helpers live in flood-labels.ts (pure, no I/O) so client components
+// can use them without pulling the server cache into the browser bundle.
+// Re-exported here so existing imports keep working.
+export { haversineKm, describeFloods, formatLastUpdatedHHMM } from "./flood-labels";
+import { haversineKm, formatLastUpdatedHHMM } from "./flood-labels";
 
 // source: EEA European Air Quality Index (EAQI) standard bands, status: VERIFIED
 function classifyEaqi(eaqi: number | null): z.infer<typeof AirQualitySchema>["band"] {
@@ -94,17 +105,19 @@ export async function fetchUkOpenContext(params: {
     isEnglandOnly
       ? fetch(
           `https://environment.data.gov.uk/flood-monitoring/id/floods?lat=${params.lat}&long=${params.lng}&dist=15`,
-          { signal: AbortSignal.timeout(4500) },
+          { signal: AbortSignal.timeout(3000) },
         )
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null)
       : Promise.resolve(null),
 
     // EA Stations (England only, 25 km radius so Mersey/estuary gauges are captured)
+    // Short cap: stations only feed the count and nearest name; a slow EA
+    // must not hold the whole context past ~3s.
     isEnglandOnly
       ? fetch(
           `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${params.lat}&long=${params.lng}&dist=25&_limit=10`,
-          { signal: AbortSignal.timeout(4500) },
+          { signal: AbortSignal.timeout(2000) },
         )
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null)
@@ -140,11 +153,26 @@ export async function fetchUkOpenContext(params: {
   // 1. Parse floods honestly (never report 0 alerts when EA request failed)
   const floodItems: Array<{ severity?: string; floodAreaID?: string; floodArea?: { riverOrSea?: string } }> | null =
     Array.isArray(floodRaw?.items) ? floodRaw.items : null;
-  const stationItems: Array<{ label?: string }> | null = Array.isArray(stationRaw?.items)
-    ? stationRaw.items
-    : null;
+  const stationItems: Array<{ label?: string; lat?: number; long?: number }> | null =
+    Array.isArray(stationRaw?.items) ? stationRaw.items : null;
+  // Nearest EA gauge by haversine distance from the postcode, not first
+  // label in list order. Falls back to the first label only when no station
+  // carries coordinates.
+  const labelledStations = (stationItems ?? []).filter(
+    (s) => typeof s?.label === "string" && s.label.trim().length > 0,
+  );
+  const stationsWithCoords = labelledStations.filter(
+    (s) => typeof s.lat === "number" && typeof s.long === "number",
+  );
   const nearestStationName =
-    stationItems?.find((s) => typeof s?.label === "string" && s.label.trim().length > 0)?.label ?? null;
+    stationsWithCoords.length > 0
+      ? stationsWithCoords
+          .map((s) => ({
+            label: s.label as string,
+            distKm: haversineKm(params.lat, params.lng, s.lat as number, s.long as number),
+          }))
+          .sort((a, b) => a.distKm - b.distKm)[0].label
+      : (labelledStations[0]?.label ?? null);
 
   const countryLabel = params.country ?? (params.isEnglandOrWales ? "England" : "Scotland/NI");
   const lowerCountry = countryLabel.trim().toLowerCase();
@@ -198,6 +226,30 @@ export async function fetchUkOpenContext(params: {
               ? "Flood warnings in Northern Ireland are published via NI Direct (nidirect.gov.uk/flooding)."
               : "Environment Agency flood sensors cover England rivers; Scotland/NI alerts are published via SEPA / NI Direct.",
       };
+
+  // Last-good flood cache (England only): store each live EA reading for
+  // 24h; when the live feed fails, serve the last good reading labelled
+  // stale with its fetch time. Never present a cached zero as a live zero,
+  // and never claim the live source when serving stale data.
+  const lastGoodKey = `uk-ctx-floods-lastgood-v1:${params.postcode.replace(/\s+/g, "").toUpperCase()}`;
+  let floodsOut = floods;
+  if (isEnglandOnly) {
+    if (floodItems !== null) {
+      await cacheSet(lastGoodKey, { floods, fetchedAt: new Date().toISOString() }, 86400);
+    } else {
+      const lastGood = await cacheGet<{ floods: typeof floods; fetchedAt: string }>(lastGoodKey);
+      if (lastGood?.floods && typeof lastGood.fetchedAt === "string") {
+        const when = formatLastUpdatedHHMM(lastGood.fetchedAt);
+        floodsOut = {
+          ...lastGood.floods,
+          liveReachable: false,
+          stale: true,
+          lastUpdated: lastGood.fetchedAt,
+          note: `Last updated ${when} from the Environment Agency; live feed unreachable, showing the last good reading, not a live zero.`,
+        };
+      }
+    }
+  }
 
   // 2. Parse volumetric soil moisture (m3/m3, 0-1 cm surface layer) honestly
   // source: Open-Meteo ERA5/ECMWF volumetric soil moisture m3/m3 field capacity thresholds, status: VERIFIED
@@ -302,7 +354,7 @@ export async function fetchUkOpenContext(params: {
   ];
 
   const result: UkOpenContext = {
-    floods,
+    floods: floodsOut,
     ground,
     grid,
     airQuality,

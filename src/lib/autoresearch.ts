@@ -7,6 +7,7 @@
 } from "@/lib/types";
 import { assessVttRisk } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
+import { recordGroqCall } from "@/lib/usage";
 
 // ---------------------------------------------------------------------------
 // Catalog - physically grounded UK retrofit interventions
@@ -428,7 +429,19 @@ async function groqPropose(
 
     if (!res.ok) return null;
 
-    const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const json = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
+    if (json?.usage) {
+      recordGroqCall({
+        route: "/api/autoresearch",
+        model,
+        promptTokens: typeof json.usage.prompt_tokens === "number" ? json.usage.prompt_tokens : 0,
+        completionTokens:
+          typeof json.usage.completion_tokens === "number" ? json.usage.completion_tokens : 0,
+      });
+    }
     const content = json?.choices?.[0]?.message?.content;
     if (!content) return null;
 

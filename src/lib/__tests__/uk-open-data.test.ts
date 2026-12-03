@@ -256,8 +256,14 @@ describe('fetchUkOpenContext failure surfacing', () => {
     expect(result.ground.rainMm).toBeNull();
     expect(result.ground.windKmh).toBeNull();
     expect(result.ground.wetnessLabel).toBe("Unavailable");
-    // A failed fetch must not poison the cache with nulls.
-    expect(cacheSet).not.toHaveBeenCalled();
+    // A failed fetch must not poison the whole-context cache with nulls.
+    // (The EA last-good flood cache is a separate key and IS written when
+    // the EA feed itself succeeded, so the assertion targets the uk-ctx key.)
+    expect(cacheSet).not.toHaveBeenCalledWith(
+      expect.stringContaining("uk-ctx-v4:"),
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
   it('soil moisture falls back to the hourly series when current is missing', async () => {
@@ -283,5 +289,210 @@ describe('fetchUkOpenContext failure surfacing', () => {
     expect(result.ground.soilMoistureM3).toBe(0.38);
     expect(result.ground.soilMoisturePct).toBe(38);
     expect(result.ground.wetnessLabel).toBe("Moist soil");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Loop 1: nearest EA gauge by haversine distance (not first label in list
+// order), EA last-good flood cache, and the single flood-label source.
+// ---------------------------------------------------------------------------
+describe('haversine nearest station', () => {
+  it('Bridge Trafford is ~19 km from L15 3JA, not next door', async () => {
+    const { haversineKm } = await import('../uk-open-data');
+    const d = haversineKm(53.393, -2.934, 53.234132, -2.827991);
+    expect(d).toBeGreaterThan(18);
+    expect(d).toBeLessThan(20.5);
+    expect(haversineKm(53.393, -2.934, 53.393, -2.934)).toBe(0);
+  });
+
+  it('picks the genuinely nearest gauge when the first label is farther', async () => {
+    const mockFetch = makeFetch({
+      'flood-monitoring/id/floods': FLOOD_RESPONSE,
+      'flood-monitoring/id/stations': {
+        items: [
+          { label: "Bridge Trafford", lat: 53.234132, long: -2.827991 },
+          { label: "Liverpool Docks", lat: 53.4, long: -2.99 },
+        ],
+      },
+      'open-meteo.com': METEO_RESPONSE,
+      'carbonintensity.org.uk': GRID_RESPONSE,
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 53.393,
+      lng: -2.934,
+      postcode: "L15 3JA",
+      isEnglandOrWales: true,
+      country: "England",
+    });
+
+    expect(result.floods.nearestStationName).toBe("Liverpool Docks");
+  });
+
+  it('falls back to the first label when no station carries coordinates', async () => {
+    const mockFetch = makeFetch({
+      'flood-monitoring/id/floods': FLOOD_RESPONSE,
+      'flood-monitoring/id/stations': {
+        items: [{ label: "Station A" }, { label: "Station B" }],
+      },
+      'open-meteo.com': METEO_RESPONSE,
+      'carbonintensity.org.uk': GRID_RESPONSE,
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 51.5,
+      lng: -1.0,
+      postcode: "SO14 1AA",
+      isEnglandOrWales: true,
+    });
+
+    expect(result.floods.nearestStationName).toBe("Station A");
+  });
+});
+
+describe('EA last-good flood cache', () => {
+  const LAST_GOOD_FLOODS = {
+    availableInRegion: true,
+    liveReachable: true,
+    activeCount: 1,
+    severityLabel: "Flood Alert",
+    areas: ["area-1"],
+    stationsCount: 2,
+    nearestStationName: "Station A",
+    rivers: ["River Test"],
+    note: "Live Environment Agency flood-monitoring feed (England).",
+  };
+
+  it('serves the last good reading labelled stale when the live feed fails', async () => {
+    const mockFetch = vi.fn((url: string) => {
+      if (url.includes('environment.data.gov.uk')) {
+        return Promise.reject(new Error('timeout'));
+      }
+      if (url.includes('open-meteo.com')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(METEO_RESPONSE) });
+      }
+      if (url.includes('carbonintensity.org.uk')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(GRID_RESPONSE) });
+      }
+      return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+    });
+    vi.stubGlobal('fetch', mockFetch);
+    vi.mocked(cacheGet).mockImplementation((key: string) =>
+      key.includes('lastgood')
+        ? Promise.resolve({ floods: LAST_GOOD_FLOODS, fetchedAt: "2026-12-03T10:30:00.000Z" } as never)
+        : Promise.resolve(null),
+    );
+
+    const result = await fetchUkOpenContext({
+      lat: 51.5,
+      lng: -1.0,
+      postcode: "SO14 1AA",
+      isEnglandOrWales: true,
+      country: "England",
+    });
+
+    expect(result.floods.liveReachable).toBe(false);
+    expect(result.floods.stale).toBe(true);
+    expect(result.floods.activeCount).toBe(1);
+    expect(result.floods.lastUpdated).toBe("2026-12-03T10:30:00.000Z");
+    expect(result.floods.note).toContain("Last updated 10:30");
+    expect(result.floods.note).toContain("not a live zero");
+    expect(result.sourcesUsed).not.toContain("Environment Agency Flood Monitoring API");
+  });
+
+  it('stores each live EA reading for 24h and serves no stale data when none exists', async () => {
+    const mockFetch = makeFetch({
+      'flood-monitoring/id/floods': FLOOD_RESPONSE,
+      'flood-monitoring/id/stations': STATION_RESPONSE,
+      'open-meteo.com': METEO_RESPONSE,
+      'carbonintensity.org.uk': GRID_RESPONSE,
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    await fetchUkOpenContext({
+      lat: 51.5,
+      lng: -1.0,
+      postcode: "SO14 1AA",
+      isEnglandOrWales: true,
+    });
+
+    expect(cacheSet).toHaveBeenCalledWith(
+      expect.stringContaining('lastgood'),
+      expect.objectContaining({ fetchedAt: expect.any(String) }),
+      86400,
+    );
+  });
+
+  it('EA failure with no last-good reading stays honestly offline', async () => {
+    const mockFetch = vi.fn((url: string) => {
+      if (url.includes('environment.data.gov.uk')) {
+        return Promise.reject(new Error('timeout'));
+      }
+      if (url.includes('open-meteo.com')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(METEO_RESPONSE) });
+      }
+      if (url.includes('carbonintensity.org.uk')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(GRID_RESPONSE) });
+      }
+      return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+    });
+    vi.stubGlobal('fetch', mockFetch);
+
+    const result = await fetchUkOpenContext({
+      lat: 51.5,
+      lng: -1.0,
+      postcode: "SO15 2AB",
+      isEnglandOrWales: true,
+      country: "England",
+    });
+
+    expect(result.floods.liveReachable).toBe(false);
+    expect(result.floods.activeCount).toBeNull();
+    expect(result.floods.stale).toBeFalsy();
+    expect(result.floods.severityLabel).toBe("Feed unavailable");
+  });
+});
+
+describe('describeFloods single source of truth', () => {
+  it('labels live, stale, offline and out-of-region floods honestly', async () => {
+    const { describeFloods } = await import('../uk-open-data');
+    const base = {
+      availableInRegion: true,
+      liveReachable: true,
+      activeCount: 0,
+      severityLabel: "None",
+      areas: [],
+      stationsCount: 2,
+      nearestStationName: "Station A",
+      rivers: ["River Test"],
+      note: "",
+    };
+    expect(describeFloods(base).tileLabel).toBe("0 Alerts");
+    expect(describeFloods(base).csvLabel).toBe("0 EA Alerts");
+    expect(describeFloods({ ...base, activeCount: 2 }).tileLabel).toBe("2 Alerts");
+    const stale = {
+      ...base,
+      liveReachable: false,
+      activeCount: 1,
+      stale: true,
+      lastUpdated: "2026-12-03T10:30:00.000Z",
+    };
+    expect(describeFloods(stale).tileLabel).toBe("1 Alerts");
+    expect(describeFloods(stale).tileSubline).toBe("Last updated 10:30");
+    expect(describeFloods(stale).csvLabel).toContain("last updated 10:30");
+    const offline = { ...base, liveReachable: false, activeCount: null };
+    expect(describeFloods(offline).tileLabel).toBe("EA Offline");
+    expect(describeFloods(offline).csvLabel).toBe("EA Feed Unavailable");
+    const regional = {
+      ...base,
+      availableInRegion: false,
+      liveReachable: false,
+      activeCount: null,
+      severityLabel: "NRW Wales",
+    };
+    expect(describeFloods(regional).tileLabel).toBe("NRW Wales");
+    expect(describeFloods(regional).tileSubline).toBe("Regional");
   });
 });

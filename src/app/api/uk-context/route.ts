@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
     }
     if (lookup.ok) {
       const json = (await lookup.json()) as {
-        result?: { country?: string | string[] };
+        result?: { country?: string | string[]; latitude?: number; longitude?: number };
       };
       const c = json?.result?.country;
       if (typeof c === "string" && c.trim()) {
@@ -96,7 +96,24 @@ export async function GET(req: NextRequest) {
       } else if (Array.isArray(c) && typeof c[0] === "string" && c[0].trim()) {
         resolvedCountry = c[0].trim();
       }
-    }
+      // Coordinate pinning: supplied lat/lng far from the postcode's real
+      // location are rejected, so a mismatched call can never poison the
+      // postcode cache with another street's weather, flood and air data.
+      const realLat = json?.result?.latitude;
+      const realLng = json?.result?.longitude;
+      if (typeof realLat === "number" && typeof realLng === "number") {
+        const latOff = Math.abs(lat - realLat);
+        const lngOff = Math.abs(lng - realLng);
+        if (latOff > 0.05 || lngOff > 0.05) {
+          return NextResponse.json(
+            {
+              error: `Coordinates (${lat}, ${lng}) do not match postcode "${postcode.trim()}" (expected near ${realLat}, ${realLng}).`,
+            },
+            { status: 400 },
+          );
+        }
+      }
+      }
   } catch {
     // Lookup unavailable - proceed with supplied coordinates.
   }

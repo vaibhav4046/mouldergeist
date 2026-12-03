@@ -134,9 +134,16 @@ export async function buildRadarData(params: {
         properties.map((p) => p.property.certificateNumber),
       );
 
-      // Stream fallback results in parallel with a soft 1100 ms budget once
+      // Stream fallback results in parallel with a soft 1400 ms budget once
       // residential homes are found, preventing one slow MHCLG postcode from
-      // dragging cold SSR TTFB past 2s.
+      // dragging cold SSR TTFB past 2s. Primary-empty postcodes (L3 5TR)
+      // enrich 2 homes per nearby postcode so the rescued atlas is a real
+      // street, not a 5-home stub.
+      // The response-level source label must reflect what actually rescued
+      // the atlas: a keyless environment rescues from cached snapshots, and
+      // calling that "live-mhclg" would mislabel the badge.
+      const rescuedSources = new Set<string>();
+
       await new Promise<void>((resolve) => {
         let settled = 0;
         let done = false;
@@ -150,17 +157,18 @@ export async function buildRadarData(params: {
 
         const softTimer = setTimeout(() => {
           if (properties.length > 0) finish();
-        }, 1050);
+        }, 1400);
         const hardTimer = setTimeout(finish, 1800);
 
         for (const p of adjTargets) {
           void fetchEpcForPostcode(p.normalized, true, {
-            maxEnriched: primaryWasEmpty ? 1 : 2,
+            maxEnriched: 2,
             timeoutMs: 1600,
           })
             .catch(() => ({ properties: [], source: "none-found" as const }))
             .then((res) => {
               if (!done) {
+                let added = 0;
                 for (let i = 0; i < res.properties.length; i++) {
                   const prop = res.properties[i];
                   if (seenCerts.has(prop.certificateNumber) || properties.length >= 24) continue;
@@ -168,7 +176,9 @@ export async function buildRadarData(params: {
                   properties.push(
                     buildRadarProperty(prop, p.latitude, p.longitude, i, assumptions, weather),
                   );
+                  added += 1;
                 }
+                if (added > 0) rescuedSources.add(res.source);
               }
               settled += 1;
               if (properties.length >= 24 || settled >= adjTargets.length) {
@@ -179,7 +189,9 @@ export async function buildRadarData(params: {
       });
 
       if (primaryWasEmpty && properties.length > 0) {
-        epcDataSource = "live-mhclg";
+        epcDataSource = rescuedSources.has("live-mhclg")
+          ? "live-mhclg"
+          : "cached-snapshot";
         radiusExpansionNote = `No domestic EPCs registered directly at ${postcode.normalized} (commercial/campus postcode). Showing ${properties.length} nearest residential EPC homes within 1.2 km.`;
       }
     }

@@ -14,20 +14,72 @@
 | Auth (stretch) | Auth.js with Google, JWT sessions, no database | Sign-in without storing anything server-side |
 | Hosting | Vercel | Required deliverable is a working URL |
 
-## Data flow
+## Live architecture (December 2026)
+
+```mermaid
+flowchart TB
+  Browser["Browser: LandingPage + MoulderGeistCockpit + RadarMap (MapLibre + Three.js) + VoiceConciergeDock"]
+  Next["Next.js 15 App Router (SSR + API routes)"]
+  Cache["Cache: in-memory LRU 600 entries, single-flight (Redis when REDIS_URL is set)"]
+  RadarSvc["radar-service.ts: EPC + weather + ONS, UPRN dedup, 1.2 km fallback"]
+  UkCtx["uk-open-data.ts: EA floods + Open-Meteo soil/air + National Grid"]
+  Engine["vtt-engine.ts: ISO 13788 + simplified VTT index (pure, no I/O)"]
+  Voice["Voice: /api/voice/assistant (Groq) + /api/voice/transcribe (Whisper) + /api/briefing/audio (ElevenLabs)"]
+  Auto["autoresearch.ts: fabric-guarded Fix-It planner (Groq)"]
+
+  Browser --> Next
+  Next --> Cache
+  Next --> RadarSvc
+  Next --> UkCtx
+  Next --> Voice
+  Next --> Auto
+  RadarSvc --> Engine
+  UkCtx --> Cache
+
+  subgraph Upstream ["Nine upstream systems, grouped by owner"]
+    direction LR
+    GovUK["GOV.UK MHCLG EPC API"]
+    Postcodes["postcodes.io + ONS"]
+    Meteo["Open-Meteo weather + air quality"]
+    EA["Environment Agency floods"]
+    Grid["National Grid carbon intensity"]
+    Tiles["Esri + OpenFreeMap + Terrarium DEM"]
+    Groq["Groq (Qwen + Whisper)"]
+    Eleven["ElevenLabs TTS"]
+  end
+
+  RadarSvc --> GovUK
+  RadarSvc --> Postcodes
+  RadarSvc --> Meteo
+  UkCtx --> EA
+  UkCtx --> Meteo
+  UkCtx --> Grid
+  Browser --> Tiles
+  Voice --> Groq
+  Voice --> Eleven
+  Auto --> Groq
+```
+
+## Data flow (live routes)
 
 ```
 Browser
-  ├─ map tiles ───────────────► tile host (public)
-  ├─ /data/la-damp.json ──────► static file built from the EHS spreadsheet
-  ├─ /data/la-boundaries.json ► static, simplified ONS boundaries
-  ├─ GET /api/geo?postcode= ──► server route ─► postcode lookup (postcodes.io or ONS) ─► lat/lon
-  ├─ GET /api/epc?postcode= ──► server route (holds EPC key) ─► EPC API ─► traits only, no addresses
-  ├─ GET /api/weather?lat&lon ► server route ─► Open-Meteo archive ─► hourly T, RH for 10 winters (cached)
-  └─ engine.run(weather, profile, scenario) in a Web Worker ─► results ─► ghost, bars, report
+  ├─ map tiles ───────────────► Esri World Imagery + OpenFreeMap + Terrarium DEM (public)
+  ├─ GET /radar?postcode= ────► SSR: lookupPostcode → buildRadarData + fetchUkOpenContext (1100 ms soft timeout)
+  ├─ GET /api/radar ──────────► server route ─► radar-service.ts ─► MHCLG EPC + Open-Meteo + postcodes.io/ONS
+  ├─ GET /api/radar/nearby ───► server route ─► nearby postcodes streaming (roaming)
+  ├─ GET /api/uk-context ─────► server route ─► uk-open-data.ts ─► EA floods + Open-Meteo soil/air + National Grid
+  ├─ POST /api/autoresearch ──► server route ─► autoresearch.ts ─► Groq qwen/qwen3.8-27b (fabric-guarded)
+  ├─ POST /api/voice/assistant► server route ─► Groq qwen/qwen3.8-27b (JSON actions) or deterministic fallback
+  ├─ POST /api/voice/transcribe► server route ─► Groq Whisper large-v3-turbo
+  ├─ POST /api/briefing/audio ─► server route ─► ElevenLabs eleven_flash_v2_5 (cache-first, per-street daily cap)
+  ├─ GET /api/health ─────────► process state only (no upstream calls); usage summary inline
+  ├─ GET /api/health/voice ───► configuration only, or ?probe=1 for one tiny live Groq + ElevenLabs check
+  ├─ GET /api/usage ──────────► in-memory Groq/ElevenLabs cost ledger
+  └─ engine (vtt-engine.ts) runs in the browser and in Node: pure, no I/O
 ```
 
-Why server routes at all: the EPC key must stay off the client, and a small cache keeps you well under Open-Meteo's daily limit. The routes log nothing about the query.
+Why server routes at all: the EPC key, Groq key, and ElevenLabs key must stay off the client, and a small cache keeps you well under Open-Meteo's daily limit. The routes log nothing about the query.
 
 ## The engine in four steps
 
@@ -67,11 +119,18 @@ tests/
 - Ten winters ≈ 43,700 hourly rows. One model run should take well under 50 ms; four runs for attribution under 200 ms. Run in a worker so sliders never block the page.
 - Simplify boundary geometry to keep `la-boundaries.json` under ~1 MB.
 
-## Failure behaviour
+## Failure behaviour (live, December 2026)
 
-| Failure | What the user sees |
-|---------|--------------------|
-| Weather API down | Cached demo place loads, with a notice |
-| EPC API down or no certificate | Manual building profile picker |
-| Postcode outside England/Wales | Weather-based result, note on coverage |
-| WebGL unavailable | Static map image with a place list |
+| Failure | What the user sees | Where it is handled |
+|---------|--------------------|---------------------|
+| Environment Agency flood feed down | Last good reading labelled "Last updated HH:MM", or "EA Offline" when none exists; never "0 Alerts" | `uk-open-data.ts` last-good cache + `describeFloods` |
+| MHCLG EPC API down or no key | Cached EPC snapshot where one exists, clearly labelled `cached-snapshot`; empty streets fall back to nearby residential postcodes within 1.2 km | `radar-service.ts` |
+| Postcodes.io down | Lookup fails open where safe; unknown postcodes get the explicit empty state with the raw reason | `src/app/api/uk-context/route.ts`, `src/app/radar/page.tsx` |
+| Open-Meteo down | Soil and weather render "Unavailable"/"Offline" with nulls, never fabricated values | `uk-open-data.ts`, `HygrothermalHud.tsx` |
+| National Grid down | Grid tile shows no intensity, never a guessed mix | `uk-open-data.ts` |
+| Groq down or no key | Deterministic text fallback answers voice commands; Fix-It planner reports it cannot run | `/api/voice/assistant`, `autoresearch.ts` |
+| ElevenLabs down or no key | Written script served instead of audio; voice dock falls back to speechSynthesis | `/api/briefing/audio`, `speech-sync.ts` |
+| Redis down or unset | Silent fall back to the in-memory LRU cache; `/api/health` reports the live backend | `src/lib/cache.ts` |
+| Map tiles blocked | Street list, KPIs, and risk scores still render; the map area stays empty rather than crashing | `RadarMap.tsx` |
+| WebGL unavailable | 2D map and list still render; 3D roofs and mist are skipped | `RadarMap.tsx`, `three-satellite-layer.ts` |
+| Postcode outside England/Wales | Regional Boundary Honesty Notice with zero fabricated EPCs | `MoulderGeistCockpit.tsx` |

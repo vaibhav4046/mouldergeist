@@ -688,6 +688,13 @@ export function ExorcismDrawer({
                 {Math.round(vtt.surfaceRhPct)}% surface humidity).
               </p>
               <p className="truncate text-[10px] text-[#C9BEA8]">{property.walls}</p>
+              {property.audit.dataConfidence !== "measured" && (
+                <p className="text-[10px] leading-snug text-[#FFB37A]">
+                  Low confidence: {property.audit.assumedFields.length} fabric{" "}
+                  {property.audit.assumedFields.length === 1 ? "field" : "fields"} assumed,
+                  which widens the score range.
+                </p>
+              )}
             </div>
           </div>
 

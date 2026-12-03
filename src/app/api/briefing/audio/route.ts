@@ -7,6 +7,11 @@ import {
   rateLimitResponse,
   readJsonWithLimit,
 } from "@/lib/api-guard";
+import {
+  checkAndRecordTts,
+  recordTtsCacheHit,
+  TTS_DAILY_CAP_CHARS_PER_KEY,
+} from "@/lib/usage";
 import { classifyRiskBand } from "@/lib/vtt-engine";
 
 const RequestSchema = z.object({
@@ -121,6 +126,7 @@ export async function POST(req: NextRequest) {
 
   const cached = audioCache.get(hash);
   if (cached) {
+    recordTtsCacheHit();
     return new NextResponse(new Uint8Array(cached), {
       status: 200,
       headers: {
@@ -142,6 +148,21 @@ export async function POST(req: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store", "X-Request-Id": requestId } },
     );
+  }
+
+  // Per-street daily TTS budget (cache-first routing means repeat briefings
+  // cost nothing). Over the cap, serve the written script instead of audio.
+  const tts = checkAndRecordTts({
+    key: parsed.data.propertySummary,
+    characters: script.length,
+    model: "eleven_flash_v2_5",
+  });
+  if (!tts.allowed) {
+    return NextResponse.json({
+      fallback: true,
+      script,
+      reason: `TTS daily cap reached for this street (${TTS_DAILY_CAP_CHARS_PER_KEY.toLocaleString()} characters a day); the written script is served instead.`,
+    });
   }
 
   const voiceId = process.env.ELEVENLABS_VOICE_ID?.trim() || "JBFqnCBsd6RMkjVDRZzb";

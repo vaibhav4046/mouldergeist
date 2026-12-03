@@ -1,1 +1,105 @@
-Ly8gUmFkYXIgZmFsbGJhY2sgcmVzY3VlOiBhIHByaW1hcnktZW1wdHkgY29tbWVyY2lhbC9jYW1wdXMgcG9zdGNvZGUKLy8gKEwzIDVUUiBob2xkcyBubyBkb21lc3RpYyBFUENzKSBtdXN0IGJlIHJlc2N1ZWQgYnkgdGhlIG5lYXJieS1wb3N0Y29kZQovLyBmYWxsYmFjayB3YXZlLCB1c2luZyBvbmx5IHJlYWwgZGF0YSBzb3VyY2VzIChjYWNoZWQgRVBDIHNuYXBzaG90cyBpbiBhCi8vIGtleWxlc3MgZW52aXJvbm1lbnQsIGxpdmUgTUhDTEcgd2hlcmUgYSBrZXkgZXhpc3RzKS4gTm8gZmFicmljYXRlZCBob21lcy4KaW1wb3J0IHsgZGVzY3JpYmUsIGl0LCBleHBlY3QsIHZpLCBiZWZvcmVFYWNoLCBhZnRlckVhY2ggfSBmcm9tICJ2aXRlc3QiOwoKdmkubW9jaygiQC9saWIvY2FjaGUiLCAoKSA9PiAoewogIGNhY2hlR2V0OiB2aS5mbigoKSA9PiBQcm9taXNlLnJlc29sdmUobnVsbCkpLAogIGNhY2hlU2V0OiB2aS5mbigoKSA9PiBQcm9taXNlLnJlc29sdmUoKSksCn0pKTsKCmltcG9ydCB7IGJ1aWxkUmFkYXJEYXRhIH0gZnJvbSAiQC9saWIvcmFkYXItc2VydmljZSI7CgpmdW5jdGlvbiBva0pzb24oYm9keTogdW5rbm93bik6IFByb21pc2U8UmVzcG9uc2U+IHsKICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKAogICAgbmV3IFJlc3BvbnNlKEpTT04uc3RyaW5naWZ5KGJvZHkpLCB7CiAgICAgIHN0YXR1czogMjAwLAogICAgICBoZWFkZXJzOiB7ICJDb250ZW50LVR5cGUiOiAiYXBwbGljYXRpb24vanNvbiIgfSwKICAgIH0pLAogICk7Cn0KCmRlc2NyaWJlKCJyYWRhciBmYWxsYmFjayByZXNjdWUgZm9yIHByaW1hcnktZW1wdHkgcG9zdGNvZGVzIiwgKCkgPT4gewogIGJlZm9yZUVhY2goKCkgPT4gewogICAgZGVsZXRlIHByb2Nlc3MuZW52LkVQQ19BUElfS0VZOwogICAgdmkuc3B5T24oZ2xvYmFsVGhpcywgImZldGNoIikubW9ja0ltcGxlbWVudGF0aW9uKChpbnB1dDogdW5rbm93bikgPT4gewogICAgICBjb25zdCB1cmwgPSBTdHJpbmcoaW5wdXQpOwogICAgICBpZiAodXJsLmluY2x1ZGVzKCJhcGkucG9zdGNvZGVzLmlvL3Bvc3Rjb2Rlcy9MMzVUUiIpKSB7CiAgICAgICAgcmV0dXJuIG9rSnNvbih7CiAgICAgICAgICByZXN1bHQ6IHsKICAgICAgICAgICAgcG9zdGNvZGU6ICJMMyA1VFIiLAogICAgICAgICAgICBsYXRpdHVkZTogNTMuNDEwOSwKICAgICAgICAgICAgbG9uZ2l0dWRlOiAtMi45OTY3LAogICAgICAgICAgICBjb3VudHJ5OiAiRW5nbGFuZCIsCiAgICAgICAgICAgIGFkbWluX2Rpc3RyaWN0OiAiTGl2ZXJwb29sIiwKICAgICAgICAgICAgYWRtaW5fd2FyZDogIkNlbnRyYWwiLAogICAgICAgICAgICByZWdpb246ICJOb3J0aCBXZXN0IiwKICAgICAgICAgICAgbHNvYTogIkUwMTAzNDQwNSIsCiAgICAgICAgICAgIGluZGV4X29mX211bHRpcGxlX2RlcHJpdmF0aW9uOiAxNTAwMCwKICAgICAgICAgICAgY29kZXM6IHsgYWRtaW5fZGlzdHJpY3Q6ICJFMDgwMDAwMTIiLCBsc29hOiAiRTAxMDM0NDA1IiB9LAogICAgICAgICAgfSwKICAgICAgICB9KTsKICAgICAgfQogICAgICBpZiAodXJsLmluY2x1ZGVzKCJhcGkucG9zdGNvZGVzLmlvL3Bvc3Rjb2Rlcz9sb249IikpIHsKICAgICAgICByZXR1cm4gb2tKc29uKHsKICAgICAgICAgIHJlc3VsdDogWwogICAgICAgICAgICB7CiAgICAgICAgICAgICAgcG9zdGNvZGU6ICJMNyA0SlciLAogICAgICAgICAgICAgIGxhdGl0dWRlOiA1My40MDUsCiAgICAgICAgICAgICAgbG9uZ2l0dWRlOiAtMi45NywKICAgICAgICAgICAgICBjb3VudHJ5OiAiRW5nbGFuZCIsCiAgICAgICAgICAgICAgYWRtaW5fZGlzdHJpY3Q6ICJMaXZlcnBvb2wiLAogICAgICAgICAgICAgIGFkbWluX3dhcmQ6ICJQaWN0b24iLAogICAgICAgICAgICAgIHJlZ2lvbjogIk5vcnRoIFdlc3QiLAogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgcG9zdGNvZGU6ICJMNyA3SEEiLAogICAgICAgICAgICAgIGxhdGl0dWRlOiA1My40MDgsCiAgICAgICAgICAgICAgbG9uZ2l0dWRlOiAtMi45OCwKICAgICAgICAgICAgICBjb3VudHJ5OiAiRW5nbGFuZCIsCiAgICAgICAgICAgICAgYWRtaW5fZGlzdHJpY3Q6ICJMaXZlcnBvb2wiLAogICAgICAgICAgICAgIGFkbWluX3dhcmQ6ICJQaWN0b24iLAogICAgICAgICAgICAgIHJlZ2lvbjogIk5vcnRoIFdlc3QiLAogICAgICAgICAgICB9LAogICAgICAgICAgICB7CiAgICAgICAgICAgICAgcG9zdGNvZGU6ICJMOCAxQUEiLAogICAgICAgICAgICAgIGxhdGl0dWRlOiA1My40LAogICAgICAgICAgICAgIGxvbmdpdHVkZTogLTIuOTYsCiAgICAgICAgICAgICAgY291bnRyeTogIkVuZ2xhbmQiLAogICAgICAgICAgICAgIGFkbWluX2Rpc3RyaWN0OiAiTGl2ZXJwb29sIiwKICAgICAgICAgICAgICBhZG1pbl93YXJkOiAiUHJpbmNlcyBQYXJrIiwKICAgICAgICAgICAgICByZWdpb246ICJOb3J0aCBXZXN0IiwKICAgICAgICAgICAgfSwKICAgICAgICAgIF0sCiAgICAgICAgfSk7CiAgICAgIH0KICAgICAgLy8gT3Blbi1NZXRlbyBkb3duOiB0aGUgd2VhdGhlciBjbGllbnQgZmFsbHMgYmFjayB0byBpdHMgYnVpbHQtaW4KICAgICAgLy8gY2xlYXJseS1sYWJlbGxlZCBmYWxsYmFjayBzbmFwc2hvdCwgd2hpY2ggaXMgZmluZSBmb3IgdGhpcyB0ZXN0LgogICAgICByZXR1cm4gUHJvbWlzZS5yZXNvbHZlKG5ldyBSZXNwb25zZSgidW5hdmFpbGFibGUiLCB7IHN0YXR1czogNTAwIH0pKTsKICAgIH0pOwogIH0pOwoKICBhZnRlckVhY2goKCkgPT4gewogICAgdmkucmVzdG9yZUFsbE1vY2tzKCk7CiAgfSk7CgogIGl0KCJyZXNjdWVzIEwzIDVUUiB3aXRoIHRoZSBuZWFyZXN0IHJlc2lkZW50aWFsIHNuYXBzaG90IGhvbWUgYW5kIHNheXMgc28iLCBhc3luYyAoKSA9PiB7CiAgICBjb25zdCByZXMgPSBhd2FpdCBidWlsZFJhZGFyRGF0YSh7IHBvc3Rjb2RlOiAiTDMgNVRSIiB9KTsKCiAgICBleHBlY3QocmVzLnByb3BlcnRpZXMubGVuZ3RoKS50b0JlR3JlYXRlclRoYW5PckVxdWFsKDEpOwogICAgZXhwZWN0KAogICAgICByZXMucHJvcGVydGllcy5zb21lKAogICAgICAgIChwKSA9PgogICAgICAgICAgcC5wcm9wZXJ0eS5sYWJlbCA9PT0gIkw3IDRKVyBTdHVkZW50IFRlcnJhY2UiIHx8CiAgICAgICAgICBwLnByb3BlcnR5LmNlcnRpZmljYXRlTnVtYmVyID09PSAic25hcHNob3QtbDctNGp3LTEiLAogICAgICApLAogICAgKS50b0JlKHRydWUpOwogICAgZXhwZWN0KHJlcy5yYWRpdXNFeHBhbnNpb25Ob3RlKS50b0JlRGVmaW5lZCgpOwogICAgZXhwZWN0KHJlcy5yYWRpdXNFeHBhbnNpb25Ob3RlKS50b0NvbnRhaW4oIjEuMiBrbSIpOwogICAgZXhwZWN0KHJlcy5rcGlzLnNjYW5uZWRDb3VudCkudG9CZShyZXMucHJvcGVydGllcy5sZW5ndGgpOwogICAgLy8gS2V5bGVzcyByZXNjdWUgY29tZXMgZnJvbSBjYWNoZWQgc25hcHNob3RzLCBzbyB0aGUgcmVzcG9uc2UtbGV2ZWwKICAgIC8vIHNvdXJjZSBsYWJlbCBtdXN0IHNheSBzbyByYXRoZXIgdGhhbiBjbGFpbWluZyBsaXZlIE1IQ0xHIGRhdGEuCiAgICBleHBlY3QocmVzLmVwY0RhdGFTb3VyY2UpLnRvQmUoImNhY2hlZC1zbmFwc2hvdCIpOwogIH0sIDMwXzAwMCk7Cn0pOwo=
+// Radar fallback rescue: a primary-empty commercial/campus postcode
+// (L3 5TR holds no domestic EPCs) must be rescued by the nearby-postcode
+// fallback wave, using only real data sources (cached EPC snapshots in a
+// keyless environment, live MHCLG where a key exists). No fabricated homes.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
+vi.mock("@/lib/cache", () => ({
+  cacheGet: vi.fn(() => Promise.resolve(null)),
+  cacheSet: vi.fn(() => Promise.resolve()),
+}));
+
+import { buildRadarData } from "@/lib/radar-service";
+
+function okJson(body: unknown): Promise<Response> {
+  return Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+}
+
+describe("radar fallback rescue for primary-empty postcodes", () => {
+  beforeEach(() => {
+    delete process.env.EPC_API_KEY;
+    vi.spyOn(globalThis, "fetch").mockImplementation((input: unknown) => {
+      const url = String(input);
+      if (url.includes("api.postcodes.io/postcodes/L35TR")) {
+        return okJson({
+          result: {
+            postcode: "L3 5TR",
+            latitude: 53.4109,
+            longitude: -2.9967,
+            country: "England",
+            admin_district: "Liverpool",
+            admin_ward: "Central",
+            region: "North West",
+            lsoa: "E01034405",
+            index_of_multiple_deprivation: 15000,
+            codes: { admin_district: "E08000012", lsoa: "E01034405" },
+          },
+        });
+      }
+      if (url.includes("api.postcodes.io/postcodes?lon=")) {
+        return okJson({
+          result: [
+            {
+              postcode: "L7 4JW",
+              latitude: 53.405,
+              longitude: -2.97,
+              country: "England",
+              admin_district: "Liverpool",
+              admin_ward: "Picton",
+              region: "North West",
+            },
+            {
+              postcode: "L7 7HA",
+              latitude: 53.408,
+              longitude: -2.98,
+              country: "England",
+              admin_district: "Liverpool",
+              admin_ward: "Picton",
+              region: "North West",
+            },
+            {
+              postcode: "L8 1AA",
+              latitude: 53.4,
+              longitude: -2.96,
+              country: "England",
+              admin_district: "Liverpool",
+              admin_ward: "Princes Park",
+              region: "North West",
+            },
+          ],
+        });
+      }
+      // Open-Meteo down: the weather client falls back to its built-in
+      // clearly-labelled fallback snapshot, which is fine for this test.
+      return Promise.resolve(new Response("unavailable", { status: 500 }));
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("rescues L3 5TR with the nearest residential snapshot home and says so", async () => {
+    const res = await buildRadarData({ postcode: "L3 5TR" });
+
+    expect(res.properties.length).toBeGreaterThanOrEqual(1);
+    expect(
+      res.properties.some(
+        (p) =>
+          p.property.label === "L7 4JW Student Terrace" ||
+          p.property.certificateNumber === "snapshot-l7-4jw-1",
+      ),
+    ).toBe(true);
+    expect(res.radiusExpansionNote).toBeDefined();
+    expect(res.radiusExpansionNote).toContain("1.2 km");
+    expect(res.kpis.scannedCount).toBe(res.properties.length);
+    // Keyless rescue comes from cached snapshots, so the response-level
+    // source label must say so rather than claiming live MHCLG data.
+    expect(res.epcDataSource).toBe("cached-snapshot");
+  }, 30_000);
+});

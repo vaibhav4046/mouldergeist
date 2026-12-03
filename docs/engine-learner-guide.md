@@ -1,1 +1,92 @@
-IyBMZWFybmVyIGd1aWRlOiB0aGUgbW91bGQtcmlzayBlbmdpbmUKClRoZSBlbmdpbmUgaXMgYHNyYy9saWIvdnR0LWVuZ2luZS50c2AuIEl0IGlzIGEgcHVyZSBUeXBlU2NyaXB0IG1vZHVsZSB3aXRoCm5vIEkvTzogZ2l2ZSBpdCBhIHdhbGwsIGluZG9vciBjb25kaXRpb25zLCBhbmQgb3V0ZG9vciB3ZWF0aGVyLCBhbmQgaXQKcmV0dXJucyBhIGNvcm5lciBzdXJmYWNlIHRlbXBlcmF0dXJlLCBhIHN1cmZhY2UgaHVtaWRpdHksIGFuZCBhIG1vdWxkIHJpc2sKc2NvcmUuIFlvdSBjYW4gdXNlIGl0IGluIHlvdXIgb3duIHByb2plY3Qgd2l0aG91dCB0aGUgcmVzdCBvZiBNb3VsZGVyR2Vpc3QuCgojIyBUaGUgcGh5c2ljcyBpbiBmb3VyIGxpbmVzCgoxLiAqKldhbGwgaGVhdCBsb3NzLioqIEV2ZXJ5IHdhbGwgdHlwZSBtYXBzIHRvIGEgVS12YWx1ZSAoVy9tMkspIGZyb20gQlJFCiAgIFNBUCAxMC4yIFRhYmxlIFM2OiBzb2xpZCBicmljayB3aXRoIG5vIGluc3VsYXRpb24gaXMgMi4xLCBmaWxsZWQgY2F2aXR5CiAgIGlzIDAuNDUsIG1vZGVybiB0aW1iZXIgZnJhbWUgaXMgMC4yOC4KMi4gKipDb2xkZXN0IGNvcm5lci4qKiBUaGUgaW5zaWRlIGNvcm5lciBzdXJmYWNlIHRlbXBlcmF0dXJlIGlzCiAgIGBUc2kgPSBUaW4gLSAwLjI1ICogVSAqIChUaW4gLSBUb3V0KWAsIHdoZXJlIDAuMjUgaXMgdGhlIGNvcm5lciB0aGVybWFsCiAgIHJlc2lzdGFuY2UgYFJzaWAgZnJvbSBCUyBFTiBJU08gMTM3ODg6MjAxMi4gQ29ybmVycyBhcmUgY29sZGVyIHRoYW4gZmxhdAogICB3YWxscywgd2hpY2ggaXMgd2h5IG1vdWxkIHN0YXJ0cyB0aGVyZS4KMy4gKipTdXJmYWNlIGh1bWlkaXR5LioqIEluZG9vciB2YXBvdXIgcHJlc3N1cmUgaXMKICAgYGVfaW4gPSBSSGluLzEwMCAqIHBfc2F0KFRpbilgLCBhbmQgc3VyZmFjZSBodW1pZGl0eSBpcwogICBgUkhfc3VyZmFjZSA9IDEwMCAqIGVfaW4gLyBwX3NhdChUc2kpYC4gU2F0dXJhdGlvbiBwcmVzc3VyZSBgcF9zYXRgIGlzCiAgIHRoZSBNYWdudXMtVGV0ZW5zIGZvcm0gKEFsZHVjaG92ICYgRXNrcmlkZ2UgMTk5NikuIENvbGQgc3VyZmFjZSwgc2FtZQogICBtb2lzdHVyZTogdGhlIHJlbGF0aXZlIGh1bWlkaXR5IGF0IHRoZSBzdXJmYWNlIGNsaW1icy4KNC4gKipSaXNrIGluZGV4LioqIFN1cmZhY2UgaHVtaWRpdHkgaXMgY29tcGFyZWQgd2l0aCB0aGUgY3JpdGljYWwgaHVtaWRpdHkKICAgY3VydmUgYFJIX2NyaXRgIChIdWtrYSAmIFZpaXRhbmVuIDE5OTk6IDgwJSBhdCAyMCBDIGFuZCB3YXJtZXIsIHJpc2luZwogICB0byAxMDAlIGF0IDAgQykuIFRoZSBleGNlc3MgYWJvdmUgdGhlIGN1cnZlLCBwbHVzIGhvdyBtYW55IGhvdXJzIGl0CiAgIHBlcnNpc3RzLCBnaXZlcyBhIHNpbXBsaWZpZWQgVlRULWluc3BpcmVkIGluZGV4IGZyb20gMCB0byA2LCBub3JtYWxpc2VkCiAgIHRvIGEgMC0xMDAgaGF1bnQgc2NvcmUuIEJhbmRzOiAwLTM0IGNhbG0sIDM1LTY5IHdhdGNoLCA3MC0xMDAgaGlnaC4KCiMjIFdvcmtlZCBleGFtcGxlOiBzb2xpZCBicmljayB0ZXJyYWNlIGF0IDE0IEMgdnMgMTkgQwoKU2FtZSB2YXBvdXIgbG9hZCBpbiBib3RoIGNhc2VzIChgZV9pbiA9IDEzNTkuNiBQYWAsIHRoZSBtb2lzdHVyZSBpbiBhIHJvb20KYXQgMTkgQyBhbmQgNjIlIFJIKSwgb3V0ZG9vciA1IEMsIHNvbGlkIGJyaWNrIHdpdGggbm8gaW5zdWxhdGlvbi4gTnVtYmVycwptZWFzdXJlZCBmcm9tIHRoZSBlbmdpbmUgKHNlZSBgZG9jcy92YWxpZGF0aW9uLm1kYCk6Cgp8IEluZG9vciB0ZW1wIHwgSW5kb29yIFJIIHwgQ29ybmVyIHRlbXAgfCBTdXJmYWNlIFJIIHwgUkhfY3JpdCB8IEhhdW50IHNjb3JlIHwKfC0tLXwtLS18LS0tfC0tLXwtLS18LS0tfAp8IDE5IEMgfCA2Mi4wJSB8IDExLjY1IEMgfCA5OS40JSB8IDg4LjMlIHwgNzAgfAp8IDE0IEMgfCA4NS4yJSB8IDkuMjcgQyB8IDEwMCUgKHJhdyAxMTYlKSB8IDkwLjclIHwgMTAwIHwKCkNvb2xpbmcgdGhlIHJvb20gd2l0aG91dCByZW1vdmluZyBtb2lzdHVyZSBkcm9wcyB0aGUgY29ybmVyIGJ5IDIuNCBDIGFuZAptb3ZlcyB0aGUgaG9tZSBmcm9tIDcwIHRvIDEwMC4gVGhhdCBpcyB0aGUgZnVlbC1wb3ZlcnR5IG1lY2hhbmlzbTogbGVzcwpoZWF0aW5nLCBzYW1lIG1vaXN0dXJlLCBjb2xkZXIgY29ybmVycy4gTm90ZSB0aGUgY29tcGFyaXNvbiBob2xkcyB2YXBvdXIKbG9hZCBjb25zdGFudCwgbm90IHJlbGF0aXZlIGh1bWlkaXR5OiBhdCBjb25zdGFudCBSSCB0aGUgbW9pc3R1cmUgY29udGVudAp3b3VsZCBmYWxsIGFzIHRoZSBhaXIgY29vbHMsIHdoaWNoIGhpZGVzIHRoZSBlZmZlY3QuCgojIyBVc2UgdGhlIGVuZ2luZSBpbiB5b3VyIG93biBwcm9qZWN0CgpgYGB0eXBlc2NyaXB0CmltcG9ydCB7IGFzc2Vzc1Z0dFJpc2sgfSBmcm9tICIuL3NyYy9saWIvdnR0LWVuZ2luZSI7Cgpjb25zdCByZXN1bHQgPSBhc3Nlc3NWdHRSaXNrKHsKICB3YWxsRGVzY3JpcHRpb246ICJTb2xpZCBicmljaywgbm8gaW5zdWxhdGlvbiIsCiAgaW5kb29yOiB7IGluZG9vclRlbXBDOiAxOSwgaW5kb29yUmhQY3Q6IDYyIH0sCiAgb3V0ZG9vclRlbXBDOiA1LAogIG91dGRvb3JSaFBjdDogODAsCiAgaG91cmx5Rm9yZWNhc3Q6IFtdLCAvLyBlbXB0eSBtZWFuczogdXNlIHRoZSBjdXJyZW50IG91dGRvb3IgY29uZGl0aW9ucwp9KTsKCmNvbnNvbGUubG9nKHJlc3VsdC5zdXJmYWNlVGVtcEMpOyAvLyAxMS42NSAoY29sZGVzdCBjb3JuZXIsIEMpCmNvbnNvbGUubG9nKHJlc3VsdC5zdXJmYWNlUmhQY3QpOyAvLyA5OS40IChzdXJmYWNlIGh1bWlkaXR5LCAlKQpjb25zb2xlLmxvZyhyZXN1bHQucmhDcml0UGN0KTsgLy8gODguMyAoY3JpdGljYWwgaHVtaWRpdHksICUpCmNvbnNvbGUubG9nKHJlc3VsdC52dHRJbmRleCk7IC8vIDQuMiAoc2ltcGxpZmllZCBWVFQgaW5kZXgsIDAtNikKY29uc29sZS5sb2cocmVzdWx0LmhhdW50U2NvcmUpOyAvLyA3MCAobm9ybWFsaXNlZCBzY29yZSwgMC0xMDApCmNvbnNvbGUubG9nKHJlc3VsdC5tYXNjb3RTdGF0ZSk7IC8vICJicmVhY2giIHwgIndhcm4iIHwgImNhbG0iCmNvbnNvbGUubG9nKHJlc3VsdC5waHlzaWNhbERyaXZlcnMpOyAvLyBwbGFpbi1FbmdsaXNoIHJlYXNvbnMsIGUuZy4gaGlnaCBVLXZhbHVlCmBgYAoKSW5wdXQgc2hhcGVzOiBgd2FsbERlc2NyaXB0aW9uYCBpcyBhIGZyZWUtdGV4dCBFUEMgd2FsbCBzdHJpbmcgKHRoZSBlbmdpbmUKcmVjb2duaXNlcyBzb2xpZCBicmljaywgY2F2aXR5LCBmaWxsZWQgY2F2aXR5LCBpbnN1bGF0ZWQsIHRpbWJlciBmcmFtZSwgYW5kCnN5c3RlbSBidWlsdCk7IGBpbmRvb3JgIGlzIGB7IGluZG9vclRlbXBDLCBpbmRvb3JSaFBjdCB9YDsgYG91dGRvb3JUZW1wQ2AKYW5kIGBvdXRkb29yUmhQY3RgIGFyZSB0aGUgY3VycmVudCBvdXRkb29yIGNvbmRpdGlvbnM7IGBob3VybHlGb3JlY2FzdGAgaXMKYW4gb3B0aW9uYWwgYXJyYXkgb2YgYHsgdGltZSwgdGVtcEMsIHJoUGN0LCBkZXdQb2ludEMsIHByZWNpcGl0YXRpb25NbSB9YApmb3IgdGhlIDcyLWhvdXIgcGVyc2lzdGVuY2UgcGFydCBvZiB0aGUgaW5kZXguIGBvdmVycmlkZVdhbGxVVmFsdWVgIGxldHMKeW91IHBhc3MgYSBtZWFzdXJlZCBVLXZhbHVlIGluc3RlYWQgb2YgdGhlIFNBUCBkZWZhdWx0LgoKT3V0cHV0IHNoYXBlIChgVnR0QXNzZXNzbWVudGAgaW4gYHNyYy9saWIvdHlwZXMudHNgKTogYHdhbGxVVmFsdWVgLApgc3VyZmFjZVRlbXBDYCwgYGluZG9vckRld1BvaW50Q2AsIGBzdXJmYWNlUmhQY3RgLCBgcmhDcml0UGN0YCwKYHZ0dEluZGV4YCwgYGhhdW50U2NvcmVgLCBgbWFzY290U3RhdGVgLCBgcGh5c2ljYWxEcml2ZXJzYCwKYGhvdXJseVRyYWplY3RvcnlgIChwZXItaG91ciBzdXJmYWNlIHRlbXBlcmF0dXJlIGFuZCBodW1pZGl0eSkuCgojIyBIb25lc3R5IG5vdGVzCgotIFRoaXMgaXMgYW4gSVNPIDEzNzg4IHN1cmZhY2UtY29uZGVuc2F0aW9uIG1vZGVsIHdpdGggYSBzaW1wbGlmaWVkCiAgVlRULWluc3BpcmVkIGluZGV4LiBJdCBpcyBub3QgYSBmdWxsIG11bHRpLW1vbnRoIHRpbWJlcgogIGRpZmZlcmVudGlhbC1lcXVhdGlvbiBzb2x2ZXIsIGFuZCBpdCBtdXN0IG5vdCBiZSBjYWxsZWQgIlB1cmUgRmlubmlzaAogIFZUVCIuIFRoZSBlbmdpbmUgaGVhZGVyIHNheXMgc28uCi0gSXQgaXMgYSBzY3JlZW5pbmcgZXN0aW1hdGUsIG5vdCBhbiBpbnNwZWN0aW9uLiBBIHN1cnZleW9yIG9uIHNpdGUgaXMKICB0aGUgb25seSB3YXkgdG8gY29uZmlybSBkYW1wLgotIFZhbGlkYXRpb246IGEgMTc2LWNhc2UgY2xvc2VkLWZvcm0gc3dlZXAgbWF0Y2hlcyB0aGUgZW5naW5lIHdpdGggemVybwogIGRldmlhdGlvbiAoYGRvY3MvdmFsaWRhdGlvbi5tZGApLCBhbmQgMTAgYGZhc3QtY2hlY2tgIHByb3BlcnR5LWJhc2VkCiAgdGVzdHMgZ3VhcmQgdGhlIGludmFyaWFudHMgKGBzcmMvbGliL19fdGVzdHNfXy9waHlzaWNzLnBidC50ZXN0LnRzYCkuCiAgVGhlcmUgaXMgbm8gYmFja3Rlc3QgYWdhaW5zdCBtZWFzdXJlZCBtb3VsZCBvdXRjb21lczsgbm8gbGFiZWxsZWQKICBkYXRhc2V0IHdhcyBhdmFpbGFibGUuCg==
+# Learner guide: the mould-risk engine
+
+The engine is `src/lib/vtt-engine.ts`. It is a pure TypeScript module with
+no I/O: give it a wall, indoor conditions, and outdoor weather, and it
+returns a corner surface temperature, a surface humidity, and a mould risk
+score. You can use it in your own project without the rest of MoulderGeist.
+
+## The physics in four lines
+
+1. **Wall heat loss.** Every wall type maps to a U-value (W/m2K) from BRE
+   SAP 10.2 Table S6: solid brick with no insulation is 2.1, filled cavity
+   is 0.45, modern timber frame is 0.28.
+2. **Coldest corner.** The inside corner surface temperature is
+   `Tsi = Tin - 0.25 * U * (Tin - Tout)`, where 0.25 is the corner thermal
+   resistance `Rsi` from BS EN ISO 13788:2012. Corners are colder than flat
+   walls, which is why mould starts there.
+3. **Surface humidity.** Indoor vapour pressure is
+   `e_in = RHin/100 * p_sat(Tin)`, and surface humidity is
+   `RH_surface = 100 * e_in / p_sat(Tsi)`. Saturation pressure `p_sat` is
+   the Magnus-Tetens form (Alduchov & Eskridge 1996). Cold surface, same
+   moisture: the relative humidity at the surface climbs.
+4. **Risk index.** Surface humidity is compared with the critical humidity
+   curve `RH_crit` (Hukka & Viitanen 1999: 80% at 20 C and warmer, rising
+   to 100% at 0 C). The excess above the curve, plus how many hours it
+   persists, gives a simplified VTT-inspired index from 0 to 6, normalised
+   to a 0-100 haunt score. Bands: 0-34 calm, 35-69 watch, 70-100 high.
+
+## Worked example: solid brick terrace at 14 C vs 19 C
+
+Same vapour load in both cases (`e_in = 1359.6 Pa`, the moisture in a room
+at 19 C and 62% RH), outdoor 5 C, solid brick with no insulation. Numbers
+measured from the engine (see `docs/validation.md`):
+
+| Indoor temp | Indoor RH | Corner temp | Surface RH | RH_crit | Haunt score |
+|---|---|---|---|---|---|
+| 19 C | 62.0% | 11.65 C | 99.4% | 88.3% | 70 |
+| 14 C | 85.2% | 9.27 C | 100% (raw 116%) | 90.7% | 100 |
+
+Cooling the room without removing moisture drops the corner by 2.4 C and
+moves the home from 70 to 100. That is the fuel-poverty mechanism: less
+heating, same moisture, colder corners. Note the comparison holds vapour
+load constant, not relative humidity: at constant RH the moisture content
+would fall as the air cools, which hides the effect.
+
+## Use the engine in your own project
+
+```typescript
+import { assessVttRisk } from "./src/lib/vtt-engine";
+
+const result = assessVttRisk({
+  wallDescription: "Solid brick, no insulation",
+  indoor: { indoorTempC: 19, indoorRhPct: 62 },
+  outdoorTempC: 5,
+  outdoorRhPct: 80,
+  hourlyForecast: [], // empty means: use the current outdoor conditions
+});
+
+console.log(result.surfaceTempC); // 11.65 (coldest corner, C)
+console.log(result.surfaceRhPct); // 99.4 (surface humidity, %)
+console.log(result.rhCritPct); // 88.3 (critical humidity, %)
+console.log(result.vttIndex); // 4.2 (simplified VTT index, 0-6)
+console.log(result.hauntScore); // 70 (normalised score, 0-100)
+console.log(result.mascotState); // "breach" | "warn" | "calm"
+console.log(result.physicalDrivers); // plain-English reasons, e.g. high U-value
+```
+
+Input shapes: `wallDescription` is a free-text EPC wall string (the engine
+recognises solid brick, cavity, filled cavity, insulated, timber frame, and
+system built); `indoor` is `{ indoorTempC, indoorRhPct }`; `outdoorTempC`
+and `outdoorRhPct` are the current outdoor conditions; `hourlyForecast` is
+an optional array of `{ time, tempC, rhPct, dewPointC, precipitationMm }`
+for the 72-hour persistence part of the index. `overrideWallUValue` lets
+you pass a measured U-value instead of the SAP default.
+
+Output shape (`VttAssessment` in `src/lib/types.ts`): `wallUValue`,
+`surfaceTempC`, `indoorDewPointC`, `surfaceRhPct`, `rhCritPct`,
+`vttIndex`, `hauntScore`, `mascotState`, `physicalDrivers`,
+`hourlyTrajectory` (per-hour surface temperature and humidity).
+
+## Honesty notes
+
+- This is an ISO 13788 surface-condensation model with a simplified
+  VTT-inspired index. It is not a full multi-month timber
+  differential-equation solver, and it must not be called "Pure Finnish
+  VTT". The engine header says so.
+- It is a screening estimate, not an inspection. A surveyor on site is
+  the only way to confirm damp.
+- Validation: a 176-case closed-form sweep matches the engine with zero
+  deviation (`docs/validation.md`), and 10 `fast-check` property-based
+  tests guard the invariants (`src/lib/__tests__/physics.pbt.test.ts`).
+  There is no backtest against measured mould outcomes; no labelled
+  dataset was available.

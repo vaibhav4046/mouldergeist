@@ -1,1 +1,12 @@
-Ly8gU2hhcmVkIGJhbm5lZC13b3JkaW5nIGxpc3QgKHNlZSAua2lyby9zdGVlcmluZy9sZWdhbC10b25lLm1kKTogZGlhZ25vc3RpYwovLyBhbmQgYmxhbWUgdGVybXMgdGhhdCBtdXN0IG5ldmVyIHNoaXAgaW4gVUkgY29weS4gc2NyaXB0cy93b3JkaW5nLWNoZWNrLm1qcwovLyAoQ0kpIGFuZCB0aGUgVml0ZXN0IGF1dG9ub215LWNvcHkgdGVzdCBpbXBvcnQgdGhpcyBzYW1lIGxpc3QsIHNvIHRoZSB0ZXN0Ci8vIGFuZCBDSSBjYW4gbmV2ZXIgZHJpZnQgYXBhcnQuCmV4cG9ydCBjb25zdCBCQU5ORUQgPSBbCiAgL1xicHJvdmVzP1xiL2ksCiAgL1xiZGV0ZWN0cz9cYi9pLAogIC9cYmRpYWdub3MoZXxlc3xpcylcYi9pLAogIC9cYmd1YXJhbnRlZWQ/XGIvaSwKICAvMTAwJSBhY2N1cmF0ZS9pLAogIC9cYnlvdXIgZmF1bHRcYi9pLApdOwo=
+// Shared banned-wording list (see .kiro/steering/legal-tone.md): diagnostic
+// and blame terms that must never ship in UI copy. scripts/wording-check.mjs
+// (CI) and the Vitest autonomy-copy test import this same list, so the test
+// and CI can never drift apart.
+export const BANNED = [
+  /\bproves?\b/i,
+  /\bdetects?\b/i,
+  /\bdiagnos(e|es|is)\b/i,
+  /\bguaranteed?\b/i,
+  /100% accurate/i,
+  /\byour fault\b/i,
+];

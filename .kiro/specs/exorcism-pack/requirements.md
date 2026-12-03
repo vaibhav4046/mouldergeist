@@ -1,6 +1,6 @@
 # Requirements: exorcism pack (evidence report)
 
-Seed draft. Refine in Kiro's spec workflow before implementing.
+> **Status: Superseded early seed draft.** Authoritative shipped specification lives in `.kiro/specs/mouldergeist/`, `.kiro/specs/first-place-hardening/`, and `.kiro/specs/championship-50-of-50/`.
 
 ## Introduction
 

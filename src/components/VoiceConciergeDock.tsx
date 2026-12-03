@@ -397,8 +397,18 @@ export function VoiceConciergeDock({
         const combinedCheck = [finalizedDelta, interim].filter(Boolean).join(" ").trim();
         if (!combinedCheck) return;
 
-        // Instant zero-latency halt on standalone halt cues only while assistant is speaking
-        if (isHaltCommand(combinedCheck) && (speakingRef.current || thinkingRef.current)) {
+        // Instant zero-latency halt on unambiguous halt cues while assistant is speaking;
+        // defer ambiguous openers ("wait", "hold on") until finalized so "Wait, what about Cardiff?" is never dropped.
+        const unambiguousInterimHalt =
+          Boolean(finalizedDelta) ||
+          /^(?:stop|pause|quiet|be quiet|cancel|ruko|bas|para|detente|arrête|arrete|stopp)\b/i.test(
+            combinedCheck,
+          );
+        if (
+          unambiguousInterimHalt &&
+          isHaltCommand(combinedCheck) &&
+          (speakingRef.current || thinkingRef.current)
+        ) {
           pendingUtteranceRef.current = "";
           hasLiveInterimRef.current = false;
           setInterimText("");

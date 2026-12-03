@@ -8,9 +8,9 @@ inclusion: always
 .kiro/
   specs/       7 EARS specs (requirements + design + tasks)
   steering/    product.md, tech.md, structure.md, science.md, design.md, legal-tone.md
-  hooks/       engine-quality.json, legal-tone-check.json
-  agents/      ghost-director.md, housing-caseworker.md, physics-auditor.md
-  settings/    mcp.json (committed kirocrew stdio bridge + Context7/Fetch/Playwright)
+  hooks/       engine-quality.json, repo-guards.json
+  agents/      ghost-director.md, housing-caseworker.md, building-physicist.md
+  settings/    mcp.json (committed kirocrew stdio bridge + Playwright/Fetch)
 src/
   app/
     page.tsx                  1818 cloth-and-vellum landing story page

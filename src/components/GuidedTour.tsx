@@ -51,15 +51,40 @@ export function GuidedTour({
 }: GuidedTourProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previouslyFocused?.focus?.();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -78,7 +103,7 @@ export function GuidedTour({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#09060E]/80 p-4 backdrop-blur-sm"
     >
-      <div className="folio-card w-full max-w-md rounded-2xl p-5">
+      <div ref={dialogRef} className="folio-card w-full max-w-md rounded-2xl p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <ArchivistPortrait variant="scholar" compact className="h-12 w-12 shrink-0" />

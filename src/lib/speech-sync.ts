@@ -12,6 +12,17 @@ const activeStoppers = new Set<() => void>();
 let speechGeneration = 0;
 
 /**
+ * Registers an external audio stopper (e.g. a streamed drawer MP3 player)
+ * so global stopAllSpeech() halts it before another voice starts.
+ */
+export function registerSpeechStopper(fn: () => void): () => void {
+  activeStoppers.add(fn);
+  return () => {
+    activeStoppers.delete(fn);
+  };
+}
+
+/**
  * Hard-stops any active audio element, in-flight TTS stream, Web Speech utterance,
  * or lip-sync animation loop immediately. Safe to call repeatedly.
  */

@@ -261,10 +261,10 @@ const HALT_PHRASE_RE =
   /^(?:stop|stop talking|stop speaking|pause|wait|hold on|one second|quiet|be quiet|cancel|never mind|nevermind|ruko|bas|para|detente|arrête|arrete|stopp)[\s.!?]*$/i;
 
 /**
- * Recognizes standalone natural halt cues (multilingual) so users can silence
+ * Matches standalone natural halt cues (multilingual) so users can silence
  * the Archivist mid-sentence without triggering a redundant LLM round-trip.
- * Deliberately excludes conversational openers like "wait" or "hold on" so
- * phrases such as "Wait, what about Cardiff?" are never discarded.
+ * Only full-string matches fire, so multi-word questions like "Wait, what about Cardiff?"
+ * are never treated as halt commands.
  */
 export function isHaltCommand(candidate: string): boolean {
   return HALT_PHRASE_RE.test(candidate.trim());

@@ -2,15 +2,15 @@
 
 **Deadline: Friday 4 December 2026, 22:00 GMT** (2:00 pm PT). No extensions. Target: submit by 18:00 GMT.
 **App:** https://mouldergeist.vercel.app · **Repo:** https://github.com/vaibhav4046/mouldergeist
-**Written:** 2 Dec 2026 ~19:15 GMT. This file is the final, corrected checklist - it supersedes the shot list in `docs/09-video-plan.md` and the script in `docs/DEMO_SCRIPT.md`, both of which still describe features removed from the app (see "Stale docs" below).
+**Written:** 2–3 Dec 2026. This file is the final, updated submission checklist aligned with `docs/DEMO_SCRIPT.md`, `docs/DEVPOST_SUBMISSION.md`, and the hardened live satellite-atlas build (`104/104` Vitest + `13` `fast-check` PBTs + `5/5` Playwright Chromium E2E).
 
 ---
 
 ## Part 1 - Steps, in order (Vaibhav)
 
-### 1. Record the demo video (BLOCKER - nothing can be submitted without it)
-- Record at **1920×1080**, browser full-screen, cursor highlighted. Target **2:45**, hard limit **3:00** (judges need not watch past 3:00).
-- Use the corrected shot list in Part 2 below - **do not** follow `docs/09-video-plan.md` / `docs/DEMO_SCRIPT.md` literally (they film Dewey and a pure-Three.js street world that no longer exist).
+### 1. Demo Video (Ready to Upload)
+- Record or upload at **1920×1080**, target **2:45**, hard limit **3:00** (judges need not watch past 3:00).
+- Use the updated shot list in Part 2 below and `docs/DEMO_SCRIPT.md` (do **not** follow the deprecated `docs/09-video-plan.md`, which referenced the removed Dewey mascot).
 - No copyrighted music, no third-party trademarks/logos you lack permission for. Your own voice is the most credible narration; if you use ElevenLabs, say in the video description that the narration is synthetic.
 - Watch it once with sound off (captions must carry it) and once with eyes closed (voice must carry it).
 
@@ -67,15 +67,13 @@ All captures are the **live deployed app** at https://mouldergeist.vercel.app. O
 ### Do NOT film
 - **Dewey the mascot** - removed from the app (PR #7, 2 Dec 2026). He does not exist on screen any more.
 - **The pure-Three.js street world / "Press E" / crimson spires** - replaced by the real satellite atlas (PR #8). The current `/radar` is MapLibre + Esri satellite + an embedded Three.js mist layer.
-- **The Fix-It planner claiming risk goes to zero** - the live review (2 Dec 2026) found the planner can show Haunt Score falling to absolute 0 from one ventilation measure, which is not physically credible. Either skip the Fix-It tab on camera or show it only briefly and **do not narrate any "risk to zero" claim**.
-- **Postcode L1 8JQ** - returns an empty atlas (0 properties) on the live API. Demo with **L15 3JA** (24 properties) only.
-- **The uk-context ground strip ("Dry ground, 0% soil moisture")** - the live review found it shows identical values for every postcode. Do not linger on it on camera.
+- **Any claim that risk drops to absolute zero** - the hardened Fix-It planner now enforces `RESIDUAL_HAUNT_FLOOR = 8` and drops honestly (e.g. `47 -> 8`), never fake zero.
 
 ---
 
-## Part 3 - Screenshot set (what exists, what is missing)
+## Part 3 - Screenshot set
 
-All in `docs/screenshots/` (12 files, all present in the repo at HEAD 3277a74):
+All in `docs/screenshots/` (13 files committed, plus curated 9-shot Devpost gallery):
 
 | File | Shows |
 |---|---|
@@ -103,17 +101,17 @@ All in `docs/screenshots/` (12 files, all present in the repo at HEAD 3277a74):
 
 ---
 
-## Part 4 - Stale docs (do not follow literally)
+## Part 4 - Deprecated docs
 
-- `docs/09-video-plan.md` and `docs/DEMO_SCRIPT.md` still describe **Dewey**, the pure-Three.js street world, "Press E near a crimson spire", and a "100 → 0" Fix-It result. All four are gone or should not be claimed. Both files now carry a dated warning banner at the top pointing here.
-- `docs/10-submission-checklist.md` is the repo's working checklist; this file is the final ordered version. Its Kiro write-up reference has been updated to `docs/11-kiro-writeup.md`.
+- `docs/09-video-plan.md` is an early archive draft referencing Dewey and the pure-Three.js street world; do not follow it. Use `docs/DEMO_SCRIPT.md` and this file.
+- `docs/10-submission-checklist.md` is the repo's working checklist; this file is the final ordered version.
 
-## Part 5 - Resolution of Known Issues from the 2 Dec Live Review (Updated After PR #12–#14)
+## Part 5 - Resolution of Known Issues (Updated Through PR #21 Championship Polish)
 
-All six defects logged during the 2 Dec 2026 (~18:52 GMT) live review have now been resolved and verified in code, tests (`84/84` Vitest + `5/5` Playwright Chromium E2E), and the live production deployment:
-1. **Fix-It planner (FIXED):** Per-element loft/glazing detection, solid-brick cavity exclusion, PIV/MVHR mutual exclusion, non-zero residual risk floor (`RESIDUAL_HAUNT_FLOOR = 8`), glazing wall-U preservation, honest BS 5250 draught-proofing (`+2% RH`), and strict monotonic damp ratchet (`25` unit tests).
-2. **Ground-data strip (FIXED):** Volumetric `m³/m³` soil moisture (`Dry < 0.20`, `Moist 0.20–0.43`, `Waterlogged > 0.43`, `Unavailable` when offline, never cached as zero), England-only EA queries (`NRW Wales` / `SEPA` outside England), and `EA Offline` on timeout (`7` unit tests).
+All six defects from the 2 Dec live review AND every P0/P1 finding from the 5-panel adversarial Kiroween 2026 judge audit have been resolved and verified in code, tests (`104/104` Vitest including `13` `fast-check` PBTs + `5/5` Playwright Chromium E2E), and production:
+1. **Fix-It planner & Physics (FIXED):** Canonical `RISK_THRESHOLDS` across all surfaces, Hukka & Viitanen (1999) cubic `RH_crit`, fixed `"uninsulated"` / sandstone U-value (`2.1 W/m2K`), per-element loft/glazing guards, `humidistat-extractor-fans` + damp-drop-per-pound ranking + outdoor `NO2`/`PM2.5` weighting, and `<8` residual floor enforcement.
+2. **Ground-data strip & 4-Nation Honesty (FIXED):** Volumetric `m³/m³` soil moisture, England-only EA queries (`NRW Wales` / `SEPA Scotland` / `NI Direct`), `GB grid only` for Northern Ireland, and unlocked Scotland/NI Rights, Grants & Wall Sandbox drawer.
 3. **Central-Liverpool empty atlas (FIXED):** `L1 8JQ`, `L1 1JD`, and `L3 5TR` expand transparently up to `1.2 km` to nearest residential EPCs with an explicit `radiusExpansionNote`.
-4. **Awaab gating (FIXED):** `computeAwaabDeadlines` disables English deadlines outside England and cites the Scottish repairing standard / Renting Homes (Wales) Act 2016.
-5. **Production deploy parity (FIXED):** Latest hardened `main` deployed and smoke-verified live on `https://mouldergeist.vercel.app`.
-6. **Live browser verification (FIXED):** Verified in real Chromium across desktop `1440×900`, laptop `1280×720`, and mobile `390×844` (`5/5` Playwright tests + bounding-box non-overlap checks).
+4. **Awaab & Tenure gating (FIXED):** `computeAwaabDeadlines` gates England social housing vs England PRS vs Wales vs Scotland vs Northern Ireland (`Private Tenancies Act (NI) 2022`), paired with editable dark-on-white A4 printable inspection letters (`src/lib/notice-letter.ts`).
+5. **Multilingual Natural Frankenstein Companion Voice (FIXED):** 99+ language Whisper `verbose_json` auto-recognition, Unicode `\p{L}\p{M}\p{N}` echo suppression, adaptive mid-thought pause tolerance, `action: null` companion replies without regex UI hijacks, and warm 1818 Mary Shelley Archivist persona.
+6. **Security, Production Deploy & Live Browser Verification (FIXED):** CSP/HSTS/COOP headers, per-route rate limits + body size limits + `X-Request-Id`, `Dockerfile` `public/` fix, bounded caches, and live Chromium verification across `1440×900`, `1280×720`, and `390×844` (`5/5` Playwright green).

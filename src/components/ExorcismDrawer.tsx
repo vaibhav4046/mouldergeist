@@ -27,7 +27,12 @@ import {
 import { assessUkGrants } from "@/lib/uk-grants";
 import type { UkOpenContext } from "@/lib/uk-open-data";
 import { motionTokens } from "@/lib/motion-tokens";
-import { type SpeechController, speakWithLipSync, stopAllSpeech } from "@/lib/speech-sync";
+import {
+  type SpeechController,
+  registerSpeechStopper,
+  speakWithLipSync,
+  stopAllSpeech,
+} from "@/lib/speech-sync";
 import { assessVttRisk, classifyRiskBand } from "@/lib/vtt-engine";
 import { assessMees2030 } from "@/lib/mees-2030";
 import type {
@@ -212,7 +217,7 @@ export function ExorcismDrawer({
   }, [onClose]);
 
   useEffect(() => {
-    if (runPlanSignal > 0 && selected) {
+    if (runPlanSignal > 0) {
       setTab("autoresearch");
       void runAutoresearch();
     }
@@ -419,12 +424,20 @@ export function ExorcismDrawer({
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
+        let unregisterStopper: (() => void) | null = null;
+        let stoppedOnce = false;
         const stopFn = () => {
+          if (stoppedOnce) return;
+          stoppedOnce = true;
+          unregisterStopper?.();
+          unregisterStopper = null;
           audio.pause();
+          audio.onended = null;
           audio.src = "";
           URL.revokeObjectURL(url);
           setAudioPlaying(false);
         };
+        unregisterStopper = registerSpeechStopper(stopFn);
         speechCtrlRef.current = { stop: stopFn };
         audio.onended = stopFn;
         await audio.play();
@@ -545,10 +558,14 @@ export function ExorcismDrawer({
       ``,
       ...statutoryLines,
       ...fixPlanLines,
-      ``,
-      `## 2030 EPC-C PRS MEES Readiness`,
-      `- 2030 EPC-C readiness (indicative single-metric check for England & Wales private rentals; the confirmed regime is dual-metric under the Home Energy Model): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
-      `- Cap: £${mees.effectiveCapGBP.toLocaleString("en-GB")} (proposed DESNZ PRS MEES max penalty £30,000)`,
+      ...(postcode.isEnglandOrWales && !isNationSandbox
+        ? [
+            ``,
+            `## 2030 EPC-C PRS MEES Readiness`,
+            `- 2030 EPC-C readiness (indicative single-metric check for England & Wales private rentals; the confirmed regime is dual-metric under the Home Energy Model): ${mees.compliant2030 ? "Yes" : "No (below C)"}`,
+            `- Cap: £${mees.effectiveCapGBP.toLocaleString("en-GB")} (proposed DESNZ PRS MEES max penalty £30,000)`,
+          ]
+        : []),
       ...grantLines,
       ``,
       `## Inspection Request Letter`,
@@ -781,6 +798,8 @@ export function ExorcismDrawer({
             {tab === "triage" && (
               <motion.div
                 key="triage"
+                id="drawer-panel-triage"
+                role="tabpanel"
                 data-testid="council-triage-panel"
                 initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -973,6 +992,8 @@ export function ExorcismDrawer({
             {tab === "physics" && (
               <motion.div
                 key="physics"
+                id="drawer-panel-physics"
+                role="tabpanel"
                 initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 1 } : { opacity: 0, y: -4 }}
@@ -1140,6 +1161,8 @@ export function ExorcismDrawer({
             {tab === "autoresearch" && (
               <motion.div
                 key="autoresearch"
+                id="drawer-panel-autoresearch"
+                role="tabpanel"
                 initial={reduce ? { opacity: 1 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 1 } : { opacity: 0, y: -4 }}
@@ -1495,23 +1518,25 @@ export function ExorcismDrawer({
                   </div>
                 )}
 
-                <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display text-xs font-bold text-[#94C79E]">
-                      2030 EPC-C Readiness (indicative)
-                    </span>
-                    <span className="font-mono-num text-[11px] text-[#C9BEA8]">
-                      1 Oct 2030
-                    </span>
+                {postcode.isEnglandOrWales && !isNationSandbox && (
+                  <div className="rounded-xl border border-[#F2E9D8]/18 bg-[#120D1A]/85 p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-display text-xs font-bold text-[#94C79E]">
+                        2030 EPC-C Readiness (indicative)
+                      </span>
+                      <span className="font-mono-num text-[11px] text-[#C9BEA8]">
+                        1 Oct 2030
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#1B1328]">
+                      <div
+                        className={`h-full ${mees.compliant2030 ? "bg-[#4A7C59]" : "bg-[#D9641A]"}`}
+                        style={{ width: `${Math.min(100, mees.currentScore)}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 text-[11px] text-[#E5DAC7]">{mees.exemptionNote}</p>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#1B1328]">
-                    <div
-                      className={`h-full ${mees.compliant2030 ? "bg-[#4A7C59]" : "bg-[#D9641A]"}`}
-                      style={{ width: `${Math.min(100, mees.currentScore)}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[11px] text-[#E5DAC7]">{mees.exemptionNote}</p>
-                </div>
+                )}
 
                 <div className="no-print grid grid-cols-2 gap-2">
                   <button

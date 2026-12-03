@@ -102,7 +102,7 @@ EPC fabric strings
   Haunt Score (0–100)     [normalised]
 ```
 
-Slider change → Web Worker → recompute from Tsi step downward → update UI.
+Slider change -> synchronous client-side `useMemo` recomputation (`assessVttRisk`) -> update UI & Three.js mist plumes.
 
 ---
 

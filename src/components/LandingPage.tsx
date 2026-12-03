@@ -26,7 +26,7 @@ import {
   speakWithLipSync,
   stopAllSpeech,
 } from "@/lib/speech-sync";
-import { assessVttRisk } from "@/lib/vtt-engine";
+import { assessVttRisk, saturationVapourPressurePa } from "@/lib/vtt-engine";
 
 const QUICK_POSTCODES = [
   { code: "L15 3JA", city: "Liverpool" },
@@ -99,16 +99,23 @@ export function LandingPage() {
     );
   }
 
-  // Drive landing warmth dial with real ISO 13788 wall physics (7°C outside, 62% indoor RH, uninsulated solid brick)
+  // Drive landing warmth dial with real ISO 13788 wall physics conserving absolute vapour load
+  // anchored at 20°C, 48% indoor RH (so cooling a room raises RH and cold-corner condensation risk).
+  const refVapourPa = 0.48 * saturationVapourPressurePa(20);
+  const previewIndoorRh = Math.min(
+    85,
+    Math.max(40, Math.round((refVapourPa / saturationVapourPressurePa(miniTemp)) * 100)),
+  );
   const previewVtt = assessVttRisk({
     wallDescription: "Solid brick, as built, no insulation (assumed)",
-    indoor: { indoorTempC: miniTemp, indoorRhPct: 62 },
+    indoor: { indoorTempC: miniTemp, indoorRhPct: previewIndoorRh },
     outdoorTempC: 7,
     outdoorRhPct: 84,
     hourlyForecast: [],
   });
   const previewSurfaceRh = Math.round(previewVtt.surfaceRhPct);
-  const previewHighRisk = previewSurfaceRh >= Math.round(previewVtt.rhCritPct);
+  const previewRhCrit = Math.round(previewVtt.rhCritPct);
+  const previewHighRisk = previewSurfaceRh >= previewRhCrit;
 
   return (
     <div className="relative min-h-screen bg-[#120D1A] text-[#F2E9D8] selection:bg-[#D9641A]/35">
@@ -431,7 +438,7 @@ export function LandingPage() {
                   <span>22°C (Warm room)</span>
                 </div>
                 <p className="mt-1 font-mono-num text-[10.5px] text-[#52475A]">
-                  ISO 13788 solid brick (U=2.1) · 7°C outside · 62% indoor RH · Corner{" "}
+                  ISO 13788 solid brick (U=2.1) · 7°C outside · {previewIndoorRh}% indoor RH · Corner{" "}
                   {previewVtt.surfaceTempC.toFixed(1)}°C
                 </p>
 
@@ -444,7 +451,7 @@ export function LandingPage() {
                 >
                   <span className="font-semibold">
                     {previewHighRisk
-                      ? "Cold corner crosses 80%: condensation risk climbs"
+                      ? `Cold corner crosses ${previewRhCrit}%: condensation risk climbs`
                       : "Surface stays dry. Lower heating spikes wall risk"}
                   </span>
                   <span className="font-mono-num ml-3 shrink-0 text-sm font-bold">

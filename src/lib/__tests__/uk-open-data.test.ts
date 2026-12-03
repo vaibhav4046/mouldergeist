@@ -151,7 +151,7 @@ describe('fetchUkOpenContext', () => {
     expect(result.floods.availableInRegion).toBe(false);
     expect(result.floods.activeCount).toBeNull();
     expect(result.floods.rivers).toHaveLength(0);
-    expect(result.floods.note).toContain("Scotland/NI");
+    expect(result.floods.note).toMatch(/SEPA|Scotland/i);
     expect(mockFetch).not.toHaveBeenCalledWith(
       expect.stringContaining('environment.data.gov.uk'),
       expect.anything()

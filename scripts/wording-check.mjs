@@ -1,1 +1,33 @@
-Ly8gU2NhbnMgVUkgc291cmNlIGZvciB3b3JkcyB0aGUgbGVnYWwtdG9uZSBzdGVlcmluZyBmaWxlIGJhbnMuCi8vIEV4aXRzIDEgd2l0aCBmaWxlOmxpbmUgZm9yIGVhY2ggaGl0LiBObyBkZXBlbmRlbmNpZXMuCmltcG9ydCB7IHJlYWRkaXJTeW5jLCByZWFkRmlsZVN5bmMsIHN0YXRTeW5jLCBleGlzdHNTeW5jIH0gZnJvbSAibm9kZTpmcyI7CmltcG9ydCB7IGpvaW4gfSBmcm9tICJub2RlOnBhdGgiOwppbXBvcnQgeyBCQU5ORUQgfSBmcm9tICIuL2Jhbm5lZC13b3JkaW5nLm1qcyI7Cgpjb25zdCBST09UUyA9IFsic3JjL2FwcCIsICJzcmMvY29tcG9uZW50cyJdOwpjb25zdCBoaXRzID0gW107CgpmdW5jdGlvbiB3YWxrKGRpcikgewogIGZvciAoY29uc3QgbmFtZSBvZiByZWFkZGlyU3luYyhkaXIpKSB7CiAgICBjb25zdCBwID0gam9pbihkaXIsIG5hbWUpOwogICAgaWYgKHN0YXRTeW5jKHApLmlzRGlyZWN0b3J5KCkpIHdhbGsocCk7CiAgICBlbHNlIGlmICgvXC4odHN4P3xtZHg/KSQvLnRlc3QobmFtZSkpIHNjYW4ocCk7CiAgfQp9CgpmdW5jdGlvbiBzY2FuKGZpbGUpIHsKICByZWFkRmlsZVN5bmMoZmlsZSwgInV0ZjgiKQogICAgLnNwbGl0KC9ccj9cbi8pCiAgICAuZm9yRWFjaCgobGluZSwgaSkgPT4gewogICAgICBpZiAobGluZS5pbmNsdWRlcygid29yZGluZy1jaGVjazogYWxsb3ciKSkgcmV0dXJuOwogICAgICBmb3IgKGNvbnN0IHJlIG9mIEJBTk5FRCkgaWYgKHJlLnRlc3QobGluZSkpIGhpdHMucHVzaChgJHtmaWxlfToke2kgKyAxfTogJHtsaW5lLnRyaW0oKX1gKTsKICAgIH0pOwp9Cgpmb3IgKGNvbnN0IHJvb3Qgb2YgUk9PVFMpIGlmIChleGlzdHNTeW5jKHJvb3QpKSB3YWxrKHJvb3QpOwoKaWYgKGhpdHMubGVuZ3RoKSB7CiAgY29uc29sZS5lcnJvcigiQmFubmVkIHdvcmRpbmcgZm91bmQgKHNlZSAua2lyby9zdGVlcmluZy9sZWdhbC10b25lLm1kKTpcbiIgKyBoaXRzLmpvaW4oIlxuIikpOwogIHByb2Nlc3MuZXhpdCgxKTsKfQpjb25zb2xlLmxvZygid29yZGluZy1jaGVjayBvayIpOwo=
+// Scans UI source for words the legal-tone steering file bans.
+// Exits 1 with file:line for each hit. No dependencies.
+import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { BANNED } from "./banned-wording.mjs";
+
+const ROOTS = ["src/app", "src/components"];
+const hits = [];
+
+function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (/\.(tsx?|mdx?)$/.test(name)) scan(p);
+  }
+}
+
+function scan(file) {
+  readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      if (line.includes("wording-check: allow")) return;
+      for (const re of BANNED) if (re.test(line)) hits.push(`${file}:${i + 1}: ${line.trim()}`);
+    });
+}
+
+for (const root of ROOTS) if (existsSync(root)) walk(root);
+
+if (hits.length) {
+  console.error("Banned wording found (see .kiro/steering/legal-tone.md):\n" + hits.join("\n"));
+  process.exit(1);
+}
+console.log("wording-check ok");

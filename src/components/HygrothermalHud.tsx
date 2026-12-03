@@ -1,1 +1,223 @@
-InVzZSBjbGllbnQiOwoKaW1wb3J0IHsgRHJvcEhhbGZCb3R0b20sIExpZ2h0bmluZywgTWFwUGluQXJlYSwgUGxhbnQsIFRoZXJtb21ldGVyQ29sZCwgV2F2ZXMsIFdpbmQgfSBmcm9tICJAcGhvc3Bob3ItaWNvbnMvcmVhY3QiOwppbXBvcnQgdHlwZSB7IEluZG9vckFzc3VtcHRpb25zLCBQb3N0Y29kZUluZm8sIFdlYXRoZXJTbmFwc2hvdCB9IGZyb20gIkAvbGliL3R5cGVzIjsKaW1wb3J0IHsgZGVzY3JpYmVGbG9vZHMgfSBmcm9tICJAL2xpYi9mbG9vZC1sYWJlbHMiOwppbXBvcnQgdHlwZSB7IFVrT3BlbkNvbnRleHQgfSBmcm9tICJAL2xpYi91ay1vcGVuLWRhdGEiOwoKaW50ZXJmYWNlIEh5Z3JvdGhlcm1hbEh1ZFByb3BzIHsKICB3ZWF0aGVyOiBXZWF0aGVyU25hcHNob3Q7CiAgYXNzdW1wdGlvbnM6IEluZG9vckFzc3VtcHRpb25zOwogIHBvc3Rjb2RlPzogUG9zdGNvZGVJbmZvOwogIHVrQ29udGV4dD86IFVrT3BlbkNvbnRleHQgfCBudWxsOwogIG9uSW5kb29yVGVtcENoYW5nZTogKHRlbXBDOiBudW1iZXIpID0+IHZvaWQ7CiAgb25JbmRvb3JSaENoYW5nZTogKHJoUGN0OiBudW1iZXIpID0+IHZvaWQ7Cn0KCmV4cG9ydCBmdW5jdGlvbiBIeWdyb3RoZXJtYWxIdWQoewogIHdlYXRoZXIsCiAgYXNzdW1wdGlvbnMsCiAgcG9zdGNvZGUsCiAgdWtDb250ZXh0LAogIG9uSW5kb29yVGVtcENoYW5nZSwKICBvbkluZG9vclJoQ2hhbmdlLAp9OiBIeWdyb3RoZXJtYWxIdWRQcm9wcykgewogIGNvbnN0IGFxID0gdWtDb250ZXh0Py5haXJRdWFsaXR5OwogIGNvbnN0IGVsZXZhdGVkQWlyID0KICAgIGFxPy5hdmFpbGFibGUgJiYKICAgICgoYXEubm8yVWdNMyAhPT0gbnVsbCAmJiBhcS5ubzJVZ00zID4gMjUpIHx8IChhcS5wbTI1VWdNMyAhPT0gbnVsbCAmJiBhcS5wbTI1VWdNMyA+IDE1KSk7CiAgY29uc3QgaW1kUHJpb3JpdHkgPSB0eXBlb2YgcG9zdGNvZGU/LmltZERlY2lsZSA9PT0gIm51bWJlciIgJiYgcG9zdGNvZGUuaW1kRGVjaWxlIDw9IDI7CiAgcmV0dXJuICgKICAgIDxzZWN0aW9uCiAgICAgIGFyaWEtbGFiZWw9Ik91dHNpZGUgd2VhdGhlciwgVUsgb3BlbiBjb250ZXh0LCBhbmQgaG9tZSB3YXJtdGggc2ltdWxhdG9yIgogICAgICBjbGFzc05hbWU9Imtpcm8tZ2xhc3Mgbm8tcHJpbnQgei0xMCB3LWZ1bGwgcm91bmRlZC14bCBwLTIuNSBzaGFkb3ctMnhsIHNtOnctWzI2NHB4XSAyeGw6dy1bMjkycHhdIDJ4bDpwLTMuNSIKICAgID4KICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiBnYXAtMiBib3JkZXItYiBib3JkZXItWyNGMkU5RDhdLzE2IHBiLTEuNSI+CiAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJmb250LWRpc3BsYXkgaW5saW5lLWZsZXggaXRlbXMtY2VudGVyIGdhcC0xLjUgd2hpdGVzcGFjZS1ub3dyYXAgdGV4dC14cyBmb250LWJvbGQgdGV4dC1bI0YyRTlEOF0iPgogICAgICAgICAgPFRoZXJtb21ldGVyQ29sZCBzaXplPXsxNH0gd2VpZ2h0PSJkdW90b25lIiBjbGFzc05hbWU9InNocmluay0wIHRleHQtWyNFODdBMkVdIiAvPgogICAgICAgICAgT3V0c2lkZSBBaXIKICAgICAgICA8L3NwYW4+CiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9ImZvbnQtbW9uby1udW0gd2hpdGVzcGFjZS1ub3dyYXAgdGV4dC1bMTAuNXB4XSB0ZXh0LVsjREREM0MwXSI+CiAgICAgICAgICAgIHt3ZWF0aGVyLmRhdGFTb3VyY2UgPT09ICJsaXZlLW9wZW4tbWV0ZW8iID8gIk9wZW4tTWV0ZW8gTGl2ZSIgOiAiQ2FjaGVkIn0KICAgICAgICAgIDwvc3Bhbj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgPGRpdiBjbGFzc05hbWU9Im10LTIgZ3JpZCBncmlkLWNvbHMtMyBnYXAtMS41IHRleHQtY2VudGVyIj4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJyb3VuZGVkLWxnIGJvcmRlciBib3JkZXItWyNGMkU5RDhdLzE2IGJnLVsjMTIwRDFBXS84NSBwLTEuNSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmb250LW1vbm8tbnVtIHRleHQteHMgZm9udC1ib2xkIHRleHQtWyM5NEM3OUVdIj4KICAgICAgICAgICAgICB7d2VhdGhlci5jdXJyZW50LnRlbXBDLnRvRml4ZWQoMSl9wrBDCiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0idGV4dC1bMTAuNXB4XSB0ZXh0LVsjREREM0MwXSI+T3V0c2lkZTwvZGl2PgogICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLVsjRjJFOUQ4XS8xNiBiZy1bIzEyMEQxQV0vODUgcC0xLjUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZm9udC1tb25vLW51bSB0ZXh0LXhzIGZvbnQtYm9sZCB0ZXh0LVsjRTg3QTJFXSI+CiAgICAgICAgICAgICAge01hdGgucm91bmQod2VhdGhlci5jdXJyZW50LnJoUGN0KX0lCiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0idGV4dC1bMTAuNXB4XSB0ZXh0LVsjREREM0MwXSI+QWlyIERhbXA8L2Rpdj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9InJvdW5kZWQtbGcgYm9yZGVyIGJvcmRlci1bI0YyRTlEOF0vMTYgYmctWyMxMjBEMUFdLzg1IHAtMS41Ij4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZvbnQtbW9uby1udW0gdGV4dC14cyBmb250LWJvbGQgdGV4dC1bI0ZGRkZGRl0iPgogICAgICAgICAgICAgIHt3ZWF0aGVyLmN1cnJlbnQuZGV3UG9pbnRDLnRvRml4ZWQoMSl9wrBDCiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0idGV4dC1bMTAuNXB4XSB0ZXh0LVsjREREM0MwXSI+TWlzdCBUZW1wPC9kaXY+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgey8qIExpdmUgRW5nbGFuZCAmIFdhbGVzIEVudmlyb25tZW50IEFnZW5jeSArIFNvaWwgKyBOYXRpb25hbCBHcmlkIFN0cmlwICovfQogICAgICAgIDxkaXYKICAgICAgICAgIGRhdGEtdGVzdGlkPSJ1ay1jb250ZXh0LXN0cmlwIgogICAgICAgICAgY2xhc3NOYW1lPSJtdC0xLjUgZ3JpZCBncmlkLWNvbHMtMyBnYXAtMS41IHRleHQtY2VudGVyIgogICAgICAgID4KICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJyb3VuZGVkLWxnIGJvcmRlciBib3JkZXItWyNGMkU5RDhdLzE0IGJnLVsjMTIwRDFBXS84NSBwLTEuNSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMSB0ZXh0LVsxMC41cHhdIGZvbnQtYm9sZCB0ZXh0LVsjRkZGRkZGXSI+CiAgICAgICAgICAgICAgPFdhdmVzIHNpemU9ezEyfSB3ZWlnaHQ9ImR1b3RvbmUiIGNsYXNzTmFtZT0idGV4dC1bI0JGQjBFOF0iIC8+CiAgICAgICAgICAgICAge3VrQ29udGV4dCA/IGRlc2NyaWJlRmxvb2RzKHVrQ29udGV4dC5mbG9vZHMpLnRpbGVMYWJlbCA6ICIuLi4ifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InRydW5jYXRlIHRleHQtWzEwcHhdIHRleHQtWyNEREQzQzBdIj4KICAgICAgICAgICAgICB7dWtDb250ZXh0ID8gZGVzY3JpYmVGbG9vZHModWtDb250ZXh0LmZsb29kcykudGlsZVN1YmxpbmUgOiAiRmxvb2RzIn0KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8L2Rpdj4KCiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0icm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLVsjRjJFOUQ4XS8xNCBiZy1bIzEyMEQxQV0vODUgcC0xLjUiPgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0iZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgZ2FwLTEgdGV4dC1bMTAuNXB4XSBmb250LWJvbGQgdGV4dC1bIzk0Qzc5RV0iPgogICAgICAgICAgICAgIDxQbGFudCBzaXplPXsxMn0gd2VpZ2h0PSJkdW90b25lIiAvPgogICAgICAgICAgICAgIHt1a0NvbnRleHQKICAgICAgICAgICAgICAgID8gdWtDb250ZXh0Lmdyb3VuZC53ZXRuZXNzTGFiZWwucmVwbGFjZSgiIHNvaWwiLCAiIikKICAgICAgICAgICAgICAgIDogIi4uLiJ9CiAgICAgICAgICAgIDwvZGl2PgogICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT0idGV4dC1bMTBweF0gdGV4dC1bI0RERDNDMF0iPgogICAgICAgICAgICAgIHt1a0NvbnRleHQKICAgICAgICAgICAgICAgID8gdWtDb250ZXh0Lmdyb3VuZC5zb2lsTW9pc3R1cmVNMyAhPT0gbnVsbAogICAgICAgICAgICAgICAgICA/IGAke3VrQ29udGV4dC5ncm91bmQuc29pbE1vaXN0dXJlTTMudG9GaXhlZCgyKX0gbcKzL23Cs2AKICAgICAgICAgICAgICAgICAgOiAiT2ZmbGluZSIKICAgICAgICAgICAgICAgIDogIlRvcHNvaWwifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDwvZGl2PgoKICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJyb3VuZGVkLWxnIGJvcmRlciBib3JkZXItWyNGMkU5RDhdLzE0IGJnLVsjMTIwRDFBXS84NSBwLTEuNSI+CiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPSJmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWNlbnRlciBnYXAtMSB0ZXh0LVsxMC41cHhdIGZvbnQtYm9sZCB0ZXh0LVsjRkZCMzdBXSI+CiAgICAgICAgICAgICAgPExpZ2h0bmluZyBzaXplPXsxMn0gd2VpZ2h0PSJkdW90b25lIiAvPgogICAgICAgICAgICAgIHt1a0NvbnRleHQgJiYgdWtDb250ZXh0LmdyaWQuY2xlYW5FbmVyZ3lQY3QgIT09IG51bGwKICAgICAgICAgICAgICAgID8gYCR7TWF0aC5taW4oMTAwLCBNYXRoLnJvdW5kKHVrQ29udGV4dC5ncmlkLmNsZWFuRW5lcmd5UGN0KSl9JSBDbGVhbmAKICAgICAgICAgICAgICAgIDogdWtDb250ZXh0Py5ncmlkLmluZGV4ID8/ICIuLi4ifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InRleHQtWzEwcHhdIHRleHQtWyNEREQzQzBdIj5VSyBHcmlkPC9kaXY+CiAgICAgICAgICA8L2Rpdj4KICAgICAgICA8L2Rpdj4KCiAgICAgICAgey8qIExpdmUgT3V0ZG9vciBBaXIgUXVhbGl0eSAoTk8yIC8gUE0yLjUpICsgT05TIElNRCBEZXByaXZhdGlvbiBTdHJpcCAqL30KICAgICAgICA8ZGl2IGNsYXNzTmFtZT0ibXQtMS41IGdyaWQgZ3JpZC1jb2xzLTIgZ2FwLTEuNSB0ZXh0LWNlbnRlciI+CiAgICAgICAgICA8ZGl2CiAgICAgICAgICAgIGRhdGEtdGVzdGlkPSJodWQtYWlyLXF1YWxpdHkiCiAgICAgICAgICAgIHRpdGxlPXthcT8ud2luZG93QWR2aWNlID8/ICJMaXZlIE9wZW4tTWV0ZW8gb3V0ZG9vciBhaXIgcXVhbGl0eSJ9CiAgICAgICAgICAgIGNsYXNzTmFtZT17YHJvdW5kZWQtbGcgYm9yZGVyIGJnLVsjMTIwRDFBXS84NSBwLTEuNSAkewogICAgICAgICAgICAgIGVsZXZhdGVkQWlyID8gImJvcmRlci1bI0Q5NjQxQV0vNTUiIDogImJvcmRlci1bI0YyRTlEOF0vMTQiCiAgICAgICAgICAgIH1gfQogICAgICAgICAgPgogICAgICAgICAgICA8ZGl2CiAgICAgICAgICAgICAgY2xhc3NOYW1lPXtgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXIgZ2FwLTEgd2hpdGVzcGFjZS1ub3dyYXAgdGV4dC1bMTAuNXB4XSBmb250LWJvbGQgJHsKICAgICAgICAgICAgICAgIGVsZXZhdGVkQWlyID8gInRleHQtWyNGRkIzN0FdIiA6ICJ0ZXh0LVsjOTRDNzlFXSIKICAgICAgICAgICAgICB9YH0KICAgICAgICAgICAgPgogICAgICAgICAgICAgIDxXaW5kIHNpemU9ezEyfSB3ZWlnaHQ9ImR1b3RvbmUiIGNsYXNzTmFtZT0ic2hyaW5rLTAiIC8+CiAgICAgICAgICAgICAge2FxPy5hdmFpbGFibGUKICAgICAgICAgICAgICAgID8gYXEubm8yVWdNMyAhPT0gbnVsbAogICAgICAgICAgICAgICAgICA/IGBOTzIgJHtNYXRoLnJvdW5kKGFxLm5vMlVnTTMpfSDCtyAke2FxLmJhbmQgPT09ICJNb2RlcmF0ZSIgPyAiTW9kIiA6IGFxLmJhbmQgPT09ICJWZXJ5IFBvb3IiID8gIlYuUG9vciIgOiBhcS5iYW5kfWAKICAgICAgICAgICAgICAgICAgOiBhcS5iYW5kCiAgICAgICAgICAgICAgICA6ICIuLi4ifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InRydW5jYXRlIHRleHQtWzEwcHhdIHRleHQtWyNEREQzQzBdIj4KICAgICAgICAgICAgICB7YXE/LmF2YWlsYWJsZSAmJiBhcS5wbTI1VWdNMyAhPT0gbnVsbAogICAgICAgICAgICAgICAgPyBgUE0yLjUgJHthcS5wbTI1VWdNMy50b0ZpeGVkKDEpfSB1Zy9tM2AKICAgICAgICAgICAgICAgIDogIk91dGRvb3IgQWlyIn0KICAgICAgICAgICAgPC9kaXY+CiAgICAgICAgICA8L2Rpdj4KCiAgICAgICAgICA8ZGl2CiAgICAgICAgICAgIGRhdGEtdGVzdGlkPSJodWQtaW1kLWJhZGdlIgogICAgICAgICAgICB0aXRsZT17CiAgICAgICAgICAgICAgcG9zdGNvZGU/LmltZFJhbmsKICAgICAgICAgICAgICAgID8gYCR7cG9zdGNvZGUuaW1kU2NhbGVOYW1lfTogUmFuayAke3Bvc3Rjb2RlLmltZFJhbmsudG9Mb2NhbGVTdHJpbmcoImVuLUdCIil9IC8gJHtwb3N0Y29kZS5pbWRTY2FsZVRvdGFsPy50b0xvY2FsZVN0cmluZygiZW4tR0IiKX0ke3Bvc3Rjb2RlLm5oc0hlYWx0aEJvYXJkID8gYCB8ICR7cG9zdGNvZGUubmhzSGVhbHRoQm9hcmR9YCA6ICIifWAKICAgICAgICAgICAgICAgIDogIk9OUyBJbmRleCBvZiBNdWx0aXBsZSBEZXByaXZhdGlvbiIKICAgICAgICAgICAgfQogICAgICAgICAgICBjbGFzc05hbWU9e2Byb3VuZGVkLWxnIGJvcmRlciBiZy1bIzEyMEQxQV0vODUgcC0xLjUgJHsKICAgICAgICAgICAgICBpbWRQcmlvcml0eSA/ICJib3JkZXItWyNCODNCNTZdLzYwIiA6ICJib3JkZXItWyNGMkU5RDhdLzE0IgogICAgICAgICAgICB9YH0KICAgICAgICAgID4KICAgICAgICAgICAgPGRpdgogICAgICAgICAgICAgIGNsYXNzTmFtZT17YGZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktY2VudGVyIGdhcC0xIHRleHQtWzEwLjVweF0gZm9udC1ib2xkICR7CiAgICAgICAgICAgICAgICBpbWRQcmlvcml0eSA/ICJ0ZXh0LVsjRjA4Q0EyXSIgOiAidGV4dC1bI0JGQjBFOF0iCiAgICAgICAgICAgICAgfWB9CiAgICAgICAgICAgID4KICAgICAgICAgICAgICA8TWFwUGluQXJlYSBzaXplPXsxMn0gd2VpZ2h0PSJkdW90b25lIiAvPgogICAgICAgICAgICAgIHtwb3N0Y29kZT8uaW1kRGVjaWxlCiAgICAgICAgICAgICAgICA/IGBEZWNpbGUgJHtwb3N0Y29kZS5pbWREZWNpbGV9LzEwYAogICAgICAgICAgICAgICAgOiBwb3N0Y29kZT8uYWRtaW5XYXJkID8/IHBvc3Rjb2RlPy5hZG1pbkRpc3RyaWN0ID8/ICIuLi4ifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9InRydW5jYXRlIHRleHQtWzEwcHhdIHRleHQtWyNEREQzQzBdIj4KICAgICAgICAgICAgICB7cG9zdGNvZGU/LmltZFNjYWxlTmFtZSA/PyAiT05TIFdhcmQifQogICAgICAgICAgICA8L2Rpdj4KICAgICAgICAgIDwvZGl2PgogICAgICAgIDwvZGl2PgoKICAgICAgey8qIFBsYWluLUVuZ2xpc2ggSG9tZSBXYXJtdGggU2ltdWxhdG9yICovfQogICAgICA8ZGl2IGNsYXNzTmFtZT0ibXQtMi41IGJvcmRlci10IGJvcmRlci1bI0YyRTlEOF0vMTYgcHQtMiI+CiAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXggaXRlbXMtY2VudGVyIGp1c3RpZnktYmV0d2VlbiBnYXAtMiI+CiAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9ImZvbnQtZGlzcGxheSBpbmxpbmUtZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTEgdGV4dC14cyBmb250LWJvbGQgdGV4dC1bI0YyRTlEOF0iPgogICAgICAgICAgICA8RHJvcEhhbGZCb3R0b20gc2l6ZT17MTR9IHdlaWdodD0iZHVvdG9uZSIgY2xhc3NOYW1lPSJ0ZXh0LVsjRTg3QTJFXSIgLz4KICAgICAgICAgICAgSG9tZSBIZWF0aW5nIERpYWwKICAgICAgICAgIDwvc3Bhbj4KICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iZm9udC1tb25vLW51bSB0ZXh0LVsxMHB4XSB0ZXh0LVsjOTRDNzlFXSI+CiAgICAgICAgICAgIExpdmUgTWFwIFVwZGF0ZQogICAgICAgICAgPC9zcGFuPgogICAgICAgIDwvZGl2PgoKICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPSJtdC0xLjUgYmxvY2siPgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXgganVzdGlmeS1iZXR3ZWVuIHRleHQteHMiPgogICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9InRleHQtWyNDOUJFQThdIj5Ib21lIFdhcm10aDwvc3Bhbj4KICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPSJmb250LW1vbm8tbnVtIGZvbnQtYm9sZCB0ZXh0LVsjRjJFOUQ4XSI+CiAgICAgICAgICAgICAge2Fzc3VtcHRpb25zLmluZG9vclRlbXBDLnRvRml4ZWQoMSl9wrBDCiAgICAgICAgICAgIDwvc3Bhbj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGlucHV0CiAgICAgICAgICAgIHR5cGU9InJhbmdlIgogICAgICAgICAgICBtaW49ezEyfQogICAgICAgICAgICBtYXg9ezIyfQogICAgICAgICAgICBzdGVwPXswLjV9CiAgICAgICAgICAgIHZhbHVlPXthc3N1bXB0aW9ucy5pbmRvb3JUZW1wQ30KICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBvbkluZG9vclRlbXBDaGFuZ2UoTnVtYmVyKGUudGFyZ2V0LnZhbHVlKSl9CiAgICAgICAgICAgIGFyaWEtbGFiZWw9IkhvbWUgd2FybXRoIHRlbXBlcmF0dXJlIGluIGRlZ3JlZXMgQ2Vsc2l1cyIKICAgICAgICAgICAgZGF0YS10ZXN0aWQ9ImluZG9vci10ZW1wLXNsaWRlciIKICAgICAgICAgICAgY2xhc3NOYW1lPSJtdC0xIHctZnVsbCBhY2NlbnQtWyM2RDRFQzJdIgogICAgICAgICAgLz4KICAgICAgICA8L2xhYmVsPgoKICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPSJtdC0xLjUgYmxvY2siPgogICAgICAgICAgPGRpdiBjbGFzc05hbWU9ImZsZXgganVzdGlmeS1iZXR3ZWVuIHRleHQteHMiPgogICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9InRleHQtWyNDOUJFQThdIj5JbmRvb3IgTW9pc3R1cmU8L3NwYW4+CiAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT0iZm9udC1tb25vLW51bSBmb250LWJvbGQgdGV4dC1bI0U4N0EyRV0iPgogICAgICAgICAgICAgIHtNYXRoLnJvdW5kKGFzc3VtcHRpb25zLmluZG9vclJoUGN0KX0lCiAgICAgICAgICAgIDwvc3Bhbj4KICAgICAgICAgIDwvZGl2PgogICAgICAgICAgPGlucHV0CiAgICAgICAgICAgIHR5cGU9InJhbmdlIgogICAgICAgICAgICBtaW49ezQwfQogICAgICAgICAgICBtYXg9ezg1fQogICAgICAgICAgICBzdGVwPXsxfQogICAgICAgICAgICB2YWx1ZT17YXNzdW1wdGlvbnMuaW5kb29yUmhQY3R9CiAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gb25JbmRvb3JSaENoYW5nZShOdW1iZXIoZS50YXJnZXQudmFsdWUpKX0KICAgICAgICAgICAgYXJpYS1sYWJlbD0iSW5kb29yIG1vaXN0dXJlIHBlcmNlbnRhZ2UiCiAgICAgICAgICAgIGRhdGEtdGVzdGlkPSJpbmRvb3Itcmgtc2xpZGVyIgogICAgICAgICAgICBjbGFzc05hbWU9Im10LTEgdy1mdWxsIGFjY2VudC1bI0Q5NjQxQV0iCiAgICAgICAgICAvPgogICAgICAgIDwvbGFiZWw+CgogICAgICAgIHthc3N1bXB0aW9ucy5pbmRvb3JUZW1wQyA8IDE4ICYmICgKICAgICAgICAgIDxwIGNsYXNzTmFtZT0ibXQtMiByb3VuZGVkLWxnIGJvcmRlciBib3JkZXItWyNEOTY0MUFdLzUwIGJnLVsjMTIwRDFBXS84NSBweC0yLjUgcHktMS41IHRleHQtWzExcHhdIGxlYWRpbmctc251ZyB0ZXh0LVsjRkZCMzdBXSI+CiAgICAgICAgICAgIEJlbG93IDE4wrBDOiBjb2xkIHJvb21zIGNoaWxsIG9sZCBicmljayB3YWxscyBhbmQgcmVmbGVjdCBoZWF0aW5nIGNvc3QsIG5ldmVyIGJsYW1lLgogICAgICAgICAgPC9wPgogICAgICAgICl9CiAgICAgIDwvZGl2PgogICAgPC9zZWN0aW9uPgogICk7Cn0K
+"use client";
+
+import { DropHalfBottom, Lightning, MapPinArea, Plant, ThermometerCold, Waves, Wind } from "@phosphor-icons/react";
+import type { IndoorAssumptions, PostcodeInfo, WeatherSnapshot } from "@/lib/types";
+import { describeFloods } from "@/lib/flood-labels";
+import type { UkOpenContext } from "@/lib/uk-open-data";
+
+interface HygrothermalHudProps {
+  weather: WeatherSnapshot;
+  assumptions: IndoorAssumptions;
+  postcode?: PostcodeInfo;
+  ukContext?: UkOpenContext | null;
+  onIndoorTempChange: (tempC: number) => void;
+  onIndoorRhChange: (rhPct: number) => void;
+}
+
+export function HygrothermalHud({
+  weather,
+  assumptions,
+  postcode,
+  ukContext,
+  onIndoorTempChange,
+  onIndoorRhChange,
+}: HygrothermalHudProps) {
+  const aq = ukContext?.airQuality;
+  const elevatedAir =
+    aq?.available &&
+    ((aq.no2UgM3 !== null && aq.no2UgM3 > 25) || (aq.pm25UgM3 !== null && aq.pm25UgM3 > 15));
+  const imdPriority = typeof postcode?.imdDecile === "number" && postcode.imdDecile <= 2;
+  return (
+    <section
+      aria-label="Outside weather, UK open context, and home warmth simulator"
+      className="kiro-glass no-print z-10 w-full rounded-xl p-2.5 shadow-2xl sm:w-[264px] 2xl:w-[292px] 2xl:p-3.5"
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-[#F2E9D8]/16 pb-1.5">
+        <span className="font-display inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-[#F2E9D8]">
+          <ThermometerCold size={14} weight="duotone" className="shrink-0 text-[#E87A2E]" />
+          Outside Air
+        </span>
+          <span className="font-mono-num whitespace-nowrap text-[10.5px] text-[#DDD3C0]">
+            {weather.dataSource === "live-open-meteo" ? "Open-Meteo Live" : "Cached"}
+          </span>
+        </div>
+
+        <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#94C79E]">
+              {weather.current.tempC.toFixed(1)}°C
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Outside</div>
+          </div>
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#E87A2E]">
+              {Math.round(weather.current.rhPct)}%
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Air Damp</div>
+          </div>
+          <div className="rounded-lg border border-[#F2E9D8]/16 bg-[#120D1A]/85 p-1.5">
+            <div className="font-mono-num text-xs font-bold text-[#FFFFFF]">
+              {weather.current.dewPointC.toFixed(1)}°C
+            </div>
+            <div className="text-[10.5px] text-[#DDD3C0]">Mist Temp</div>
+          </div>
+        </div>
+
+        {/* Live England & Wales Environment Agency + Soil + National Grid Strip */}
+        <div
+          data-testid="uk-context-strip"
+          className="mt-1.5 grid grid-cols-3 gap-1.5 text-center"
+        >
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#FFFFFF]">
+              <Waves size={12} weight="duotone" className="text-[#BFB0E8]" />
+              {ukContext ? describeFloods(ukContext.floods).tileLabel : "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {ukContext ? describeFloods(ukContext.floods).tileSubline : "Floods"}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#94C79E]">
+              <Plant size={12} weight="duotone" />
+              {ukContext
+                ? ukContext.ground.wetnessLabel.replace(" soil", "")
+                : "..."}
+            </div>
+            <div className="text-[10px] text-[#DDD3C0]">
+              {ukContext
+                ? ukContext.ground.soilMoistureM3 !== null
+                  ? `${ukContext.ground.soilMoistureM3.toFixed(2)} m³/m³`
+                  : "Offline"
+                : "Topsoil"}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#F2E9D8]/14 bg-[#120D1A]/85 p-1.5">
+            <div className="flex items-center justify-center gap-1 text-[10.5px] font-bold text-[#FFB37A]">
+              <Lightning size={12} weight="duotone" />
+              {ukContext && ukContext.grid.cleanEnergyPct !== null
+                ? `${Math.min(100, Math.round(ukContext.grid.cleanEnergyPct))}% Clean`
+                : ukContext?.grid.index ?? "..."}
+            </div>
+            <div className="text-[10px] text-[#DDD3C0]">UK Grid</div>
+          </div>
+        </div>
+
+        {/* Live Outdoor Air Quality (NO2 / PM2.5) + ONS IMD Deprivation Strip */}
+        <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-center">
+          <div
+            data-testid="hud-air-quality"
+            title={aq?.windowAdvice ?? "Live Open-Meteo outdoor air quality"}
+            className={`rounded-lg border bg-[#120D1A]/85 p-1.5 ${
+              elevatedAir ? "border-[#D9641A]/55" : "border-[#F2E9D8]/14"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-center gap-1 whitespace-nowrap text-[10.5px] font-bold ${
+                elevatedAir ? "text-[#FFB37A]" : "text-[#94C79E]"
+              }`}
+            >
+              <Wind size={12} weight="duotone" className="shrink-0" />
+              {aq?.available
+                ? aq.no2UgM3 !== null
+                  ? `NO2 ${Math.round(aq.no2UgM3)} · ${aq.band === "Moderate" ? "Mod" : aq.band === "Very Poor" ? "V.Poor" : aq.band}`
+                  : aq.band
+                : "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {aq?.available && aq.pm25UgM3 !== null
+                ? `PM2.5 ${aq.pm25UgM3.toFixed(1)} ug/m3`
+                : "Outdoor Air"}
+            </div>
+          </div>
+
+          <div
+            data-testid="hud-imd-badge"
+            title={
+              postcode?.imdRank
+                ? `${postcode.imdScaleName}: Rank ${postcode.imdRank.toLocaleString("en-GB")} / ${postcode.imdScaleTotal?.toLocaleString("en-GB")}${postcode.nhsHealthBoard ? ` | ${postcode.nhsHealthBoard}` : ""}`
+                : "ONS Index of Multiple Deprivation"
+            }
+            className={`rounded-lg border bg-[#120D1A]/85 p-1.5 ${
+              imdPriority ? "border-[#B83B56]/60" : "border-[#F2E9D8]/14"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-center gap-1 text-[10.5px] font-bold ${
+                imdPriority ? "text-[#F08CA2]" : "text-[#BFB0E8]"
+              }`}
+            >
+              <MapPinArea size={12} weight="duotone" />
+              {postcode?.imdDecile
+                ? `Decile ${postcode.imdDecile}/10`
+                : postcode?.adminWard ?? postcode?.adminDistrict ?? "..."}
+            </div>
+            <div className="truncate text-[10px] text-[#DDD3C0]">
+              {postcode?.imdScaleName ?? "ONS Ward"}
+            </div>
+          </div>
+        </div>
+
+      {/* Plain-English Home Warmth Simulator */}
+      <div className="mt-2.5 border-t border-[#F2E9D8]/16 pt-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-display inline-flex items-center gap-1 text-xs font-bold text-[#F2E9D8]">
+            <DropHalfBottom size={14} weight="duotone" className="text-[#E87A2E]" />
+            Home Heating Dial
+          </span>
+          <span className="font-mono-num text-[10px] text-[#94C79E]">
+            Live Map Update
+          </span>
+        </div>
+
+        <label className="mt-1.5 block">
+          <div className="flex justify-between text-xs">
+            <span className="text-[#C9BEA8]">Home Warmth</span>
+            <span className="font-mono-num font-bold text-[#F2E9D8]">
+              {assumptions.indoorTempC.toFixed(1)}°C
+            </span>
+          </div>
+          <input
+            type="range"
+            min={12}
+            max={22}
+            step={0.5}
+            value={assumptions.indoorTempC}
+            onChange={(e) => onIndoorTempChange(Number(e.target.value))}
+            aria-label="Home warmth temperature in degrees Celsius"
+            data-testid="indoor-temp-slider"
+            className="mt-1 w-full accent-[#6D4EC2]"
+          />
+        </label>
+
+        <label className="mt-1.5 block">
+          <div className="flex justify-between text-xs">
+            <span className="text-[#C9BEA8]">Indoor Moisture</span>
+            <span className="font-mono-num font-bold text-[#E87A2E]">
+              {Math.round(assumptions.indoorRhPct)}%
+            </span>
+          </div>
+          <input
+            type="range"
+            min={40}
+            max={85}
+            step={1}
+            value={assumptions.indoorRhPct}
+            onChange={(e) => onIndoorRhChange(Number(e.target.value))}
+            aria-label="Indoor moisture percentage"
+            data-testid="indoor-rh-slider"
+            className="mt-1 w-full accent-[#D9641A]"
+          />
+        </label>
+
+        {assumptions.indoorTempC < 18 && (
+          <p className="mt-2 rounded-lg border border-[#D9641A]/50 bg-[#120D1A]/85 px-2.5 py-1.5 text-[11px] leading-snug text-[#FFB37A]">
+            Below 18°C: cold rooms chill old brick walls and reflect heating cost, never blame.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
